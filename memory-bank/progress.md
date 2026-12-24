@@ -963,7 +963,9 @@ uppifrån, samma frö), `banor-startskarm.png` (banvalet),
 6. **I testläge (`?test=1`) lottas inget frö**: utan `?seed=N` är det
    frö 1, som förut, så att alla befintliga webbläsartester ser samma
    karta. Att lotten dras prövas i stället i ett enhetstest av
-   `chooseSeed`. Ingen webbläsare har alltså prövat ett lottat frö.
+   `chooseSeed`. Ett enda webbläsartest laddar spelet med ett lottat
+   frö (`phase1-map-camera.spec.ts`, utanför testläge), och det ser
+   bara att sidan startar utan konsolfel.
 7. **Balanstestet i sviten spelar tre frön per bana**, inte tolv; tolv
    skulle lägga omkring tio minuter på varje testkörning.
 8. **Datorspelaren spelar likadant på alla banor.** Förslaget sade att
@@ -1010,6 +1012,19 @@ uppifrån, samma frö), `banor-startskarm.png` (banvalet),
   Dimsjöarna har mest strand (3,2 s lokalt, knappt dubbelt så länge i
   CI). Testet hängde sig inte och inget var fel i spelet. Filen har nu
   en tidsgräns på 60 s, som de andra långa testfilerna har sina.
+- **Andra CI-körningen blev grön, men två webbläsartester behövde ett
+  andra försök.** Båda hade en riktig orsak i den här fasen:
+  - `phase8-fog.spec.ts`, "?fog=0 has no effect outside test mode",
+    jämför en bild utanför testläge med en i testläge. Utanför testläge
+    lottas nu kartan, så bilderna var av olika kartor och skilde sig
+    med 3,3 % mot gränsen 3 %. Testet ger nu fröet (`?fog=0&seed=1`).
+  - Det nya testet i `maps.spec.ts`, "the same seed gives the same
+    match", läste kontrollsumman medan klockan gick, alltså vid det steg
+    varje körning råkat hinna till. Det var testet som var fel, inte
+    spelet: nu står matchen bakom startskärmen och läses efter exakt
+    600 steg.
+  Båda går igenom fyra gånger av fyra med åtta gånger långsammare
+  processor.
 
 ### Multiplayer, prestandafasen: 400 enheter (2026-11-18)
 

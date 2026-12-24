@@ -214,16 +214,18 @@ test.describe('maps', () => {
 
   test('the same seed gives the same match on a map, step for step', async ({ page }) => {
     test.slow();
-    const sums: number[] = [];
-    for (let i = 0; i < 2; i++) {
-      await openGame(page, '&map=barnstensdjungeln&seed=3&ai=0');
+    // Behind the start screen the match stands still until the test steps
+    // it, so every game here is read after exactly 600 steps. With the clock
+    // running, each would be read at whatever step it had come to.
+    const played = async (map: string): Promise<number> => {
+      await openGame(page, `&map=${map}&seed=3`, { startScreen: true });
       await advance(page, 600);
-      sums.push(await page.evaluate(() => window.__TEST__!.getChecksum()));
-    }
-    expect(sums[0]).toBe(sums[1]);
-    await openGame(page, '&map=dimsjoarna&seed=3&ai=0');
-    await advance(page, 600);
-    expect(await page.evaluate(() => window.__TEST__!.getChecksum())).not.toBe(sums[0]);
+      expect((await getState(page)).tick).toBe(600);
+      return page.evaluate(() => window.__TEST__!.getChecksum());
+    };
+    const first = await played('barnstensdjungeln');
+    expect(await played('barnstensdjungeln')).toBe(first);
+    expect(await played('dimsjoarna')).not.toBe(first);
   });
 });
 
