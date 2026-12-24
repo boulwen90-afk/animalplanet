@@ -1001,8 +1001,9 @@ uppifrån, samma frö), `banor-startskarm.png` (banvalet),
 - Bygget: utan fel.
 - Playwright (Chromium): 199 av 199 (190 före fasen), utan konsolfel.
   Nya: `tests/e2e/maps.spec.ts`, nio tester.
-- Playwright med åtta gånger långsammare processor: körs, se nästa rad
-  när den är klar.
+- Playwright med åtta gånger långsammare processor
+  (`E2E_CPU_THROTTLE=8`): 199 av 199.
+- Firefox och WebKit körs bara i CI (determinismtesterna).
 
 ### Multiplayer, prestandafasen: 400 enheter (2026-11-18)
 
