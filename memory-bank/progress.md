@@ -16,6 +16,12 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   ms i stället för 232. Inget syns på skärmen. Se "Efter MVP:n". Om den
   senaste ändringen är mergad står i GitHub; den här raden säger det
   inte, eftersom den skrivs innan det är avgjort
+- **Förslag som väntar på godkännande (2026-12-24):** användaren bad om
+  "fler banor, fler raser etc". Förslaget står sist i
+  `implementation-plan.md`: fyra banor (fas B1), ett rasbegrepp (R0) och
+  tigrarna som andra ras (R1–R2), före fas M3. Inget är byggt
+- **Mergat 2026-11-18:** prestandafasen (pull request 29), med CI i
+  Playwrights avbild
 - **Multiplayer:** planen sist i `implementation-plan.md` är godkänd av
   användaren (2026-11-17, "Ja på allt"). Fas M0, M1 och M2 är mergade
   (pull request 26, 27 och 28) och prestandafasen byggd; M3–M5 är inte
