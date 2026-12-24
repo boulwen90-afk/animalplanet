@@ -670,12 +670,15 @@ och ordningen B1, R0, R1 före M3. Två av svaren är tolkade:
 - Frågan om tigrarnas byggnader var ett antingen–eller. "Ja" läses som
   rekommendationen: björnarnas former i tigrarnas färger och med
   tigrarnas sigill till att börja med.
-- Frågan vad "etc" avser var öppen och är inte besvarad.
+- Frågan vad "etc" avser var öppen. Den besvarades senare samma dag,
+  se "Öppet" sist.
 
-**Status:** fas B1 är genomförd 2026-12-24, med de avvikelser som står
-under "Banor" nedan och i `progress.md`. R0 och senare är inte
-påbörjade. Texten nedan är förslaget som det godkändes, med utfallet
-tillagt där det skiljer sig.
+**Status:** fas B1 är genomförd och mergad 2026-12-24 (pull request
+30), med de avvikelser som står under "Banor" nedan och i
+`progress.md`; användaren godkände de ändrade värdena ("Ja på allt,
+merga och kör R0"). Fas R0 är genomförd 2026-12-24, se "Utfall i fas
+R0" under "Faser". R1 och senare är inte påbörjade. Texten nedan är
+förslaget som det godkändes, med utfallet tillagt där det skiljer sig.
 
 ### Vad som redan håller
 
@@ -760,7 +763,7 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | Fas | Innehåll | Syns för spelaren | Arbete |
 |---|---|---|---|
 | B1 (genomförd 2026-12-24) | Fyra banor som data, val av bana på startskärmen, ny karta varje match. Rättvisetestet och balanstestet körs på varje bana | Ja | Ett arbetspass |
-| R0 | Rasbegreppet: `src/data/races.ts` säger vilka enheter, byggnader och vilken start en ras har; varje sida har en ras; byggmeny, datorspelare och bilder går efter den. Bara björnar finns | Nej | Ett arbetspass |
+| R0 (genomförd 2026-12-24) | Rasbegreppet: `src/data/races.ts` säger vilka enheter, byggnader och vilken start en ras har; varje sida har en ras; byggmeny, datorspelare och bilder går efter den. Bara björnar finns | Nej | Ett arbetspass |
 | R1 | Tigrarna: enheter och byggnader som data, två nya figurer (arbetare, kastare), byggnader, val av klan och motståndare på startskärmen, balans mot björnarna | Ja | Två till tre arbetspass |
 | R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
@@ -769,6 +772,15 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 
 Varje fas är en egen pull request. Faserna B1 och R0 är oberoende av
 varandra.
+
+**Utfall i fas R0 (2026-12-24).** Rasen är en uppräkning av typer och
+en start (`RACES` i `src/data/races.ts`), och varje sida bär sin ras i
+tillståndet. Start, vinstregel, datorspelarens urval, bildladdning och
+stresskörning går efter den. Två saker blev annorlunda än raden säger:
+byggmenyn fick inget eget urval per ras, utan följer rasen genom att ett
+test håller en ras enheter till dess egna byggnader; och bilderna står
+kvar per typ, det är bara laddningen som går efter rasen. Rasen går inte
+att välja än. Hela avstämningen står i `progress.md`.
 
 ### Hur det hänger ihop med multiplayer
 
@@ -781,7 +793,11 @@ förslaget är B1, R0 och R1 före M3.
 - Om tigrarnas byggnader ska vara björnarnas former i tigrarnas färger
   och med tigrarnas sigill (litet arbete), eller egna former (stort).
   *Tolkat 2026-12-24 som det första, se överst.*
-- Vad "etc" avser utöver banor och raser. *Obesvarat.*
+- Vad "etc" avser utöver banor och raser. *Besvarat 2026-12-24: "Fler
+  byggnader, uppgradera pallisad till sten etc. Bättre vakttorn osv".
+  Det är ett nytt önskemål och inte en del av det godkända förslaget
+  ovan: det behöver ett eget förslag med värden och faser, och
+  användarens godkännande, innan något byggs.*
 - Om datorspelaren klarar Vindstäppen, där trä är knappt, är inte
   prövat. Dess ekonomi kan behöva anpassas per bana. *Prövat i fas B1:
   den klarar banan med 8 skogar, inte med 4. Dess ekonomi är inte

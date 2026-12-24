@@ -1,5 +1,4 @@
 import { BUILDING_DEFS } from '../../data/buildings';
-import { START_CONFIG } from '../../data/setup';
 import { SIM_CONFIG } from '../../data/sim';
 import { COMBAT_CONFIG, UNIT_DEFS, type RangedDef } from '../../data/units';
 import type { CommandResult } from '../commands';
@@ -19,6 +18,7 @@ import { approachPath } from '../pathfinding/approach';
 import { findPath, reachableTiles, type PathGrid } from '../pathfinding/astar';
 import { PathGrids } from '../pathfinding/passability';
 import { isPathOpen, rerouteForOpening } from '../pathfinding/reroute';
+import { isMainBuilding } from '../races';
 import type { Building, Entity, GameState, PlayerId, Unit } from '../state';
 import { throwDamage, unitArmor, unitDamage } from '../upgrades';
 import { launchProjectile } from './projectiles';
@@ -417,7 +417,7 @@ export function collapse(state: GameState, building: Building): void {
     x: building.x,
     y: building.y,
   });
-  if (building.type === START_CONFIG.building) {
+  if (isMainBuilding(state, building)) {
     state.winner = building.owner === 0 ? 1 : 0;
   }
 }

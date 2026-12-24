@@ -3,6 +3,7 @@ import type { Difficulty } from '../../data/ai';
 import { CAMERA_CONFIG } from '../../data/camera';
 import { MAP_CONFIG } from '../../data/map';
 import { MAPS, type MapName } from '../../data/maps';
+import { buildingTypesOf, DEFAULT_RACE, unitTypesOf, type RaceName } from '../../data/races';
 import { STRINGS } from '../../data/strings';
 import { UI_CONFIG } from '../../data/ui';
 import { SIM_CONFIG, TICK_MS } from '../../data/sim';
@@ -75,6 +76,8 @@ export interface GameSceneOptions {
   seed: number;
   /** The kind of map the match is played on (set with ?map=, or on the start screen). */
   map: MapName;
+  /** The race of each side, in the order of the sides. */
+  races: readonly RaceName[];
   /** Whether the fog of war is on. Off only with ?fog=0 in test mode. */
   fog: boolean;
   /** Whether the computer plays the opponent. Off only with ?ai=0 in test mode. */
@@ -164,8 +167,9 @@ export class GameScene extends Scene implements HudSource {
     this.load.on('progress', (share: number) => {
       this.loadProgress = share;
     });
-    CharacterLibrary.preload(this);
-    BuildingLibrary.preload(this);
+    // Only the pictures of the races in the match are loaded.
+    CharacterLibrary.preload(this, unitTypesOf(this.options.races));
+    BuildingLibrary.preload(this, buildingTypesOf(this.options.races));
     SceneryLibrary.preload(this);
   }
 
@@ -175,7 +179,8 @@ export class GameScene extends Scene implements HudSource {
       fog: this.options.fog,
       ai: this.options.ai ? [this.opponent] : [],
       difficulty: this.options.difficulty,
-      extraUnits: stressUnits(stress, this.options.stressMode),
+      races: this.options.races,
+      extraUnits: stressUnits(stress, this.options.stressMode, this.options.races),
     });
     this.state = state;
     this.session = createSession({
@@ -191,11 +196,15 @@ export class GameScene extends Scene implements HudSource {
     this.mapView = new MapView(this, state.map, MAP_CONFIG, scenery);
     this.caveView = new CaveView(this, state.map, MAP_CONFIG, scenery);
     if (state.fogEnabled) this.fogView = new FogView(this, state.map, MAP_CONFIG);
-    const buildingArt = new BuildingLibrary(this, PLAYER_COLORS);
+    const buildingArt = new BuildingLibrary(
+      this,
+      PLAYER_COLORS,
+      buildingTypesOf(this.options.races),
+    );
     this.entityView = new EntityView(
       this,
       MAP_CONFIG,
-      new CharacterLibrary(this, PLAYER_COLORS),
+      new CharacterLibrary(this, PLAYER_COLORS, unitTypesOf(this.options.races)),
       buildingArt,
       new DamageView(this, MAP_CONFIG, scenery.textureKey()),
       this.local,
@@ -430,6 +439,10 @@ export class GameScene extends Scene implements HudSource {
 
   getMap(): MapName {
     return this.options.map;
+  }
+
+  getRace(): RaceName {
+    return this.state?.players[this.local]?.race ?? DEFAULT_RACE;
   }
 
   getSeed(): number {

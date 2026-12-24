@@ -2,7 +2,8 @@ import { Scene, type GameObjects, type Input } from 'phaser';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES, type Difficulty } from '../../data/ai';
 import { DEFAULT_MAP, MAP_NAMES, type MapName } from '../../data/maps';
 import { PRODUCTION_CONFIG } from '../../data/production';
-import { BUILDING_DEFS, type BuildingType } from '../../data/buildings';
+import { RACES, type RaceName } from '../../data/races';
+import { BUILDING_DEFS } from '../../data/buildings';
 import { POPULATION_CONFIG } from '../../data/population';
 import { STRINGS } from '../../data/strings';
 import { UI_CONFIG } from '../../data/ui';
@@ -69,6 +70,8 @@ export interface HudSource {
   restart(sameMap?: boolean): void;
   /** The kind of map the match is on: what the start screen shows as chosen at first. */
   getMap(): MapName;
+  /** The race the player plays. */
+  getRace(): RaceName;
   /** The number of the map: with the kind of map, it gives the same map again. */
   getSeed(): number;
   /** False while the match waits behind the start screen. */
@@ -179,9 +182,9 @@ export interface CommandPanelDisplay {
 /** How far below the warning text the notice is written, in pixels. */
 const NOTICE_BELOW_ALERT = 30;
 
-/** The name of the building a side builds to get room for more units. */
-function housingName(): string {
-  const type = (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+/** The name of the building a side of a race builds to get room for more units. */
+function housingName(race: RaceName): string {
+  const type = RACES[race].buildings.find(
     (name) => BUILDING_DEFS[name].housing > 0 && BUILDING_DEFS[name].buildTime > 0,
   );
   return type ? STRINGS.buildings[type] : '';
@@ -932,7 +935,7 @@ export class UiScene extends Scene {
       this.flashPending.population = UI_CONFIG.noticeMs;
       this.showNotice(
         result.reason === 'housingFull'
-          ? STRINGS.hud.housingFull(housingName())
+          ? STRINGS.hud.housingFull(housingName(this.source.getRace()))
           : STRINGS.hud.populationCap(POPULATION_CONFIG.hardCap),
       );
     }

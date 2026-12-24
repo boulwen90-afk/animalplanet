@@ -1,6 +1,7 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { DEFAULT_DIFFICULTY } from './data/ai';
 import { MAP_GEN_CONFIG } from './data/map';
+import { DEFAULT_RACE } from './data/races';
 import { chooseMap, chooseSeed } from './render/matchSetup';
 import { GameScene } from './render/scenes/GameScene';
 import { UiScene } from './render/scenes/UiScene';
@@ -80,6 +81,8 @@ const gameScene = new GameScene({
   testMode,
   seed,
   map,
+  // Both sides are bears: there is no other race to choose yet.
+  races: [DEFAULT_RACE, DEFAULT_RACE],
   fog,
   ai: ai && stress === 0,
   difficulty,

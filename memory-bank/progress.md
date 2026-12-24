@@ -16,10 +16,19 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   ms i stället för 232. Inget syns på skärmen. Se "Efter MVP:n". Om den
   senaste ändringen är mergad står i GitHub; den här raden säger det
   inte, eftersom den skrivs innan det är avgjort
-- **Senaste ändring (2026-12-24):** fas B1, fyra banor (Granheden,
-  Vindstäppen, Bärnstensdjungeln, Dimsjöarna) med val på startskärmen,
-  och en ny karta varje match. Se "Efter MVP:n". Om den är mergad står
-  i GitHub
+- **Senaste ändring (2026-12-24):** fas R0, rasbegreppet: varje sida
+  har en ras, och start, vinstregel, datorspelare och bildladdning går
+  efter den. Bara björnar finns, och inget syns på skärmen. Se "Efter
+  MVP:n". Om den är mergad står i GitHub
+- **Mergat 2026-12-24:** fas B1, fyra banor (Granheden, Vindstäppen,
+  Bärnstensdjungeln, Dimsjöarna) med val på startskärmen, och en ny
+  karta varje match (pull request 30). Användaren godkände de ändrade
+  värdena för Vindstäppen och Dimsjöarna ("Ja på allt, merga och kör
+  R0")
+- **Nytt önskemål från användaren 2026-12-24**, som svar på vad "etc"
+  avser: "Fler byggnader, uppgradera pallisad till sten etc. Bättre
+  vakttorn osv". Inget av det är föreslaget i detalj, godkänt eller
+  byggt. Det behöver ett förslag med värden och faser först
 - **Godkänt av användaren 2026-12-24** ("Ja på allt, börja med
   banorna"): förslaget sist i `implementation-plan.md`. Fyra banor och
   ny karta varje match (B1), rasbegreppet (R0), tigrarna som nästa ras
@@ -27,8 +36,10 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   **Min tolkning** av två svar: frågan om tigrarnas byggnader var ett
   antingen–eller, och "ja" läser jag som min rekommendation, björnarnas
   former i tigrarnas färger och med tigrarnas sigill till att börja
-  med. Frågan vad "etc" avser var öppen och är inte besvarad
-- **Nästa fas:** R0, rasbegreppet. Inte påbörjad
+  med. Frågan vad "etc" avser besvarades senare samma dag, se ovan
+- **Nästa fas:** R1, tigrarna. Inte påbörjad. Den börjar med ett
+  förslag på namn för tigrarnas enheter och byggnader, som användaren
+  godkänner innan något byggs
 - **Mergat 2026-11-18:** prestandafasen (pull request 29), med CI i
   Playwrights avbild
 - **Multiplayer:** planen sist i `implementation-plan.md` är godkänd av
@@ -884,6 +895,119 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas R0: rasbegreppet (2026-12-24)
+
+Användaren beställde fasen med "Ja på allt, merga och kör R0". Planens
+rad för fasen: "Rasbegreppet: `src/data/races.ts` säger vilka enheter,
+byggnader och vilken start en ras har; varje sida har en ras; byggmeny,
+datorspelare och bilder går efter den. Bara björnar finns." Inget ska
+synas för spelaren.
+
+**Skärmdump:** `docs/screenshots/raser-r0.png`: datorspelarens bas efter
+4 minuter och 40 sekunder (frö 3, krigsdimman av), byggd ur björnarnas
+lista: Storide, fem Iden, Krigshall, Visthus och Kastbana. Bilden ska
+se ut som före fasen; det är poängen.
+
+**Vad som är gjort**
+
+- **Raserna som data** (`src/data/races.ts`): `RACES.bear` räknar upp
+  björnarnas tre enheter och elva byggnader och pekar ut deras start
+  (`START_CONFIG`, oförändrad: Storide, tre Samlare, 200 mat och 100
+  trä).
+- **Varje sida har en ras** (`PlayerState.race`). `createGame` tar
+  `options.races`; utan den är alla björnar.
+- **Starten går efter rasen:** huvudbyggnad, startenheter och
+  startresurser läses ur sidans ras, inte ur en gemensam inställning.
+- **Vinstregeln går efter rasen:** den som förlorar sin ras
+  huvudbyggnad har förlorat (`isMainBuilding`).
+- **Datorspelaren går efter rasen:** den väljer husrum, kasern,
+  kastbana, förråd, fiskehytta, odling, torn och smedja bland sin ras
+  byggnader, och anfaller motståndarens huvudbyggnad enligt
+  motståndarens ras.
+- **Bilderna går efter rasen:** spelet laddar och färgar bara bilderna
+  för de typer som matchens raser har.
+- **Stresskörningen** (`?stress=N`) ger varje sida enheter ur dess ras.
+
+**Avstämning mot planen, punkt för punkt**
+
+| Planen | Utfall |
+|---|---|
+| `src/data/races.ts` säger vilka enheter en ras har | Gjort: `RACES[ras].units` |
+| … vilka byggnader | Gjort: `RACES[ras].buildings` |
+| … och vilken start | Gjort: `RACES[ras].start` |
+| Varje sida har en ras | Gjort: `PlayerState.race`, satt i `createGame` |
+| Byggmenyn går efter den | **Avviker i utförandet**, se punkt 1 nedan |
+| Datorspelaren går efter den | Gjort, se ovan |
+| Bilderna går efter den | **Delvis**, se punkt 2 nedan |
+| Bara björnar finns | Ja. Rasen går inte att välja, varken i adressen eller på skärmen |
+| Syns inte för spelaren | Stämmer: alla 199 tidigare webbläsartester och alla tidigare enhetstester går igenom utan ändring |
+
+**Avviker från planen eller saknas**
+
+1. **Byggmenyn har inget eget urval per ras.** Den visar som förut vad
+   den markerade enheten kan bygga, och träningsmenyn vad den markerade
+   byggnaden tränar. I stället kontrollerar ett test
+   (`src/data/races.test.ts`) att en ras enheter bara bygger rasens
+   byggnader och att rasens byggnader bara tränar rasens enheter. Menyn
+   följer alltså rasen, men genom datat och inte genom ett filter i
+   menyn. Följden: spelet hindrar inte en order om att bygga något
+   utanför rasen, om datat skulle tillåta det; det är testet som håller
+   datat rätt.
+2. **Vilken bild en typ har står kvar per typ**, i `CHARACTERS` och
+   `BUILDING_ART`. Det som går efter rasen är vilka bilder som laddas.
+   Eftersom en typ hör till en enda ras blir det samma sak, men det
+   finns ingen tabell "ras → bilder".
+3. **En sida kan inte byta ras efter att spelet har skapats.** Det finns
+   ingen motsvarighet till `setDifficulty`. Valet på startskärmen
+   (fas R1) får ladda om sidan, som bytet av bana gör.
+4. **`toRaceName` används inte av något än.** Rasen läses inte ur
+   adressen; `main.ts` ger alltid två björnar.
+5. **Testhjälpen `src/sim/testOrders.ts` går fortfarande igenom alla
+   typer som finns**, inte en ras. Med en ras är det samma sak. Den
+   behöver gå efter ras när tigrarna kommer; jag lät den vara, eftersom
+   en ändring av ordningen i dess listor ändrar de matcher som
+   determinismtesterna spelar.
+6. **Raserna i testerna är påhittade.** Eftersom bara björnarna finns
+   prövas "sidorna har olika ras" med två raser som testet själv lägger
+   in, satta samman av björnarnas enheter och byggnader. Att en riktig
+   andra ras fungerar med egna figurer och egna värden är inte prövat.
+7. **Ingen tigerbild laddas eller används**, fast en tigerfigur finns i
+   `assets/`.
+
+**Tester**
+
+- `src/data/races.test.ts` (8): raserna hänger ihop, se punkt 1.
+- `src/sim/races.test.ts` (8): utan `races` är spelet det det var (samma
+  kontrollsumma); rasen ingår i kontrollsumman; varje sida får sin ras
+  start, åt båda håll; en sida kan ha en annan huvudbyggnad; bara den
+  egna rasens huvudbyggnad avgör matchen; datorspelaren river
+  motståndarens huvudbyggnad även när den är ett Visthus; en
+  datorspelare vars ras saknar kastare, torn och smedja bygger och
+  tränar ingen av dem på tolv minuter (testet faller om datorspelaren
+  letar bland alla byggnader, prövat); stressenheter per ras.
+- `tests/e2e/races.spec.ts` (3): båda sidor är björnar med rasens
+  start och inga konsolfel; allt ritas från björnarnas bilder i sidans
+  färg; byggmenyn har björnarnas tio byggbara byggnader och inga andra.
+- **Jämförelse före och efter, inte ett test i repot:** fem hela
+  matcher mellan två datorspelare (Granheden frö 1 och 5, Dimsjöarna
+  2, Vindstäppen 3, Bärnstensdjungeln 4) och en stresskörning med 60
+  soldater spelades på `main` före fasen och på den här grenen. Alla
+  sex slutar på samma steg med samma kontrollsumma, när fältet `race`
+  lämnas utanför summan. Fasen ändrar alltså inte hur en match går.
+  Listan över björnarnas byggnader står i samma ordning som
+  `BUILDING_DEFS`; det spelar roll, eftersom datorspelaren tar den
+  första byggnad som passar.
+- **Två av de tre webbläsartesterna föll första gången, av fel i
+  testerna:** det ena läste spelets tillstånd medan klockan gick, så
+  datorspelaren hade hunnit lägga ut ett Ide (det håller nu matchen
+  bakom startskärmen), och det andra räknade knappen "Laga" som en
+  byggnad.
+- **Sex bantester föll i första körningen av hela sviten, av en
+  ändring jag sedan tog bort:** jag hade lagt sidornas raser i
+  testgränssnittets `getMatch()`, och de testerna jämför det svaret
+  exakt. Rasen går redan att läsa ur `getState()`, så tillägget togs
+  bort i stället för att sex gamla tester ändrades.
 
 ### Fas B1: fyra banor (2026-12-24)
 

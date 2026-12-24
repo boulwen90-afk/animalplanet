@@ -1,3 +1,4 @@
+import { DEFAULT_RACE, RACES, type RaceName } from '../data/races';
 import { GATHER_CONFIG, RESOURCE_TYPES } from '../data/resources';
 import type { UnitType } from '../data/units';
 import { UNIT_DEFS } from '../data/units';
@@ -33,18 +34,23 @@ const THROWER_EVERY = 3;
  * The extra units of a stress run with `count` of them: half to each side,
  * the odd one to side 0. Workers, or in a fight soldiers of both kinds.
  */
-export function stressUnits(count: number, mode: StressMode): ExtraUnits[] {
-  const types = Object.keys(UNIT_DEFS) as UnitType[];
-  const worker = types.find((type) => UNIT_DEFS[type].carryCapacity > 0);
-  const melee = types.find(
-    (type) => UNIT_DEFS[type].aggroRadius > 0 && UNIT_DEFS[type].ranged === undefined,
-  );
-  const ranged = types.find((type) => UNIT_DEFS[type].ranged !== undefined);
+export function stressUnits(
+  count: number,
+  mode: StressMode,
+  races: readonly RaceName[] = [],
+): ExtraUnits[] {
   const extra: ExtraUnits[] = [];
   const add = (owner: PlayerId, type: UnitType | undefined, units: number) => {
     if (type && units > 0) extra.push({ owner, type, count: units });
   };
   for (const owner of [0, 1] as const) {
+    // Each side gets units of its own race: its worker, and its two kinds of soldier.
+    const types = RACES[races[owner] ?? DEFAULT_RACE].units;
+    const worker = types.find((type) => UNIT_DEFS[type].carryCapacity > 0);
+    const melee = types.find(
+      (type) => UNIT_DEFS[type].aggroRadius > 0 && UNIT_DEFS[type].ranged === undefined,
+    );
+    const ranged = types.find((type) => UNIT_DEFS[type].ranged !== undefined);
     const share = owner === 0 ? Math.ceil(count / 2) : Math.floor(count / 2);
     if (mode !== 'fight') {
       add(owner, worker, share);

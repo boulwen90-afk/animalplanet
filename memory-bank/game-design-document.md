@@ -99,6 +99,22 @@ En match ska ta ungefär 10–20 minuter.
 I MVP:n spelar både spelaren och AI:n Järnramarna. Lagen skiljs åt med färg
 (spelare blå, fiende röd).
 
+### Vad en ras är i spelet (fas R0, 2026-12-24)
+
+En ras är tre saker: **vilka enheter** den har, **vilka byggnader** den
+har, och **vad den börjar med** (huvudbyggnad, enheter och resurser).
+Varje sida i en match har en ras.
+
+- En sida bygger och tränar bara sin egen ras saker.
+- Huvudbyggnaden är den byggnad rasen börjar med. Den sida som förlorar
+  sin huvudbyggnad har förlorat, vad byggnaden än heter.
+- Två sidor kan ha olika raser i samma match, och då olika start.
+- Vad en enhet eller byggnad kan och kostar hör till enheten eller
+  byggnaden, inte till rasen.
+
+Än så länge finns bara björnarna, och båda sidor spelar dem. Rasen går
+inte att välja och syns inte på skärmen; det kommer med tigrarna (fas R1).
+
 ### Efter MVP (endast riktning, inget implementeras nu)
 | Ras | Klan | Ledare | Hemvist | Spelidentitet |
 |---|---|---|---|---|
