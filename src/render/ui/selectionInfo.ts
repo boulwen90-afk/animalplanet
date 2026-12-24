@@ -2,7 +2,16 @@ import { BUILDING_DEFS } from '../../data/buildings';
 import { STRINGS } from '../../data/strings';
 import { UNIT_DEFS } from '../../data/units';
 import type { Entity, GameState, PlayerId } from '../../sim/state';
-import { gatherSpeed, throwDamage, unitArmor, unitDamage } from '../../sim/upgrades';
+import {
+  attackOf,
+  fortification,
+  gatherSpeed,
+  noUpgrades,
+  throwDamage,
+  unitArmor,
+  unitDamage,
+  type UpgradeLevels,
+} from '../../sim/upgrades';
 import { buildFraction } from '../../sim/systems/construction';
 
 /** The two lines of text shown in the selection panel. */
@@ -16,18 +25,23 @@ function entityName(entity: Entity): string {
 }
 
 function maxHp(entity: Entity): number {
-  return entity.kind === 'unit' ? UNIT_DEFS[entity.type].hp : BUILDING_DEFS[entity.type].hp;
+  return entity.kind === 'unit' ? UNIT_DEFS[entity.type].hp : entity.maxHp;
 }
 
 /**
  * What the selection panel should say about the selected entities, or
  * undefined when nothing is selected. One entity shows its name and hit
  * points; several show how many there are of each kind.
+ *
+ * @param upgrades The upgrades of each side, in the order of the sides: a
+ * building says what it can do with them counted in. Without them it says
+ * what its type can do.
  */
 export function describeSelection(
   entities: readonly Entity[],
   selected: ReadonlySet<number>,
   player: PlayerId,
+  upgrades: readonly UpgradeLevels[] = [],
 ): SelectionInfo | undefined {
   const chosen = entities.filter((entity) => selected.has(entity.id));
   const [first] = chosen;
@@ -40,7 +54,9 @@ export function describeSelection(
     // A white flag is plain for all to see; what else a unit does is its owner's business.
     const surrendered = first.kind === 'unit' && first.task.kind === 'flee';
     const activity =
-      first.owner === player || surrendered ? describeActivity(first, entities) : undefined;
+      first.owner === player || surrendered
+        ? describeActivity(first, entities, upgrades[first.owner] ?? noUpgrades())
+        : undefined;
     return {
       title: first.owner === player ? name : `${name} (${STRINGS.hud.enemy})`,
       detail: activity ? `${hp} · ${activity}` : hp,
@@ -105,14 +121,23 @@ export function describeStats(
 }
 
 /** What a unit or building is doing, or undefined if it is nothing worth mentioning. */
-function describeActivity(entity: Entity, entities: readonly Entity[]): string | undefined {
+function describeActivity(
+  entity: Entity,
+  entities: readonly Entity[],
+  levels: UpgradeLevels,
+): string | undefined {
   if (entity.kind === 'building') {
     if (!entity.complete) {
       return STRINGS.hud.underConstruction(Math.floor(buildFraction(entity) * 100));
     }
-    // A building that shoots says what it does to those it shoots at.
-    const attack = BUILDING_DEFS[entity.type].attack;
-    return attack ? STRINGS.hud.shoots(attack.damage, attack.range) : undefined;
+    // A building that shoots says what it does to those it shoots at, and
+    // one with armour how much: both with its side's upgrades.
+    const attack = attackOf(levels, entity.type);
+    const armor = BUILDING_DEFS[entity.type].armor + fortification(levels, entity.type).armor;
+    const parts: string[] = [];
+    if (attack) parts.push(STRINGS.hud.shoots(attack.damage, attack.range));
+    if (armor > 0) parts.push(STRINGS.hud.statArmor(armor));
+    return parts.length > 0 ? parts.join(' · ') : undefined;
   }
   const task = entity.task;
   if (task.kind === 'flee') return STRINGS.hud.surrendered;

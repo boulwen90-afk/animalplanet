@@ -251,7 +251,7 @@ export const BUILDING_DEFS: Record<BuildingType, BuildingDef> = {
     armor: 0,
     housing: 0,
     walkable: false,
-    researches: ['weapons', 'armor', 'gathering'],
+    researches: ['weapons', 'armor', 'gathering', 'stoneWalls', 'stoneTowers'],
   },
   /**
    * A throwing range: a lean-to with racks of javelins and straw targets.

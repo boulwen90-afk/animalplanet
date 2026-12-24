@@ -7,7 +7,7 @@ import { buildPathGrid } from '../pathfinding/passability';
 import type { Building, Entity, GameState, Projectile, Unit } from '../state';
 import { collapse, isAttackable, provoke } from './combat';
 import { launchProjectile } from './projectiles';
-import { unitArmor } from '../upgrades';
+import { buildingArmor, buildingAttack, unitArmor } from '../upgrades';
 import { surrender } from './surrender';
 
 /** Simulation steps between two shots by a building that shoots. */
@@ -22,7 +22,7 @@ export function shotTicks(building: Building): number {
  * at least 1.
  */
 export function shotDamage(state: GameState, damage: number, target: Entity): number {
-  const armor = isUnit(target) ? unitArmor(state, target) : BUILDING_DEFS[target.type].armor;
+  const armor = isUnit(target) ? unitArmor(state, target) : buildingArmor(state, target);
   return Math.max(1, damage - armor);
 }
 
@@ -32,7 +32,7 @@ export function shotDamage(state: GameState, damage: number, target: Entity): nu
  * two equally near, the one that came into the game first.
  */
 export function shootingTarget(state: GameState, building: Building): Unit | undefined {
-  const attack = BUILDING_DEFS[building.type].attack;
+  const attack = buildingAttack(state, building);
   if (!attack || !building.complete) return undefined;
   const centre = buildingCentre(building);
   let nearest: Unit | undefined;
@@ -57,7 +57,7 @@ export function shootFromBuildings(state: GameState): void {
   if (state.winner !== null) return;
   for (const building of state.entities) {
     if (!isBuilding(building)) continue;
-    const attack = BUILDING_DEFS[building.type].attack;
+    const attack = buildingAttack(state, building);
     if (!attack || !building.complete) continue;
     if (building.attackCooldown > 0) building.attackCooldown--;
     if (building.attackCooldown > 0) continue;

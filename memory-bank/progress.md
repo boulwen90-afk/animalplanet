@@ -16,19 +16,30 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   ms i stället för 232. Inget syns på skärmen. Se "Efter MVP:n". Om den
   senaste ändringen är mergad står i GitHub; den här raden säger det
   inte, eftersom den skrivs innan det är avgjort
-- **Senaste ändring (2026-12-24):** fas R0, rasbegreppet: varje sida
-  har en ras, och start, vinstregel, datorspelare och bildladdning går
-  efter den. Bara björnar finns, och inget syns på skärmen. Se "Efter
-  MVP:n". Om den är mergad står i GitHub
+- **Senaste ändring (2026-12-24):** fas F1, försvarsfasens första del:
+  uppgraderingarna Stenmur och Stentorn i Smedjan. Palissad och Port får
+  dubbelt liv och 2 i rustning, Vakttornet 800 liv, 12 i skada och 7 i
+  räckvidd, och alla tre ritas i sten. Se "Efter MVP:n". Om den är
+  mergad står i GitHub
+- **Godkänt av användaren 2026-12-24** ("Ja på allt, merga och kör
+  försvarsfasen"): Stenmur och Stentorn som uppgraderingar i Smedjan
+  utan ny resurs, med tabellens värden; de nya byggnaderna Örtstuga
+  (läker egna enheter inom 4 rutor med 2 liv per sekund) och Bytesbod
+  (byter trä och mat 2 mot 1); och försvarsfasen före tigrarna. **Min
+  uppdelning:** fasen är delad i F1 (de två uppgraderingarna, den här)
+  och F2 (de två byggnaderna), var sin pull request
+- **Mergat 2026-12-24:** fas R0, rasbegreppet (pull request 31): varje
+  sida har en ras, och start, vinstregel, datorspelare och bildladdning
+  går efter den. Bara björnar finns, och inget syns på skärmen
 - **Mergat 2026-12-24:** fas B1, fyra banor (Granheden, Vindstäppen,
   Bärnstensdjungeln, Dimsjöarna) med val på startskärmen, och en ny
   karta varje match (pull request 30). Användaren godkände de ändrade
   värdena för Vindstäppen och Dimsjöarna ("Ja på allt, merga och kör
   R0")
-- **Nytt önskemål från användaren 2026-12-24**, som svar på vad "etc"
+- **Önskemål från användaren 2026-12-24**, som svar på vad "etc"
   avser: "Fler byggnader, uppgradera pallisad till sten etc. Bättre
-  vakttorn osv". Inget av det är föreslaget i detalj, godkänt eller
-  byggt. Det behöver ett förslag med värden och faser först
+  vakttorn osv". Förslaget (Stenmur, Stentorn, Örtstuga, Bytesbod) är
+  godkänt, se ovan; F1 är byggd, F2 inte påbörjad
 - **Godkänt av användaren 2026-12-24** ("Ja på allt, börja med
   banorna"): förslaget sist i `implementation-plan.md`. Fyra banor och
   ny karta varje match (B1), rasbegreppet (R0), tigrarna som nästa ras
@@ -37,9 +48,10 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   antingen–eller, och "ja" läser jag som min rekommendation, björnarnas
   former i tigrarnas färger och med tigrarnas sigill till att börja
   med. Frågan vad "etc" avser besvarades senare samma dag, se ovan
-- **Nästa fas:** R1, tigrarna. Inte påbörjad. Den börjar med ett
-  förslag på namn för tigrarnas enheter och byggnader, som användaren
-  godkänner innan något byggs
+- **Nästa fas:** F2, Örtstuga och Bytesbod. Inte påbörjad. Pris, liv,
+  storlek och byggtid för de två byggnaderna är inte föreslagna än och
+  behöver godkännas först. Därefter R1, tigrarna, som börjar med ett
+  förslag på namn för tigrarnas enheter och byggnader
 - **Mergat 2026-11-18:** prestandafasen (pull request 29), med CI i
   Playwrights avbild
 - **Multiplayer:** planen sist i `implementation-plan.md` är godkänd av
@@ -895,6 +907,113 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas F1: Stenmur och Stentorn (2026-12-24)
+
+Användaren beställde försvarsfasen med "Ja på allt, merga och kör
+försvarsfasen", som svar på förslaget med fyra delar: Stenmur, Stentorn,
+Örtstuga och Bytesbod. Jag har delat fasen i två, så att varje del får
+sin egen pull request och sin egen avstämning: **F1** är de två
+uppgraderingarna, **F2** de två byggnaderna. Det här är F1.
+
+**Skärmdumpar:** `docs/screenshots/forsvar-f1-fore.png` (en mur i
+vinkel med två portar och ett torn, av trä) och `forsvar-f1.png` (samma
+bygge efter båda uppgraderingarna, med tornet markerat: "Liv 800/800 ·
+Skada 12 · Räckvidd 7" och ringen för räckvidden), båda 1280×720, frö 3.
+`forsvar-f1-mobil.png` (390×844): Smedjans panel med fem knappar i tre
+rader, Stenmur under arbete och "Mu" i kön.
+
+**Vad som är gjort**
+
+- **Två uppgraderingar till i Smedjan**, i samma kö och med samma regler
+  som de tre förut (pris vid beställning, avbryt ger priset tillbaka, en
+  åt gången av samma slag). De har en nivå var.
+- **Stenmur** (150 mat, 200 trä, 60 s): alla sidans palissader och
+  portar får dubbelt liv (250 → 500, 400 → 800) och 2 i rustning.
+- **Stentorn** (100 mat, 150 trä, 50 s): alla sidans vakttorn får 800
+  liv (från 500), 12 i skada (från 9) och 7 rutors räckvidd (från 6).
+- **Byggnader som redan står byggs om** när uppgraderingen blir klar och
+  behåller sin andel av livet; de som byggs efteråt är av sten från
+  första stund. Priset för nya delar är oförändrat.
+- **Bilder i sten** för mur (tre varianter), port (två) och torn, i tre
+  byggstadier var med skugga: 24 nya bilder, byggda med Blender ur
+  samma beskrivningar som träversionerna. Bilden som visas när en del
+  placeras är också av sten.
+- **Gränssnittet:** knapparna med pris och vad de ger, "Mu" och "To" i
+  kön, "Stenmur är klar", tornets nya värden och ring, och "Rustning 2"
+  på en egen stenmur.
+
+**Avstämning mot det godkända förslaget, punkt för punkt**
+
+| Förslaget | Utfall |
+|---|---|
+| Stenmur: uppgradering i Smedjan | Gjort |
+| 150 mat, 200 trä, 60 s | Gjort, `UPGRADE_DEFS.stoneWalls` |
+| Alla sidans palissader och portar får dubbelt liv | Gjort: 250 → 500 och 400 → 800 |
+| … och 2 i rustning | Gjort: dras från slag, kast och pilar; minst 1 kvar |
+| … och ritas i sten | Gjort, även under bygget och vid placering |
+| Stentorn: uppgradering i Smedjan | Gjort |
+| 100 mat, 150 trä, 50 s | Gjort, `UPGRADE_DEFS.stoneTowers` |
+| Vakttorn får 800 liv | Gjort (`hpFactor` 1,6) |
+| … räckvidd 7 | Gjort (+1) |
+| … skada 12 | Gjort (+3) |
+| Ingen ny resurs | Gjort: mat och trä |
+| Örtstuga | **Inte gjort**: fas F2 |
+| Bytesbod | **Inte gjort**: fas F2 |
+
+**Avvikelser och sådant som förslaget inte sade, som jag har bestämt**
+
+1. **Fasen är delad i F1 och F2.** Örtstugan och Bytesboden är inte
+   byggda. De saknar dessutom pris, liv, storlek och byggtid i
+   förslaget; de värdena behöver godkännas innan F2 byggs.
+2. **Datorspelaren köper inte uppgraderingarna.** Den bygger inga murar,
+   och Stentorn hade ändrat balansen mot den. Fem hela matcher mellan
+   två datorspelare (Granheden frö 1 och 5, Dimsjöarna 2, Vindstäppen 3,
+   Bärnstensdjungeln 4) slutar på samma steg, med samma vinnare och
+   samma kontrollsumma som före fasen, när det nya fältet `maxHp` och de
+   två nya nivåerna räknas bort. **Öppen fråga till användaren.**
+3. **Skadade byggnader behåller sin andel av livet**, de blir inte hela.
+   Förslaget sade inget om det.
+4. **Tornets ritade höjd är oförändrad**, och stenporten är lika hög som
+   träporten. Stenen syns i material och tinnar, inte i storlek.
+5. **En hel lagning kostar detsamma som förut** (hälften av byggpriset),
+   så en stenmur är billigare att laga per liv. Förslaget sade inget om
+   lagning.
+6. **Rustningen syns bara på egna murar** i markeringspanelen, på samma
+   sätt som ett fiendetorns värden inte visas.
+7. **Fienden ser att muren är av sten**, eftersom utseendet följer
+   ägarens uppgradering.
+8. **En för lång beskrivning på en knapp ritas mindre.** "+60 % liv, +3
+   skada, +1 räckvidd" stack ut utanför knappen på en telefon; raden
+   förminskas nu så att den ryms (som minst till 75 %). Det gäller alla
+   knappars tredje rad, och syns på skärmdumpen från telefonen.
+9. **Sex gamla enhetstester och tre gamla webbläsartestpåståenden är
+   ändrade**, alla för att de räknade upp "exakt tre uppgraderingar"
+   eller "tolv bilder i muratlasen". Inget test är borttaget eller
+   avstängt.
+10. **Skriptade determinismmatcher väljer bland alla fem
+    uppgraderingarna** (`testOrders.ts`), så deras kontrollsummor är
+    andra än förut. De jämförs bara med sig själva.
+11. **Tigrarna (R1) måste lösa uppgraderingar per ras**: `UPGRADE_DEFS`
+    nämner björnarnas enheter och byggnader vid namn. Det är inte nytt i
+    den här fasen, men den lade till tre namn.
+
+**Tester**
+
+- Lint utan anmärkning. Enhetstester: 1093 av 1093, varav 40 nya
+  (`fortify.test.ts` 20: värdena, ombyggnaden av färdiga, skadade och
+  halvbyggda byggnader, rustningen, tornets räckvidd och skada, lagning,
+  andra sidan och andra byggnader orörda, datorspelarens lista; resten
+  för bildvalet `lookVariant`, stenbilderna i atlaserna, markeringspanelen,
+  knapparnas text, köns bokstäver och panelens mått på en telefon).
+- Webbläsartester (Chromium): 206 av 206, varav 4 nya i
+  `tests/e2e/fortify.spec.ts` (Stenmur från knapptryck till stenbilder
+  och ny del; bilden vid placering; Stentorn med skott på 7 rutors håll;
+  Smedjans fem knappar på en telefon), och 206 av 206 med processorn
+  strypt 8 gånger. Firefox och WebKit körs bara i CI.
+- Bygget går igenom, och spelet startar utan konsolfel.
+- Kontrollen att testerna fångar fel: med rustningen satt till 0 i data
+  faller fyra av de nya enhetstesterna.
 
 ### Fas R0: rasbegreppet (2026-12-24)
 

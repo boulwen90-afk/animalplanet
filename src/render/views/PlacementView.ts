@@ -4,7 +4,8 @@ import { tileCenterToWorld, tileToWorld, type Point, type TileSize } from '../..
 import type { PlacementProblem } from '../../sim/systems/construction';
 import { UI_CONFIG } from '../../data/ui';
 import type { BuildingLibrary } from '../buildings/BuildingLibrary';
-import { frameOf } from '../buildings/stage';
+import { frameOf, lookVariant } from '../buildings/stage';
+import { attackOf, fortification, noUpgrades, type UpgradeLevels } from '../../sim/upgrades';
 import { groundCircle } from '../effects/projectiles';
 import { PLACEMENT_COLORS, PLACEMENT_PREVIEW } from './visuals';
 
@@ -83,12 +84,15 @@ export class PlacementView {
    * @param art The pictures of the buildings. Without it, and for building
    * types without pictures, only the footprint is drawn.
    * @param player Whose colours the building is shown in.
+   * @param upgrades Gives that player's upgrades: with some of them a
+   * building looks another way and shoots further.
    */
   constructor(
     private readonly scene: Scene,
     private readonly size: TileSize,
     private readonly art?: BuildingLibrary,
     private readonly player = 0,
+    private readonly upgrades: () => UpgradeLevels = noUpgrades,
   ) {
     this.graphics = scene.add.graphics().setDepth(GROUND_MARK_DEPTH);
     this.note = scene.add
@@ -145,7 +149,7 @@ export class PlacementView {
     }
 
     // How far it would shoot from there: a ring on the ground round it.
-    const attack = BUILDING_DEFS[placement.building].attack;
+    const attack = attackOf(this.upgrades(), placement.building);
     if (attack) {
       const middle = tileToWorld(placement.x + n / 2, placement.y + n / 2, this.size);
       const { rx, ry } = groundCircle(attack.range, this.size);
@@ -211,6 +215,17 @@ export class PlacementView {
     this.note.setVisible(text !== '').setPosition(end.x, end.y + PLACEMENT_PREVIEW.noteGap);
   }
 
+  /** The variant of a building's pictures in the look the player's upgrades give that building. */
+  private inLook(
+    placement: Placement | undefined,
+    variant: string | undefined,
+  ): string | undefined {
+    const sheet = placement && this.art?.get(placement.building);
+    if (!placement || !sheet) return variant;
+    const look = fortification(this.upgrades(), placement.building).look;
+    return lookVariant(sheet.looks, variant, look);
+  }
+
   /** Shows a picture of each piece of a wall being drawn out; none with no line. */
   private showPieces(placement: Placement | undefined): void {
     const sheet = placement && this.art?.get(placement.building);
@@ -219,7 +234,7 @@ export class PlacementView {
       if (!sheet) return;
       const centre = tileToWorld(tile.x + 0.5, tile.y + 0.5, this.size);
       const texture = sheet.textureKey(this.player);
-      const frame = frameOf('complete', tile.variant);
+      const frame = frameOf('complete', this.inLook(placement, tile.variant));
       let image = this.pieces[i];
       if (!image) {
         image = this.scene.add.image(0, 0, texture, frame);
@@ -248,7 +263,10 @@ export class PlacementView {
     }
     const centre = tileToWorld(placement.x + side / 2, placement.y + side / 2, this.size);
     const texture = sheet.textureKey(this.player);
-    const frame = frameOf('complete', placement.variant ?? sheet.variants[0]);
+    const frame = frameOf(
+      'complete',
+      this.inLook(placement, placement.variant ?? sheet.variants[0]),
+    );
     this.preview ??= this.scene.add.image(0, 0, texture, frame);
     if (this.preview.texture.key !== texture || this.preview.frame.name !== frame) {
       this.preview.setTexture(texture, frame);

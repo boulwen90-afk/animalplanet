@@ -6,6 +6,8 @@ name = "tower"
 game_building = "vakttorn"
 size_class = "tower"
 footprint = 1
+# Besides its own look it has one of stone, for a side with the upgrade Stentorn.
+looks = ["stone"]
 
 [[part]]
 type = "base"
@@ -17,6 +19,7 @@ from = "construction_1"
 # The bare frame of the shaft, and what it is to be built of.
 [[part]]
 type = "frame"
+look = "own"
 box = [-0.28, -0.28, 0.28, 0.28]
 z = [0.12, 1.0]
 spacing = 0.56
@@ -36,6 +39,7 @@ until = "construction_1"
 # The shaft, up to the platform.
 [[part]]
 type = "walls"
+look = "own"
 box = [-0.28, -0.28, 0.28, 0.28]
 z = [0.12, 1.55]
 log = 0.11
@@ -62,6 +66,7 @@ until = "construction_2"
 
 [[part]]
 type = "door"
+look = "own"
 face = "-y"
 wall = -0.28
 at = 0.0
@@ -81,6 +86,7 @@ from = "construction_2"
 # A railing of logs round the platform, low enough to shoot over.
 [[part]]
 type = "walls"
+look = "own"
 box = [-0.42, -0.42, 0.42, 0.42]
 z = [1.63, 1.9]
 log = 0.09
@@ -127,8 +133,59 @@ face = "+x"
 # Whose tower it is: the race's sigil on the wall towards the viewer.
 [[part]]
 type = "shield"
+look = "own"
 face = "-y"
 wall = -0.28
+at = 0.0
+z = 1.1
+radius = 0.17
+
+# --- In stone: the shaft and the parapet are of dressed stone; the footing,
+# the platform, the posts and the roof are the same as the wooden tower's.
+[[part]]
+type = "masonry"
+look = "stone"
+box = [-0.3, -0.3, 0.3, 0.3]
+z = [0.12, 0.5]
+courses = 2
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "masonry"
+look = "stone"
+box = [-0.3, -0.3, 0.3, 0.3]
+z = [0.12, 1.55]
+courses = 9
+from = "construction_2"
+
+[[part]]
+type = "door"
+look = "stone"
+face = "-y"
+wall = -0.3
+at = 0.0
+z = 0.12
+width = 0.26
+height = 0.44
+from = "construction_2"
+
+# A parapet with teeth round the platform, low enough to shoot over.
+[[part]]
+type = "masonry"
+look = "stone"
+box = [-0.44, -0.44, 0.44, 0.44]
+z = [1.63, 1.86]
+courses = 2
+merlons = 3
+merlon_height = 0.15
+merlon_depth = 0.11
+
+[[part]]
+type = "shield"
+look = "stone"
+face = "-y"
+wall = -0.3
 at = 0.0
 z = 1.1
 radius = 0.17

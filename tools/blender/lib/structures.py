@@ -427,6 +427,49 @@ def slab(b: Builder, pal: Palette, p: dict, name: str, emblem) -> None:
     b.box(name, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), pal[p.get("material", "timber")])
 
 
+def masonry(b: Builder, pal: Palette, p: dict, name: str, emblem) -> None:
+    """
+    A wall of dressed stone that fills a box: courses in two greys, every
+    second one drawn in a little so that the courses show. With `merlons`
+    it has that many stone teeth along its top: in one row for a thin wall,
+    along all four edges for a square one.
+    """
+    x0, y0, x1, y1 = p["box"]
+    z0, z1 = p["z"]
+    cx, cy, wide, deep = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+    courses = p.get("courses", max(1, round((z1 - z0) / 0.16)))
+    inset = p.get("inset", 0.012)
+    high = (z1 - z0) / courses
+    for i in range(courses):
+        drawn_in = inset if i % 2 else 0.0
+        material = pal["stone_light"] if i % 2 else pal["stone"]
+        b.box(f"{name}.course_{i}", (cx, cy, z0 + high * (i + 0.5)), (wide - drawn_in * 2, deep - drawn_in * 2, high), material)
+    count = p.get("merlons", 0)
+    if not count:
+        return
+    tall, thick = p.get("merlon_height", 0.14), p.get("merlon_depth", 0.1)
+    z = z1 + tall / 2
+
+    def teeth(length: float) -> list[tuple[float, float]]:
+        # Teeth and gaps of the same width, with a tooth at each end: (middle, width) along the length.
+        width = length / (count * 2 - 1)
+        return [(-length / 2 + width * (i * 2 + 0.5), width) for i in range(count)]
+
+    if deep <= thick * 3:
+        for i, (at, width) in enumerate(teeth(wide)):
+            b.box(f"{name}.merlon_{i}", (cx + at, cy, z), (width, deep, tall), pal["stone"])
+    elif wide <= thick * 3:
+        for i, (at, width) in enumerate(teeth(deep)):
+            b.box(f"{name}.merlon_{i}", (cx, cy + at, z), (wide, width, tall), pal["stone"])
+    else:
+        for i, (at, width) in enumerate(teeth(wide)):
+            for side, y in (("a", y0 + thick / 2), ("b", y1 - thick / 2)):
+                b.box(f"{name}.merlon_x{side}_{i}", (cx + at, y, z), (width, thick, tall), pal["stone"])
+        for i, (at, width) in enumerate(teeth(deep)):
+            for side, x in (("a", x0 + thick / 2), ("b", x1 - thick / 2)):
+                b.box(f"{name}.merlon_y{side}_{i}", (x, cy + at, z), (thick, width, tall), pal["stone"])
+
+
 def soil(b: Builder, pal: Palette, p: dict, name: str, emblem) -> None:
     """Tilled earth: a low bed with furrows running across it."""
     x0, y0, x1, y1 = p["box"]
@@ -743,6 +786,7 @@ PARTS = {
     "chimney": chimney,
     "beam": beam,
     "slab": slab,
+    "masonry": masonry,
 }
 
 # The stages a building is shown in, in order. A part is in the picture from
@@ -750,19 +794,32 @@ PARTS = {
 STAGES = ("construction_1", "construction_2", "complete")
 
 
-def build_structure(b: Builder, pal: Palette, building: dict, emblem) -> tuple[dict[str, list], dict[str, list | None]]:
+# The name a part gives for `look` when it belongs to the building's own look only.
+OWN_LOOK = "own"
+
+
+def build_structure(
+    b: Builder, pal: Palette, building: dict, emblem
+) -> tuple[dict[str, list], dict[str, list | None], dict[str, list | None]]:
     """
     Builds every part of a building. Returns, for each stage, the objects
-    that are in the picture at that stage, and for each object the variants
-    of the building it belongs to, or None for one that is in them all.
+    that are in the picture at that stage; for each object the variants of
+    the building it belongs to, or None for one that is in them all; and
+    for each object the looks it belongs to, likewise.
 
     A building can come in several variants, listed under `variants` in its
     config: a piece of wall looks one way when it stands in a row and
     another at a corner. A part with `variant` is only in that variant, or
     in those, if it is a list.
+
+    A building can also have other looks than its own, listed under `looks`:
+    what it is drawn as once its side has an upgrade, such as stone. A part
+    with `look` is only in that look, or in the building's own if it says
+    "own"; a part without is in them all. The own look is written "" here.
     """
     by_stage: dict[str, list] = {stage: [] for stage in STAGES}
     variants_of: dict[str, list | None] = {}
+    looks_of: dict[str, list | None] = {}
     for index, part in enumerate(building["part"]):
         kind = part["type"]
         if kind not in PARTS:
@@ -780,6 +837,14 @@ def build_structure(b: Builder, pal: Palette, building: dict, emblem) -> tuple[d
             unknown = set(wanted) - set(building.get("variants", []))
             if unknown:
                 raise SystemExit(f"Building {building['name']!r}: unknown variant {sorted(unknown)}")
+        look = part.get("look")
+        if look is not None:
+            look = [look] if isinstance(look, str) else list(look)
+            unknown = set(look) - set(building.get("looks", [])) - {OWN_LOOK}
+            if unknown:
+                raise SystemExit(f"Building {building['name']!r}: unknown look {sorted(unknown)}")
+            look = ["" if one == OWN_LOOK else one for one in look]
         for made_part in made:
             variants_of[made_part.name] = wanted
-    return by_stage, variants_of
+            looks_of[made_part.name] = look
+    return by_stage, variants_of, looks_of

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingCovers, frameOf, stageOf, wallVariant } from './stage';
+import { buildingCovers, frameOf, lookVariant, stageOf, wallVariant } from './stage';
 
 describe('stageOf', () => {
   it('shows the footing and frame for the first half of the work', () => {
@@ -82,5 +82,32 @@ describe('frameOf', () => {
     expect(frameOf('complete', 'x')).toBe('x_complete');
     expect(frameOf('construction_2', 'block')).toBe('block_construction_2');
     expect(frameOf('shadow', 'y')).toBe('y_shadow');
+  });
+});
+
+describe('lookVariant', () => {
+  it('leaves a building as it is when its side`s upgrades give it no look', () => {
+    expect(lookVariant(['stone'], 'x', undefined)).toBe('x');
+    expect(lookVariant(['stone'], undefined, undefined)).toBeUndefined();
+  });
+
+  it('has the look before the variant for a building that comes in several', () => {
+    expect(lookVariant(['stone'], 'x', 'stone')).toBe('stone_x');
+    expect(lookVariant(['stone'], 'block', 'stone')).toBe('stone_block');
+    expect(frameOf('complete', lookVariant(['stone'], 'y', 'stone'))).toBe('stone_y_complete');
+    expect(frameOf('shadow', lookVariant(['stone'], 'y', 'stone'))).toBe('stone_y_shadow');
+  });
+
+  it('is the look alone for a building with one set of pictures', () => {
+    expect(lookVariant(['stone'], undefined, 'stone')).toBe('stone');
+    expect(frameOf('construction_1', lookVariant(['stone'], undefined, 'stone'))).toBe(
+      'stone_construction_1',
+    );
+  });
+
+  it('draws a building that has no pictures of the look as it was', () => {
+    expect(lookVariant([], 'x', 'stone')).toBe('x');
+    expect(lookVariant([], undefined, 'stone')).toBeUndefined();
+    expect(lookVariant(['moss'], 'x', 'stone')).toBe('x');
   });
 });

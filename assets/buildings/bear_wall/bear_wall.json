@@ -2,8 +2,8 @@
  "frames": {
   "x_construction_1": {
    "frame": {
-    "x": 2,
-    "y": 139,
+    "x": 374,
+    "y": 80,
     "w": 42,
     "h": 45
    },
@@ -26,7 +26,7 @@
   },
   "x_construction_2": {
    "frame": {
-    "x": 101,
+    "x": 66,
     "y": 80,
     "w": 42,
     "h": 56
@@ -50,7 +50,7 @@
   },
   "x_complete": {
    "frame": {
-    "x": 145,
+    "x": 110,
     "y": 80,
     "w": 42,
     "h": 56
@@ -74,8 +74,8 @@
   },
   "x_shadow": {
    "frame": {
-    "x": 108,
-    "y": 139,
+    "x": 66,
+    "y": 138,
     "w": 68,
     "h": 39
    },
@@ -98,7 +98,7 @@
   },
   "y_construction_1": {
    "frame": {
-    "x": 189,
+    "x": 154,
     "y": 80,
     "w": 42,
     "h": 48
@@ -122,7 +122,7 @@
   },
   "y_construction_2": {
    "frame": {
-    "x": 144,
+    "x": 309,
     "y": 2,
     "w": 42,
     "h": 58
@@ -146,7 +146,7 @@
   },
   "y_complete": {
    "frame": {
-    "x": 188,
+    "x": 353,
     "y": 2,
     "w": 42,
     "h": 58
@@ -170,8 +170,8 @@
   },
   "y_shadow": {
    "frame": {
-    "x": 178,
-    "y": 139,
+    "x": 136,
+    "y": 138,
     "w": 66,
     "h": 39
    },
@@ -194,8 +194,8 @@
   },
   "block_construction_1": {
    "frame": {
-    "x": 46,
-    "y": 139,
+    "x": 418,
+    "y": 80,
     "w": 60,
     "h": 43
    },
@@ -266,8 +266,8 @@
   },
   "block_shadow": {
    "frame": {
-    "x": 2,
-    "y": 80,
+    "x": 397,
+    "y": 2,
     "w": 97,
     "h": 57
    },
@@ -287,6 +287,294 @@
     "x": 0.5,
     "y": 0.5755
    }
+  },
+  "stone_x_construction_1": {
+   "frame": {
+    "x": 335,
+    "y": 138,
+    "w": 44,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 90,
+    "w": 44,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_x_construction_2": {
+   "frame": {
+    "x": 282,
+    "y": 80,
+    "w": 44,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 44,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_x_complete": {
+   "frame": {
+    "x": 214,
+    "y": 2,
+    "w": 46,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 72,
+    "y": 62,
+    "w": 46,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_x_shadow": {
+   "frame": {
+    "x": 269,
+    "y": 138,
+    "w": 64,
+    "h": 33
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 73,
+    "y": 89,
+    "w": 64,
+    "h": 33
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_construction_1": {
+   "frame": {
+    "x": 381,
+    "y": 138,
+    "w": 44,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 90,
+    "w": 44,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_construction_2": {
+   "frame": {
+    "x": 328,
+    "y": 80,
+    "w": 44,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 44,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_complete": {
+   "frame": {
+    "x": 262,
+    "y": 2,
+    "w": 45,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 62,
+    "w": 45,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_shadow": {
+   "frame": {
+    "x": 204,
+    "y": 138,
+    "w": 63,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 88,
+    "w": 63,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_construction_1": {
+   "frame": {
+    "x": 2,
+    "y": 138,
+    "w": 62,
+    "h": 41
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 86,
+    "w": 62,
+    "h": 41
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_construction_2": {
+   "frame": {
+    "x": 2,
+    "y": 80,
+    "w": 62,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 71,
+    "w": 62,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_complete": {
+   "frame": {
+    "x": 144,
+    "y": 2,
+    "w": 68,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 62,
+    "y": 55,
+    "w": 68,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_shadow": {
+   "frame": {
+    "x": 198,
+    "y": 80,
+    "w": 82,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 66,
+    "y": 83,
+    "w": 82,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
   }
  },
  "meta": {
@@ -295,8 +583,8 @@
   "mask": "bear_wall_mask.png",
   "format": "RGBA8888",
   "size": {
-   "w": 256,
-   "h": 186
+   "w": 512,
+   "h": 181
   },
   "scale": 1,
   "pixelsPerUnit": 24.0,
@@ -318,6 +606,9 @@
    "x",
    "y",
    "block"
+  ],
+  "looks": [
+   "stone"
   ]
  }
 }

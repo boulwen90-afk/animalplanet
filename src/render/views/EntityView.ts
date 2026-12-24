@@ -29,7 +29,15 @@ import type { BuildingLibrary, BuildingSheet } from '../buildings/BuildingLibrar
 import { damageLevel } from '../effects/damage';
 import { groundCircle } from '../effects/projectiles';
 import type { DamageInfo, DamageView } from './DamageView';
-import { SHADOW_FRAME, buildingCovers, frameOf, stageOf, wallVariant } from '../buildings/stage';
+import {
+  SHADOW_FRAME,
+  buildingCovers,
+  frameOf,
+  lookVariant,
+  stageOf,
+  wallVariant,
+} from '../buildings/stage';
+import { attackOf, fortification, noUpgrades, type UpgradeLevels } from '../../sim/upgrades';
 import type { CharacterLibrary, CharacterSheet } from '../characters/CharacterLibrary';
 import {
   BUILDING_COVER_SHARE,
@@ -160,6 +168,8 @@ export class EntityView {
   private readonly wallOwners = new Map<number, number>();
   /** How many tiles wide the map is: what the tile indices above are counted with. */
   private mapWidth = 0;
+  /** The upgrades of each side as of the latest update: they decide what some buildings look like and how far they shoot. */
+  private upgrades: readonly UpgradeLevels[] = [];
 
   /**
    * @param characters The characters to draw units as. Unit types without
@@ -240,6 +250,7 @@ export class EntityView {
       this.wallOwners.set(entity.y * state.map.width + entity.x, entity.owner);
     }
     this.mapWidth = state.map.width;
+    this.upgrades = state.players.map((side) => side.upgrades);
 
     // What the buildings in sight cover on the screen, for units to check whether they stand behind one.
     this.covers = [];
@@ -613,13 +624,7 @@ export class EntityView {
       const top = tileToWorld(building.x, building.y, this.size);
       const roofMiddle =
         top.y - BUILDING_VISUALS[building.type].wallHeight + (n * this.size.tileHeight) / 2;
-      this.drawLifeBar(
-        top.x,
-        roofMiddle - 26,
-        LIFE_BAR.buildingWidth,
-        building.hp,
-        BUILDING_DEFS[building.type].hp,
-      );
+      this.drawLifeBar(top.x, roofMiddle - 26, LIFE_BAR.buildingWidth, building.hp, building.maxHp);
     }
   }
 
@@ -649,7 +654,7 @@ export class EntityView {
       const def = BUILDING_DEFS[building.type];
       this.damage?.show(
         building.id,
-        damageLevel(building.hp, def.hp, building.complete),
+        damageLevel(building.hp, building.maxHp, building.complete),
         ground,
         // A field lies under the units; its smoke stands up among them.
         ground.y,
@@ -661,7 +666,7 @@ export class EntityView {
         ground.y - sheet.roofHeight - 12,
         LIFE_BAR.buildingWidth,
         building.hp,
-        BUILDING_DEFS[building.type].hp,
+        building.maxHp,
       );
       // Its owner sees how far the upgrade it is working out has come, and how many wait.
       if (building.owner === this.viewer && building.research.length > 0) {
@@ -682,15 +687,18 @@ export class EntityView {
    * Undefined for a building with one look.
    */
   private variantOf(building: Building, sheet: BuildingSheet): string | undefined {
-    if (sheet.variants.length === 0) return undefined;
+    const look = fortification(this.upgrades[building.owner] ?? noUpgrades(), building.type).look;
     const kind = BUILDING_DEFS[building.type].wall;
-    if (!kind) return sheet.variants[0];
+    if (!kind || sheet.variants.length === 0) {
+      return lookVariant(sheet.looks, sheet.variants[0], look);
+    }
     const mine = (dx: number, dy: number) =>
       this.wallOwners.get((building.y + dy) * this.mapWidth + building.x + dx) === building.owner;
     // Not across the edge of the map, where the next row of tiles begins.
     const alongX =
       (building.x > 0 && mine(-1, 0)) || (building.x < this.mapWidth - 1 && mine(1, 0));
-    return wallVariant(kind, alongX, mine(0, -1) || mine(0, 1));
+    const variant = wallVariant(kind, alongX, mine(0, -1) || mine(0, 1));
+    return lookVariant(sheet.looks, variant, look);
   }
 
   /**
@@ -740,7 +748,7 @@ export class EntityView {
       true,
     );
     // A building that shoots shows how far: a ring on the ground round it.
-    const attack = BUILDING_DEFS[building.type].attack;
+    const attack = attackOf(this.upgrades[building.owner] ?? noUpgrades(), building.type);
     if (attack && building.complete) {
       this.ringed.push(building.id);
       const centre = buildingCentre(building);

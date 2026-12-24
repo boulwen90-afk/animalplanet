@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_DEFS, BUILD_MENUS } from '../../data/buildings';
 import { UNIT_DEFS } from '../../data/units';
+import { UPGRADE_TYPES } from '../../data/upgrades';
 import { applyCommand } from '../../sim/commands';
 import { createBuilding, createUnit } from '../../sim/entities';
 import { openState } from '../../sim/testUtils';
 import { advance } from '../../sim/tick';
+import { noUpgrades, type UpgradeLevels } from '../../sim/upgrades';
 import {
   commandPanelHit,
   commandPanelLayout,
@@ -229,6 +231,18 @@ describe('describeCommandPanel', () => {
           cost: '100 mat, 50 trä',
           info: '+20 % fart, Samlare',
         },
+        {
+          action: { kind: 'research', upgrade: 'stoneWalls' },
+          label: 'Stenmur',
+          cost: '150 mat, 200 trä',
+          info: '+100 % liv, +2 rustning',
+        },
+        {
+          action: { kind: 'research', upgrade: 'stoneTowers' },
+          label: 'Stentorn',
+          cost: '100 mat, 150 trä',
+          info: '+60 % liv, +3 skada, +1 räckvidd',
+        },
       ],
       queue: [],
       queueOf: 'upgrades',
@@ -251,21 +265,42 @@ describe('describeCommandPanel', () => {
       ['Vapen I', '', 'Pågår', true],
       ['Rustning I', '', 'Pågår', true],
       ['Verktyg I', '100 mat, 50 trä', '+20 % fart, Samlare', undefined],
+      ['Stenmur', '150 mat, 200 trä', '+100 % liv, +2 rustning', undefined],
+      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +3 skada, +1 räckvidd', undefined],
     ]);
+  });
+
+  it('marks each upgrade in the queue with letters of its own', () => {
+    const state = openState(14, 14);
+    const forge = createBuilding(state, 'smedja', 0, 6, 6);
+    state.players[0]!.resources = { food: 2000, wood: 2000 };
+    for (const upgrade of UPGRADE_TYPES) {
+      applyCommand(state, { type: 'research', player: 0, buildingId: forge.id, upgrade });
+    }
+    const labels = describeCommandPanel(state.entities, new Set([forge.id]), 0)!.queue!.map(
+      (entry) => entry.label,
+    );
+    expect(labels).toEqual(['Va', 'Ru', 'Ve', 'Mu', 'To']);
+    expect(new Set(labels).size).toBe(UPGRADE_TYPES.length);
   });
 
   it('offers the second level once the first is worked out, and nothing after the last', () => {
     const state = openState(14, 14);
     const forge = createBuilding(state, 'smedja', 0, 6, 6);
-    const panel = (levels: { weapons: number; armor: number; gathering: number }) =>
-      describeCommandPanel(state.entities, new Set([forge.id]), 0, 'economy', levels)!.buttons.map(
-        (b) => [b.label, b.cost, b.info, b.disabled],
-      );
+    const panel = (levels: Partial<UpgradeLevels>) =>
+      describeCommandPanel(state.entities, new Set([forge.id]), 0, 'economy', {
+        ...noUpgrades(),
+        ...levels,
+      })!.buttons.map((b) => [b.label, b.cost, b.info, b.disabled]);
     expect(panel({ weapons: 1, armor: 0, gathering: 2 })).toEqual([
       ['Vapen II', '175 mat, 100 trä', '+2 skada, soldater', undefined],
       ['Rustning I', '75 mat, 75 trä', '+1 rustning, alla', undefined],
       ['Verktyg II', '', 'Fullt utvecklad', true],
+      // An upgrade with a single level goes by its name alone.
+      ['Stenmur', '150 mat, 200 trä', '+100 % liv, +2 rustning', undefined],
+      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +3 skada, +1 räckvidd', undefined],
     ]);
+    expect(panel({ stoneWalls: 1 })[3]).toEqual(['Stenmur', '', 'Fullt utvecklad', true]);
   });
 
   it('dims an upgrade that is being worked out in another Smedja too', () => {
@@ -409,6 +444,10 @@ describe('commandPanelLayout on a phone', () => {
     [360, 640, 5, false],
     [320, 568, 2, false],
     [320, 568, 4, false],
+    // The Smedja: five upgrades, and a queue once one is ordered.
+    [390, 844, 5, true],
+    [360, 640, 5, true],
+    [320, 568, 5, true],
   ])('fits a %i×%i screen with %i button(s)', (width, height, buttonCount, withQueue) => {
     const layout = commandPanelLayout(width, height, buttonCount, withQueue);
     expect(layout.panel.x).toBeGreaterThanOrEqual(0);

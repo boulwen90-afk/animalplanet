@@ -1,14 +1,23 @@
 import type { Cost } from './resources';
-import type { UnitType } from './types';
+import type { BuildingType, UnitType } from './types';
 
 /**
  * Upgrades: improvements a side buys once at a Smedja, which then hold for
- * all its units of the kinds named, those it has and those it trains later.
- * See GDD section 8.
+ * all its units of the kinds named, or all its buildings of the kinds
+ * named: those it has and those it trains or builds later. See GDD
+ * section 8.
  */
-export type UpgradeType = 'weapons' | 'armor' | 'gathering';
+export type UnitUpgradeType = 'weapons' | 'armor' | 'gathering';
+export type BuildingUpgradeType = 'stoneWalls' | 'stoneTowers';
+export type UpgradeType = UnitUpgradeType | BuildingUpgradeType;
 
-export const UPGRADE_TYPES: readonly UpgradeType[] = ['weapons', 'armor', 'gathering'];
+export const UPGRADE_TYPES: readonly UpgradeType[] = [
+  'weapons',
+  'armor',
+  'gathering',
+  'stoneWalls',
+  'stoneTowers',
+];
 
 /** What an upgrade changes. */
 export type UpgradeStat =
@@ -19,16 +28,22 @@ export type UpgradeStat =
   /** How fast the unit gathers and works: the bonus is a share added to its pace, 0.2 for a fifth faster. */
   | 'gatherSpeed';
 
-export interface UpgradeLevel {
+/** What every level of every upgrade has: what it costs to buy. */
+export interface UpgradeStep {
   /** Price of this level. */
   cost: Cost;
   /** Time it takes to work out, in seconds. */
   time: number;
+}
+
+/** A level of an upgrade for units. */
+export interface UpgradeLevel extends UpgradeStep {
   /** What this level adds, on top of the levels before it. */
   bonus: number;
 }
 
-export interface UpgradeDef {
+/** An upgrade for units: it changes one thing about the unit types named. */
+export interface UnitUpgradeDef {
   stat: UpgradeStat;
   /** The unit types it holds for. */
   units: readonly UnitType[];
@@ -36,7 +51,43 @@ export interface UpgradeDef {
   levels: readonly UpgradeLevel[];
 }
 
-export const UPGRADE_DEFS: Record<UpgradeType, UpgradeDef> = {
+/** A level of an upgrade for buildings: what it does to each building it holds for. */
+export interface FortifyLevel extends UpgradeStep {
+  /** The building's full life is this many times what it was: 2 for twice as much. */
+  hpFactor: number;
+  /** Added to what is taken off every strike and shot against the building. */
+  armor: number;
+  /** Added to the life each of the building's shots takes, for one that shoots. */
+  damage: number;
+  /** Added to how far the building shoots, in tiles, for one that shoots. */
+  range: number;
+}
+
+/**
+ * An upgrade for buildings: it makes the building types named sturdier,
+ * those that stand, those being built and those built later.
+ */
+export interface BuildingUpgradeDef {
+  /** The building types it holds for. */
+  buildings: readonly BuildingType[];
+  /**
+   * What those buildings are drawn as once the side has the upgrade: the
+   * name of a set of pictures that a building may have besides its own.
+   */
+  look: string;
+  /** The levels, in the order they are bought. */
+  levels: readonly FortifyLevel[];
+}
+
+export type UpgradeDef = UnitUpgradeDef | BuildingUpgradeDef;
+
+/** True for an upgrade that changes buildings, false for one that changes units. */
+export function isBuildingUpgrade(def: UpgradeDef): def is BuildingUpgradeDef {
+  return 'buildings' in def;
+}
+
+export const UPGRADE_DEFS: Record<UnitUpgradeType, UnitUpgradeDef> &
+  Record<BuildingUpgradeType, BuildingUpgradeDef> = {
   /** Sharper blades and points: soldiers strike and throw harder. */
   weapons: {
     stat: 'damage',
@@ -64,4 +115,31 @@ export const UPGRADE_DEFS: Record<UpgradeType, UpgradeDef> = {
       { cost: { food: 175, wood: 100 }, time: 60, bonus: 0.2 },
     ],
   },
+  /**
+   * Walls of stone: the side's palisades and gates are rebuilt in stone,
+   * with twice the life, and strikes glance off them.
+   */
+  stoneWalls: {
+    buildings: ['palissad', 'port'],
+    look: 'stone',
+    levels: [
+      { cost: { food: 150, wood: 200 }, time: 60, hpFactor: 2, armor: 2, damage: 0, range: 0 },
+    ],
+  },
+  /**
+   * Towers of stone: the side's watchtowers are rebuilt in stone:
+   * sturdier, and they shoot harder and further.
+   */
+  stoneTowers: {
+    buildings: ['vakttorn'],
+    look: 'stone',
+    levels: [
+      { cost: { food: 100, wood: 150 }, time: 50, hpFactor: 1.6, armor: 0, damage: 3, range: 1 },
+    ],
+  },
 };
+
+/** True for the name of an upgrade that changes buildings. */
+export function isBuildingUpgradeType(type: UpgradeType): type is BuildingUpgradeType {
+  return isBuildingUpgrade(UPGRADE_DEFS[type]);
+}

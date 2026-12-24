@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BUILDING_DEFS, type BuildingType } from '../../data/buildings';
 import { MAP_CONFIG } from '../../data/map';
-import { SHADOW_FRAME, frameOf, wallVariant } from '../buildings/stage';
+import { isBuildingUpgrade, UPGRADE_DEFS, UPGRADE_TYPES } from '../../data/upgrades';
+import { SHADOW_FRAME, frameOf, lookVariant, wallVariant } from '../buildings/stage';
 
 interface Atlas {
   frames: Record<
@@ -72,7 +73,7 @@ const WALLS: { name: string; building: BuildingType; variants: string[] }[] = [
 ];
 
 describe.each(WALLS)('the $name atlas', ({ name, building, variants }) => {
-  const atlas = read(name) as Atlas & { meta: { variants: string[] } };
+  const atlas = read(name) as Atlas & { meta: { variants: string[]; looks: string[] } };
 
   it('is built for the piece of wall in the game, on one tile', () => {
     expect(atlas.meta.building.gameBuilding).toBe(building);
@@ -97,7 +98,10 @@ describe.each(WALLS)('the $name atlas', ({ name, building, variants }) => {
         expect(atlas.frames[frame], frame).toBeDefined();
       }
     }
-    expect(Object.keys(atlas.frames)).toHaveLength(variants.length * 4);
+    // The same set once more for each look an upgrade gives it: see below.
+    expect(Object.keys(atlas.frames)).toHaveLength(
+      variants.length * 4 * (1 + atlas.meta.looks.length),
+    );
     const anchors = new Set(Object.values(atlas.frames).map((f) => `${f.anchor.x},${f.anchor.y}`));
     expect(anchors.size).toBe(1);
   });
@@ -108,6 +112,53 @@ describe.each(WALLS)('the $name atlas', ({ name, building, variants }) => {
       for (const alongY of [true, false]) {
         expect(variants).toContain(wallVariant(kind, alongX, alongY));
       }
+    }
+  });
+});
+
+/** The pictures of the buildings an upgrade gives another look, and the variants each comes in. */
+const FORTIFIED: { name: string; building: BuildingType; variants: (string | undefined)[] }[] = [
+  { name: 'bear_wall', building: 'palissad', variants: ['x', 'y', 'block'] },
+  { name: 'bear_gate', building: 'port', variants: ['x', 'y'] },
+  { name: 'bear_tower', building: 'vakttorn', variants: [undefined] },
+];
+
+describe.each(FORTIFIED)('the $name atlas in stone', ({ name, building, variants }) => {
+  const atlas = read(name) as Atlas & { meta: { variants: string[]; looks: string[] } };
+  type Frame = Parameters<typeof frameOf>[0];
+
+  it('has pictures of the look the upgrade for the building gives it', () => {
+    const looks = UPGRADE_TYPES.map((type) => UPGRADE_DEFS[type])
+      .filter(isBuildingUpgrade)
+      .filter((def) => def.buildings.includes(building))
+      .map((def) => def.look);
+    expect(looks).toEqual(['stone']);
+    expect(atlas.meta.looks).toEqual(looks);
+    expect(atlas.meta.building.gameBuilding).toBe(building);
+  });
+
+  it('has a picture of each stage and a shadow in stone for every variant, on the same point', () => {
+    for (const variant of variants) {
+      const inStone = lookVariant(atlas.meta.looks, variant, 'stone');
+      expect(inStone).toBe(variant ? `stone_${variant}` : 'stone');
+      for (const stage of [...atlas.meta.stages, SHADOW_FRAME]) {
+        const frame = frameOf(stage as Frame, inStone);
+        expect(atlas.frames[frame], frame).toBeDefined();
+        expect(atlas.frames[frame]!.anchor).toEqual(
+          atlas.frames[frameOf(stage as Frame, variant)]!.anchor,
+        );
+      }
+    }
+    expect(Object.keys(atlas.frames)).toHaveLength(variants.length * 4 * 2);
+  });
+});
+
+describe('the buildings without another look', () => {
+  it('have pictures of their own look only', () => {
+    for (const { name } of BUILDINGS) {
+      const atlas = read(name) as Atlas & { meta: { looks: string[] } };
+      expect(atlas.meta.looks ?? [], name).toEqual([]);
+      expect(Object.keys(atlas.frames), name).toHaveLength(4);
     }
   });
 });

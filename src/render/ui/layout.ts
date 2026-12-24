@@ -213,6 +213,20 @@ export function startScreenLayout(
   };
 }
 
+/**
+ * How much a line of text is scaled down to fit the room it has: 1 for one
+ * that fits as it is, and never less than `least`, below which it would be
+ * too small to read.
+ *
+ * @param width How wide the text is at full size, in pixels.
+ * @param room How wide it may be.
+ * @param least The smallest scale it is given.
+ */
+export function fitScale(width: number, room: number, least = 0.75): number {
+  if (width <= room || width <= 0) return 1;
+  return Math.max(least, room / width);
+}
+
 export function rectContains(rect: ScreenRect, x: number, y: number): boolean {
   return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
 }

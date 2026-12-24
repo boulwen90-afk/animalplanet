@@ -181,7 +181,7 @@ export function scriptedOrder(
         const site = fitting((b) => !b.complete);
         return { type: 'construct', player, unitIds: ids(workers, 0.3), buildingId: site.id };
       }
-      const hurt = fitting((b) => b.complete && b.hp < BUILDING_DEFS[b.type].hp);
+      const hurt = fitting((b) => b.complete && b.hp < b.maxHp);
       return { type: 'repair', player, unitIds: ids(workers, 0.3), buildingId: hurt.id };
     }
     case 12: {

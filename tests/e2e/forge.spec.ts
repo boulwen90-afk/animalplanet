@@ -108,7 +108,7 @@ test.describe('the smithy', () => {
     expect([button?.cost, button?.info]).toEqual(['150 trä', 'Uppgraderar enheter']);
   });
 
-  test('is drawn from its pictures, and offers the three upgrades when it is selected', async ({
+  test('is drawn from its pictures, and offers its upgrades when it is selected', async ({
     page,
   }) => {
     const errors = trackConsoleErrors(page);
@@ -124,6 +124,8 @@ test.describe('the smithy', () => {
       ['Vapen I', '100 mat, 50 trä', '+2 skada, soldater'],
       ['Rustning I', '75 mat, 75 trä', '+1 rustning, alla'],
       ['Verktyg I', '100 mat, 50 trä', '+20 % fart, Samlare'],
+      ['Stenmur', '150 mat, 200 trä', '+100 % liv, +2 rustning'],
+      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +3 skada, +1 räckvidd'],
     ]);
     expect(panel.tabs).toEqual([]);
     expect(panel.queue).toEqual([]);
@@ -176,6 +178,8 @@ test.describe('the smithy', () => {
       weapons: 1,
       armor: 0,
       gathering: 0,
+      stoneWalls: 0,
+      stoneTowers: 0,
     });
     await expect.poll(notices).toEqual(['Vapen I är klar']);
     // The queue is empty, the bar is gone, and the button offers the second level.

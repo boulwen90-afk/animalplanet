@@ -350,7 +350,7 @@ som väntar på godkännande och ligger i `src/data/upgrades.ts` och
 - **Kö:** uppgraderingar beställs med knappar i Smedjans panel och ställs
   i kö, den första arbetas fram. Priset dras vid beställningen. En nivå
   av samma uppgradering åt gången: knappen är nedtonad med texten "Pågår"
-  medan den arbetas fram, och "Fullt utvecklad" när båda nivåerna finns.
+  medan den arbetas fram, och "Fullt utvecklad" när alla nivåer finns.
   Ett tryck på en plats i kön avbryter den uppgraderingen och ger hela
   priset tillbaka; arbetet som var gjort går förlorat.
 - **Förloppet syns på byggnaden:** en blå stapel över Smedjan visar hur
@@ -363,6 +363,46 @@ som väntar på godkännande och ligger i `src/data/upgrades.ts` och
   egen enhet. En Ramkrigare visar "Skada 10 · Rustning 1", en Samlare
   "Samlar 1/s · Rustning 0". Ett värde som en uppgradering har höjt följs
   av hur mycket: "Skada 14 (+4) · Rustning 2 (+1)".
+
+**Stenmur och Stentorn** (fas F1, 2026-12-24; användaren bad om
+"uppgradera pallisad till sten" och "bättre vakttorn" och godkände
+värdena med "Ja på allt, merga och kör försvarsfasen"; de ligger i
+`UPGRADE_DEFS.stoneWalls` och `stoneTowers`) är två uppgraderingar till i
+Smedjan. De gäller byggnader i stället för enheter, har en nivå var och
+kostar mat och trä som de andra; sten är ingen egen resurs.
+
+| Uppgradering | Gäller | Pris och tid | Ger |
+|---|---|---|---|
+| **Stenmur** | Palissad och Port | 150 mat, 200 trä, 60 s | Dubbelt liv (Palissad 250 → 500, Port 400 → 800) och 2 i rustning |
+| **Stentorn** | Vakttorn | 100 mat, 150 trä, 50 s | Liv 500 → 800, skada 9 → 12, räckvidd 6 → 7 rutor |
+
+- **Alla sidans byggnader av slaget byggs om i samma ögonblick** som
+  uppgraderingen blir klar, och de som byggs senare är av sten från
+  början. En skadad byggnad behåller sin andel av livet: en palissad med
+  100 av 250 har 200 av 500 efteråt. Detsamma gäller en som håller på
+  att byggas.
+- **Rustningen** dras från varje slag, kast och pil mot muren, som
+  enheters rustning; ett slag tar alltid minst 1. En Ramkrigare (10 i
+  skada) river en palissad av trä på 25 slag och en av sten på 63: muren
+  håller två och en halv gånger så länge.
+- **Priset för nya delar är detsamma** (Palissad 6 trä, Port och
+  Vakttorn som förut). En hel lagning kostar också detsamma som förut,
+  så varje enhet trä lagar mer liv på en byggnad av sten.
+- **Det syns:** palissaden blir en murad stenmur med tinnar, porten får
+  stenpelare med tinnar över portbladen, och tornets skaft och bröstvärn
+  blir av sten; tak, sigill och vimpel är kvar. Lagfärgen sitter kvar
+  som en list. Även byggnadsställningen och bilden som visas när en del
+  placeras är av sten. Fienden ser också stenen.
+- **I panelen:** knapparna heter "Stenmur" och "Stentorn" utan nivå, med
+  "+100 % liv, +2 rustning" respektive "+60 % liv, +3 skada, +1
+  räckvidd". I kön står "Mu" och "To". När den är klar visas "Stenmur är
+  klar" i 2,5 s. Ett markerat eget torn visar "Liv 800/800 · Skada 12 ·
+  Räckvidd 7" och ringen för räckvidden blir en ruta större; en egen
+  stenmur visar "Liv 500/500 · Rustning 2".
+- **Tornet ser fortfarande längre än det skjuter** (8 rutor mot 7).
+- **Datorspelaren köper dem inte.** Dess lista över uppgraderingar är
+  oförändrad, och därmed balansen mot den. Se öppen fråga i
+  `progress.md`.
 
 **Kastbanan** (infört 2026-11-16 på användarens begäran; den hette
 Skyttebana i uppdraget och bytte namn eftersom björnarna kastar och inte
