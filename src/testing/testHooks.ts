@@ -1,3 +1,4 @@
+import type { MapName } from '../data/maps';
 import type { UnitType } from '../data/units';
 import type { TouchMode } from '../render/input/touchGesture';
 import type {
@@ -45,6 +46,12 @@ export interface TestCameraInfo {
   centerTile: { x: number; y: number };
 }
 
+/** The map a match is played on: its kind, and the seed that gave it. */
+export interface MatchInfo {
+  map: MapName;
+  seed: number;
+}
+
 /** What the game scene provides to the test interface. */
 export interface TestApiSource {
   getCamera(): TestCameraInfo;
@@ -58,6 +65,7 @@ export interface TestApiSource {
   getNotice(): string;
   getOutcome(): OutcomeDisplay;
   getStartScreen(): StartScreenDisplay;
+  getMatch(): MatchInfo;
   getDebug(): DebugDisplay;
   getHudButtons(): HudButtonDisplay[];
   getTouchMode(): TouchMode | 'none';
@@ -119,6 +127,8 @@ export interface TestApi {
   getOutcome(): OutcomeDisplay;
   /** The start screen: whether it shows, its title and text, and where its button is. */
   getStartScreen(): StartScreenDisplay;
+  /** The kind of map the match is on, and the seed that gave the map. */
+  getMatch(): MatchInfo;
   getDebug(): DebugDisplay;
   /** The buttons under the resource bar, with the screen position and size of each. */
   getHudButtons(): HudButtonDisplay[];
@@ -246,6 +256,7 @@ export function installTestApi(source: TestApiSource): TestApi {
     getNotice: () => source.getNotice(),
     getOutcome: () => source.getOutcome(),
     getStartScreen: () => source.getStartScreen(),
+    getMatch: () => source.getMatch(),
     getDebug: () => source.getDebug(),
     getHudButtons: () => source.getHudButtons(),
     getTouchMode: () => source.getTouchMode(),

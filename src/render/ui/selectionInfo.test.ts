@@ -307,6 +307,29 @@ describe('outcomeLayout', () => {
     expect(button.height).toBeGreaterThanOrEqual(44);
     expect(button.y + button.height).toBeLessThan(720);
   });
+
+  it.each([
+    [1280, 720],
+    [390, 844],
+    [844, 390],
+    [320, 568],
+  ])(
+    'puts the map line under the title and "the same map" under the button on a %i×%i screen',
+    (width, height) => {
+      const { title, detail, button, sameMap } = outcomeLayout(width, height);
+      expect(detail.x).toBe(width / 2);
+      // The title is 56 pixels high and the line 16: neither touches the other or the button.
+      expect(detail.y - 8).toBeGreaterThanOrEqual(title.y + 28);
+      expect(detail.y + 8).toBeLessThanOrEqual(button.y);
+      expect(title.y - 28).toBeGreaterThanOrEqual(0);
+      expect(sameMap.x).toBe(button.x);
+      expect(sameMap.width).toBe(button.width);
+      expect(sameMap.height).toBeGreaterThanOrEqual(44);
+      expect(sameMap.y).toBeGreaterThanOrEqual(button.y + button.height + 8);
+      expect(sameMap.y + sameMap.height).toBeLessThanOrEqual(height);
+      expect(sameMap.x).toBeGreaterThanOrEqual(16);
+    },
+  );
 });
 
 describe('resourceBarRect', () => {

@@ -33,8 +33,9 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | Fil | Ansvar | Fas |
 |---|---|---|
 | `index.html` | Sida med `#game`-behållare i helskärm | 1 |
-| `src/main.ts` | Läser URL-parametrarna, avgör om startskärmen ska visas och startar Phaser med `GameScene` och `UiScene` | 1, 2, 10 |
+| `src/main.ts` | Läser URL-parametrarna, avgör om startskärmen ska visas, väljer frö och bana (`chooseSeed`, `chooseMap`) och startar Phaser med `GameScene` och `UiScene` | 1, 2, 10, B1 |
 | `src/data/map.ts` | `MAP_CONFIG` (kartstorlek, rutstorlek), `MAP_GEN_CONFIG` (kartgenerering, standardfrö, grottornas placering) och `CAVE_CONFIG` (platser per grotta, byggförbud) | 1, 2, 7 |
+| `src/data/maps.ts` | Banorna: `MAP_NAMES`, `MAPS` (en uppsättning värden för kartgeneratorn per bana), `DEFAULT_MAP`, `toMapName` och `MAP_CHOICE` (största frö som lottas) | B1 |
 | `src/data/camera.ts` | `CAMERA_CONFIG`: panoreringsfart, kantmarginal, längsta bildrutetid | 1 |
 | `src/data/sim.ts` | `SIM_CONFIG`: steg per sekund, flest steg per bildruta. `TICK_MS` | 2 |
 | `src/data/terrain.ts` | `TERRAIN_DEFS`: terrängtyper, om de är gångbara och vilken resurs de ger. Typen `Terrain` | 2, 4 |
@@ -97,7 +98,8 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `src/sim/map/mapgen.ts` | `generateMap`: kartgenerering, inklusive grottor och startdammen; `fishingSites` och `hasFishingSite` | 2, 7 |
 | `src/render/scenes/GameScene.ts` | Skapar spelet, vyerna och styrningen, driver simuleringen, registrerar testgränssnittet | 1, 2, 3 |
 | `src/render/scenes/UiScene.ts` | Gränssnittet ovanpå spelet: resursraden, markeringspanelen, kommandopanelen, knapparna "Bas" och "Avmarkera", varningstext, startskärm och slutskärm | 3, 4, 5, 7, 10 |
-| `src/render/session.ts` | "Spela igen": laddar om sidan och låter den nya sidan hoppa över startskärmen. Minns den valda svårighetsgraden så länge fliken är öppen (`rememberLevel`, `rememberedLevel`) | 10 |
+| `src/render/session.ts` | "Spela igen": laddar om sidan och låter den nya sidan hoppa över startskärmen, och kan be den om ett bestämt frö (`restartGame(seed)`, `takeSeedRequest`). Minns den valda svårighetsgraden och den valda banan så länge fliken är öppen (`rememberLevel`, `rememberedLevel`, `rememberMap`, `rememberedMap`) | 10, B1 |
+| `src/render/matchSetup.ts` | Vilket frö och vilken bana matchen får: `chooseSeed` (begärt frö, adressens, testlägets fasta eller ett lottat) och `chooseMap` (adressens bana eller den spelaren valde senast). Rena funktioner; slumpen ges som argument | B1 |
 | `src/render/views/MapView.ts` | Ritar mark, vatten och strand, träd, bärsnår och klippor, det tömda källor lämnar kvar, och fiskeplatsernas märken | 1, 2, 4 |
 | `src/render/scenery/scenery.ts` | Miljöns regler som rena funktioner: vilken bild en ruta får, bärsnårets lägen, vad en tömd källa lämnar, vattenrutans strandbitar | – |
 | `src/render/scenery/SceneryLibrary.ts`, `assets.ts` | Laddar miljöns atlas och färgar den per spelare (grottans vimpel) | – |
@@ -129,6 +131,7 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `tests/e2e/phase8-fog.spec.ts` | Webbläsartester för fas 8 | 8 |
 | `tests/e2e/phase9-ai.spec.ts` | Webbläsartester för fas 9 | 9 |
 | `tests/e2e/phase10-touch-start.spec.ts` | Webbläsartester för fas 10: startskärm, hela flödet, basknapp, pekstyrning, telefonskärm | 10 |
+| `tests/e2e/maps.spec.ts` | Webbläsartester för banorna: valet på startskärmen, `?map=`, slutskärmens rad och "Samma karta", telefon stående och liggande | B1 |
 | `src/sim/balance.test.ts` | Balansmålen som enhetstester: matchlängd AI mot AI, försvar mot första vågen | 10 |
 | `src/data/population.ts` | Det hårda befolkningstaket | Efter MVP |
 | `src/sim/population.test.ts` | Enhetstester för befolkningsreglerna: plats, träning mot platsen, förlorad bostad | Efter MVP |
@@ -1108,8 +1111,24 @@ kommer ur `BUILDING_DEFS.fiskehytta` via `MAP_GEN_CONFIG.startWater.site`;
 äldre tester) hoppas steg 3 och kravet i steg 6 över.
 
 Alla tal ligger i `MAP_GEN_CONFIG`. Antal fläckar anges per karthalva.
-`src/sim/map/fairStart.test.ts` prövar 40 frön: båda sidor har hyttplats,
-träd och bär, och exakt lika mycket av varje inom 8, 12, 16 och 24 rutor.
+
+**Banor (fas B1).** `generateMap` vet inget om banor: den får sina
+värden som argument. En bana är en uppsättning sådana värden i
+`MAPS` (`src/data/maps.ts`): `MAP_GEN_CONFIG` med andra tal för skogar,
+bärsnår, klippor och sjöar. `MAPS.granheden` *är* `MAP_GEN_CONFIG`, samma
+objekt, så varje frö ger på Granheden den karta det alltid har gett.
+`createGame(seed, size, MAPS[bana], …)` är allt som behövs för att spela
+en bana; simuleringen har ingen uppgift om vilken bana den spelar.
+Startplatser, startresurser, startdamm och grottor är desamma på alla
+banor.
+
+`src/sim/map/fairStart.test.ts` prövar 40 frön **på varje bana**: båda
+sidor har hyttplats, träd och bär, och exakt lika mycket av varje inom 8,
+12, 16 och 24 rutor. `src/sim/map/maps.test.ts` prövar vad banorna är:
+att generatorn hittar en karta för alla 40 frön (aldrig reservkartan med
+bara startresurser), att det går att gå mellan baserna, och att
+Vindstäppen har mindre än hälften av Granhedens träd, Bärnstensdjungeln
+nästan dubbelt och Dimsjöarna över fem gånger vattnet.
 
 ## Rendering (`src/render/`)
 
@@ -1124,9 +1143,24 @@ träd och bär, och exakt lika mycket av varje inom 8, 12, 16 och 24 rutor.
     → varningstext (3 s, högst en gång per 10 s speltid), raserad byggnad i
     bild → skärmskakning (150 ms, 4 px).
   - När någon har vunnit visas slutskärmen och alla klick på kartan
-    blockeras. "Spela igen" laddar om sidan, med samma frö. En markering i
-    webbläsarens sessionslagring (`session.ts`) gör att den omladdade sidan
-    hoppar över startskärmen.
+    blockeras. "Spela igen" laddar om sidan. En markering i webbläsarens
+    sessionslagring (`session.ts`) gör att den omladdade sidan hoppar över
+    startskärmen.
+  - **Frö och bana väljs i `main.ts`, innan spelet skapas**
+    (`matchSetup.ts`). Fröet: det som "Samma karta" bad om
+    (`restartGame(seed)` lägger det i sessionslagringen och
+    `takeSeedRequest` tar ut det, en gång), annars `?seed=N`, annars i
+    testläge standardfröet 1, annars ett lottat mellan 1 och 99 999
+    (`Math.random`, utanför simuleringen). "Spela igen" ber inte om något
+    frö och ger därför en ny karta, utom när adressen har `?seed=N`.
+    Banan: `?map=`, annars den spelaren valde senast i fliken, annars
+    Granheden; efter en omstart går spelarens val före adressen.
+  - **Banan väljs på startskärmen**, men spelet är redan skapat när den
+    visas, eftersom kartan syns bakom. `GameScene.start(nivå, bana)`
+    sparar båda valen. Är banan den som redan är laddad börjar matchen
+    direkt. Annars laddas sidan om (`restartGame`), rakt in i en match på
+    den valda banan utan startskärm. En bana går inte att byta i ett
+    skapat spel som nivån gör: kartan är det spelet består av.
   - **Svårighetsgraden** väljs på startskärmen. `GameScene.start(nivå)`
     anropar `setDifficulty` på spelets tillstånd, som redan är skapat,
     och sparar nivån i sessionslagringen (`rememberLevel`). `main.ts`
@@ -1210,17 +1244,26 @@ träd och bär, och exakt lika mycket av varje inom 8, 12, 16 och 24 rutor.
     den än blir (`startScreenLayout`). Den valda nivån är blå med vit
     kant, som den öppna fliken i byggmenyn; ett tryck på en nivå väljer
     den utan att starta. Nivåknapparna är 112×44 px, smalare på en skärm
-    under 384 px. **På en skärm som är för låg** för att stapla allt (en
-    telefon i liggande läge) står "Starta" till höger om nivåerna i
-    stället för under.
+    under 384 px. **Banan** är en enda knapp, 200×44 px, mellan texten och
+    nivåerna: den visar den valda banans namn ("Vindstäppen ›") under en
+    rad som säger vad banan är ("Bana: öppet, ont om trä"), och ett tryck
+    går vidare till nästa bana, runt till den första. **På en skärm som
+    är för låg** för att stapla allt (en telefon i liggande läge) står
+    bana, nivåer och "Starta" på en rad, med nivåerna 90 px och "Starta"
+    120 px breda om raden annars inte får plats (under 824 px bredd).
+    Får varken stapeln eller raden plats (en liten telefon i stående
+    läge) staplas delarna med mindre mellanrum: ned till 8 px i stället
+    för 20.
   - **Ett tryck som gränssnittet agerar på når aldrig kartan.** `UiScene`
     ligger överst och får trycket först. När den agerar på det anropar den
     `input.stopPropagation()`, så att `GameScene` aldrig ser det. Att bara
     fråga "ligger trycket på gränssnittet?" efteråt räcker inte: trycket
     kan ha tagit bort knappen (t.ex. "Avmarkera" eller "Starta"), och
     spelscenen skulle då ta det för ett tryck på marken.
-  - Slutskärmen tonar ned spelet och visar "Seger" eller "Nederlag" och
-    knappen "Spela igen". Medan den visas reagerar bara den knappen.
+  - Slutskärmen tonar ned spelet och visar "Seger" eller "Nederlag",
+    en rad med banan och kartans nummer ("Vindstäppen · karta 48213"),
+    knappen "Spela igen" och under den knappen "Samma karta" (200×52 px
+    båda). Medan den visas reagerar bara de två knapparna.
   - Klick på resursraden eller en panel når inte kartan.
 - **`EntityView`** håller en bild per entitet och synkar mot
   `state.entities` varje bildruta (skapar nya, tar bort försvunna).
@@ -2200,6 +2243,7 @@ bara kontrollerat på samma maskin och samma Blender-version.
 | Fil | Styr |
 |---|---|
 | `map.ts` | Kartans storlek, rutans storlek, standardfrö, startplatser, startresurser, startdammen (`startWater`), antal och storlek på skogar, bärsnår, klippor och sjöar |
+| `maps.ts` | Banorna: för var och en antal och storlek på skogar, bärsnår, klippor och sjöar (allt annat är detsamma som i `map.ts`). Största frö som lottas |
 | `camera.ts` | Panoreringsfart (tangenter, kant), kantmarginal, längsta bildrutetid |
 | `sim.ts` | Simuleringssteg per sekund, flest steg per bildruta |
 | `terrain.ts` | Terrängtyper, gångbarhet och vilken resurs de ger |
@@ -2219,8 +2263,14 @@ bara kontrollerat på samma maskin och samma Blender-version.
 
 URL-parametrar:
 - `?test=1` – exponerar `window.__TEST__`. Utan parametern finns det inte.
-- `?seed=N` – frö för all slump, heltal 0–4294967295. Saknas det eller är
-  ogiltigt används `MAP_GEN_CONFIG.defaultSeed` (1).
+- `?seed=N` – frö för all slump, heltal 0–4294967295. Fungerar utan
+  `?test=1`. Saknas det eller är ogiltigt lottas ett frö mellan 1 och
+  99 999; i testläge används i stället `MAP_GEN_CONFIG.defaultSeed` (1),
+  så att ett test ser samma match varje gång.
+- `?map=granheden`, `vindstappen`, `barnstensdjungeln` eller `dimsjoarna`
+  – banan, och den bana startskärmen visar som vald. Fungerar utan
+  `?test=1`. Ett okänt namn ger den bana som är sparad i fliken, annars
+  Granheden.
 - `?fog=0` – stänger av krigsdimman. Fungerar bara tillsammans med
   `?test=1`.
 - `?ai=0` – ingen datormotståndare; den andra sidan står still. Fungerar
@@ -2278,8 +2328,9 @@ innan spelet är byggt: vad laddningsstapeln visar (`visible`, `percent`,
 | `advance(n)` | Kör `n` simuleringssteg direkt |
 | `spawnUnit(type, owner, x, y)` | Skapar en enhet på en ruta och ger dess id. Genväg för tester; spelet gör aldrig så |
 | `getAlert()` | Varningstexten överst; tom när ingen visas |
-| `getOutcome()` | Slutskärmen: `visible`, `title`, `button` (`label`, mittpunkt `x`/`y`) |
-| `getStartScreen()` | Startskärmen: `visible`, `title`, `help`, `button` (`label`, mittpunkt `x`/`y`), `levelTitle` och `levels` (`id`, `label`, `chosen`, mittpunkt `x`/`y`) |
+| `getOutcome()` | Slutskärmen: `visible`, `title`, `detail` (banan och kartans nummer), `button` och `sameMap` (`label`, mittpunkt `x`/`y`) |
+| `getStartScreen()` | Startskärmen: `visible`, `title`, `help`, `button` (`label`, mittpunkt `x`/`y`), `levelTitle`, `levels` (`id`, `label`, `chosen`, mittpunkt `x`/`y`) och `map` (`id`, `title`, `label`, mittpunkt `x`/`y`, `width`) |
+| `getMatch()` | Matchens bana och frö: `map`, `seed` |
 | `getHudButtons()` | Knapparna under resursraden: `id` (`base` eller `deselect`), `label`, mittpunkt `x`/`y`, `width`, `height`. Tom medan startskärmen visas |
 | `getTouchMode()` | Vad fingret på kartan gör: `pending`, `held`, `pan`, `box`, eller `none` utan finger |
 | `getShakeCount()` | Antal skärmskakningar hittills |
@@ -2454,3 +2505,10 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | P | En enhet behåller sin väg mot ett mål som står kvar | Den sökte annars om två gånger i sekunden och fick samma väg. Villkoret att vägen går att gå behövs: annars märker den inte att målet har murats in |
 | P | Sikten räknas om varje steg, men en rad i taget | Planen föreslog att räkna om bara för enheter som bytt ruta, eller vartannat steg. Det hade krävt att sikten mindes vem som såg vad, eller ändrat spelet. Radvis ger samma resultat nio gånger snabbare |
 | P | Rutnätet sparas inte mellan steg (planens P4) | Att räkna ut hindren kostar 0,09 ms. Vinsten väger inte upp risken med en uträkning som inte kastas bort i tid |
+| B1 | En bana är en uppsättning värden för kartgeneratorn, inte ett nytt begrepp i simuleringen | Generatorn tog redan sina värden som argument. Simuleringen behöver inte veta vilken bana den spelar, och spelläget och kontrollsumman är oförändrade |
+| B1 | Granheden är samma objekt som `MAP_GEN_CONFIG` | Då kan ingen ändring av banorna råka ändra den karta som alla äldre tester och frön bygger på |
+| B1 | Fröet lottas i `main.ts`, inte i simuleringen | `src/sim/` får inte använda `Math.random`. Lotten är det enda i matchen som inte följer av fröet, och den dras innan det finns ett spel |
+| B1 | I testläge lottas inget frö | Nära två hundra webbläsartester räknar med kartan från frö 1. Lotten prövas i stället som en ren funktion (`chooseSeed`) med slumpen som argument |
+| B1 | Byte av bana på startskärmen laddar om sidan | Spelet och dess bilder byggs kring en karta. Att bygga om dem på plats vore en ny väg in i varje vy; omladdningen är samma väg som "Spela igen" redan går |
+| B1 | Banan väljs med en knapp som bläddrar, inte fyra knappar | Fyra knappar med så långa namn som "Bärnstensdjungeln" får inte plats på en rad på en telefon, och fler banor ska kunna läggas till |
+| B1 | Kartans nummer visas på slutskärmen, och "Samma karta" spelar om den | Det är när matchen är över som spelaren vet om kartan var värd att spela igen. Numret tillsammans med banans namn räcker för att öppna samma karta på en annan enhet |

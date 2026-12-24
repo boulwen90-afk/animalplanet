@@ -105,8 +105,14 @@ describe('startScreenLayout', () => {
     expect(layout.levelTitle.x).toBe((first!.x + third!.x + third!.width) / 2);
     expect(layout.levelTitle.y).toBeLessThan(first!.y);
     expect(layout.levelTitle.y).toBeGreaterThan(layout.body.y + 180);
-    // Levels and button together are centred, and all of it is on the screen.
-    expect((first!.x + layout.button.x + layout.button.width) / 2).toBe(422);
+    // The map stands first in the row, centred on it like the levels.
+    expect(layout.map.x + layout.map.width + 8).toBeLessThanOrEqual(first!.x);
+    expect(layout.map.y + layout.map.height / 2).toBe(layout.button.y + layout.button.height / 2);
+    expect(layout.mapTitle.x).toBe(layout.map.x + layout.map.width / 2);
+    expect(layout.mapTitle.y).toBe(layout.levelTitle.y);
+    // Map, levels and button together are centred, and all of it is on the screen.
+    expect((layout.map.x + layout.button.x + layout.button.width) / 2).toBe(422);
+    expect(layout.map.x).toBeGreaterThanOrEqual(16);
     expect(layout.title.y - layout.title.size / 2).toBeGreaterThanOrEqual(0);
     expect(layout.button.y + layout.button.height).toBeLessThanOrEqual(390);
   });
@@ -115,6 +121,57 @@ describe('startScreenLayout', () => {
     const layout = startScreenLayout(844, 600, 180);
     expect(layout.button.y).toBeGreaterThanOrEqual(layout.levels[0]!.y + 44);
     expect(layout.button.x).toBe(322);
+  });
+
+  it.each([
+    [1280, 720, 120],
+    [390, 844, 260],
+    [320, 568, 280],
+  ])(
+    'puts the map between the text and the levels on a %i×%i screen',
+    (width, height, bodyHeight) => {
+      const layout = startScreenLayout(width, height, bodyHeight);
+      const { map, mapTitle, levels } = layout;
+      // Centred, wide enough for the longest name and high enough for a finger.
+      expect(map.x + map.width / 2).toBe(width / 2);
+      expect(map.width).toBeGreaterThanOrEqual(180);
+      expect(map.height).toBeGreaterThanOrEqual(44);
+      expect(map.x).toBeGreaterThanOrEqual(16);
+      expect(map.x + map.width).toBeLessThanOrEqual(width - 16);
+      // Its heading is below the text and above the button; the levels' heading below the button.
+      expect(mapTitle.x).toBe(width / 2);
+      expect(mapTitle.y).toBeGreaterThan(layout.body.y + bodyHeight);
+      expect(mapTitle.y).toBeLessThan(map.y);
+      expect(layout.levelTitle.y).toBeGreaterThan(map.y + map.height);
+      expect(levels[0]!.y).toBeGreaterThan(layout.levelTitle.y);
+      // And all of it is on the screen.
+      expect(layout.title.y - layout.title.size / 2).toBeGreaterThanOrEqual(0);
+      expect(layout.button.y + layout.button.height).toBeLessThanOrEqual(height);
+    },
+  );
+
+  it('leaves less room between the parts on a screen too low for the usual 20 pixels', () => {
+    // The smallest phone held upright: the text takes 280 of the 568 pixels.
+    const roomy = startScreenLayout(390, 844, 260);
+    const tight = startScreenLayout(320, 568, 280);
+    expect(roomy.button.y - (roomy.levels[0]!.y + 44)).toBe(20);
+    const gap = tight.button.y - (tight.levels[0]!.y + 44);
+    expect(gap).toBeGreaterThanOrEqual(8);
+    expect(gap).toBeLessThan(20);
+    expect(tight.button.y + tight.button.height).toBeLessThanOrEqual(568 - 12);
+  });
+
+  it('narrows map, levels and start button to fit one row on a narrower phone held sideways', () => {
+    const layout = startScreenLayout(667, 375, 180);
+    const [first, , third] = layout.levels;
+    expect(first!.width).toBe(90);
+    expect(layout.button.width).toBe(120);
+    expect(layout.map.width).toBeGreaterThanOrEqual(180);
+    expect(layout.map.x).toBeGreaterThanOrEqual(16);
+    expect(layout.map.x + layout.map.width + 8).toBeLessThanOrEqual(first!.x);
+    expect(third!.x + third!.width + 8).toBeLessThanOrEqual(layout.button.x);
+    expect(layout.button.x + layout.button.width).toBeLessThanOrEqual(667 - 16);
+    expect(layout.button.y + layout.button.height).toBeLessThanOrEqual(375);
   });
 });
 

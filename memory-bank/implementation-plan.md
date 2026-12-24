@@ -660,11 +660,22 @@ efter om någon står på dess ruta.
   inte att öppna härifrån, och de uppgifterna kommer från bibliotekets
   källkod och från sökresultat.
 
-## Fler banor och fler raser (förslag 2026-12-24, inte godkänt)
+## Fler banor och fler raser (godkänt 2026-12-24)
 
-Användaren bad om "fler banor, fler raser etc". Det här är ett förslag
-att ta ställning till. Inget av det är byggt, och inget byggs innan
-användaren har godkänt det.
+Användaren bad om "fler banor, fler raser etc" och godkände förslaget
+nedan samma dag med "Ja på allt, börja med banorna": de fyra banorna och
+en ny karta varje match, tigrarna som nästa ras med startvärdena nedan,
+och ordningen B1, R0, R1 före M3. Två av svaren är tolkade:
+
+- Frågan om tigrarnas byggnader var ett antingen–eller. "Ja" läses som
+  rekommendationen: björnarnas former i tigrarnas färger och med
+  tigrarnas sigill till att börja med.
+- Frågan vad "etc" avser var öppen och är inte besvarad.
+
+**Status:** fas B1 är genomförd 2026-12-24, med de avvikelser som står
+under "Banor" nedan och i `progress.md`. R0 och senare är inte
+påbörjade. Texten nedan är förslaget som det godkändes, med utfallet
+tillagt där det skiljer sig.
 
 ### Vad som redan håller
 
@@ -709,6 +720,20 @@ det visas på skärmen så att en karta kan spelas om.
 Alla banor ritas till en början med samma träd, klippor och gräs.
 Egna bilder per bana (djungelträd, stäppgräs) är ett senare steg.
 
+**Utfall i fas B1 (2026-12-24).** Två banor fick andra värden än i
+tabellen, efter mätning:
+
+- **Vindstäppen: 8 skogar om 10–18 träd**, inte 4 om 8–14. Med tabellens
+  värden tog träet slut på hela kartan efter 36 minuter mellan två
+  datorspelare, och ingen kunde träna soldater efter det. Banan har nu
+  knappt hälften av Granhedens trä i stället för en fjärdedel.
+- **Dimsjöarna: 7 sjöar om 30–55 rutor**, inte 6 om 12–30. Med tabellens
+  värden var vattnet 6,5 % av kartan och bildade inga näs; nu 15 %.
+
+De gällande värdena och vad de ger står i speldesigndokumentet, avsnitt
+9. Fröet lottas mellan 1 och 99 999 och visas på slutskärmen, där
+knappen "Samma karta" spelar om kartan.
+
 ### Raser
 
 Riktningen står i speldesigndokumentet, avsnitt 5: Tigrar (Glödklorna),
@@ -734,7 +759,7 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 
 | Fas | Innehåll | Syns för spelaren | Arbete |
 |---|---|---|---|
-| B1 | Fyra banor som data, val av bana på startskärmen, ny karta varje match. Rättvisetestet och balanstestet körs på varje bana | Ja | Ett arbetspass |
+| B1 (genomförd 2026-12-24) | Fyra banor som data, val av bana på startskärmen, ny karta varje match. Rättvisetestet och balanstestet körs på varje bana | Ja | Ett arbetspass |
 | R0 | Rasbegreppet: `src/data/races.ts` säger vilka enheter, byggnader och vilken start en ras har; varje sida har en ras; byggmeny, datorspelare och bilder går efter den. Bara björnar finns | Nej | Ett arbetspass |
 | R1 | Tigrarna: enheter och byggnader som data, två nya figurer (arbetare, kastare), byggnader, val av klan och motståndare på startskärmen, balans mot björnarna | Ja | Två till tre arbetspass |
 | R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
@@ -755,8 +780,15 @@ förslaget är B1, R0 och R1 före M3.
 
 - Om tigrarnas byggnader ska vara björnarnas former i tigrarnas färger
   och med tigrarnas sigill (litet arbete), eller egna former (stort).
-- Vad "etc" avser utöver banor och raser.
+  *Tolkat 2026-12-24 som det första, se överst.*
+- Vad "etc" avser utöver banor och raser. *Obesvarat.*
 - Om datorspelaren klarar Vindstäppen, där trä är knappt, är inte
-  prövat. Dess ekonomi kan behöva anpassas per bana.
+  prövat. Dess ekonomi kan behöva anpassas per bana. *Prövat i fas B1:
+  den klarar banan med 8 skogar, inte med 4. Dess ekonomi är inte
+  anpassad per bana.*
 - Om generatorn får plats med sex sjöar eller arton skogar per halva och
   ändå ger en rättvis start är inte prövat; värdena kan behöva ändras.
+  *Prövat i fas B1: alla 40 frön ger en godkänd och rättvis karta på
+  alla fyra banor.*
+- *Nytt i fas B1:* träd växer inte tillbaka, och på Vindstäppen och
+  Dimsjöarna kan träet ta slut i en match på en dryg timme.

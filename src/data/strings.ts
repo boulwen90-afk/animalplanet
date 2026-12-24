@@ -1,4 +1,5 @@
 import type { BuildMenu, BuildingType } from './buildings';
+import type { MapName } from './maps';
 import type { ResourceType } from './resources';
 import type { UnitType } from './units';
 import type { UpgradeType } from './upgrades';
@@ -23,6 +24,13 @@ export const STRINGS = {
     palissad: 'Palissad',
     port: 'Port',
   } satisfies Record<BuildingType, string>,
+  /** The maps: their names, and a few words on what each is like. */
+  maps: {
+    granheden: { name: 'Granheden', description: 'skog och sjöar' },
+    vindstappen: { name: 'Vindstäppen', description: 'öppet, ont om trä' },
+    barnstensdjungeln: { name: 'Bärnstensdjungeln', description: 'tät skog, smala stigar' },
+    dimsjoarna: { name: 'Dimsjöarna', description: 'sjöar och smala näs' },
+  } satisfies Record<MapName, { name: string; description: string }>,
   /** The tabs of the build menu. */
   menus: {
     economy: 'Ekonomi',
@@ -136,6 +144,10 @@ export const STRINGS = {
     victory: 'Seger',
     defeat: 'Nederlag',
     playAgain: 'Spela igen',
+    /** On the end-of-game screen: a new match on the very map that was just played. */
+    sameMap: 'Samma karta',
+    /** On the end-of-game screen: the map that was played, and the number that gives it again. */
+    mapPlayed: (name: string, seed: number) => `${name} · karta ${seed}`,
     enemy: 'Fiende',
     unitsSelected: (count: number) => `${count} enheter markerade`,
     countOfType: (name: string, count: number) => `${name} ×${count}`,
@@ -156,6 +168,12 @@ export const STRINGS = {
     /** Above the choice of how hard the computer opponent plays. */
     levelTitle: 'Svårighetsgrad',
     levels: { easy: 'Nybörjare', medium: 'Medel', hard: 'Proffs' },
+    /**
+     * Above the button that chooses the map, with what the chosen map is
+     * like. A press on the button goes on to the next map.
+     */
+    mapTitle: (description: string) => `Bana: ${description}`,
+    mapButton: (name: string) => `${name} ›`,
     help: [
       'Samla mat och trä, bygg en Krigshall och träna Ramkrigare. Förstör fiendens Storide för att vinna.',
       'Mus: vänsterklick markerar, högerklick ger order. Piltangenter eller WASD flyttar kameran, H hoppar till basen.',

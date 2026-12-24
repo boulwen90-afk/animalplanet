@@ -80,12 +80,30 @@ test.describe('phase 10: start screen', () => {
     // Nothing happens behind it: no time passes, nothing can be selected, no buttons show.
     await page.waitForFunction((t) => window.__TEST__!.elapsedMs >= t + 300, 0);
     expect((await getState(page)).tick).toBe(0);
-    const [unit] = playerUnits(await getState(page));
-    const at = await unitScreen(page, unit!);
-    if (Math.hypot(at.x - screen.button.x, at.y - screen.button.y) > 150) {
+    // A press on a unit selects nothing, unless the unit lies under one of
+    // the start screen's own buttons: the start button, the map or a level,
+    // each at most 200 pixels wide and 52 high.
+    const controls = [screen.button, screen.map, ...screen.levels];
+    const units = playerUnits(await getState(page));
+    const points = await Promise.all(units.map((unit) => unitScreen(page, unit)));
+    for (const at of points) {
+      if (controls.some((c) => Math.abs(at.x - c.x) <= 104 && Math.abs(at.y - c.y) <= 30)) continue;
       await page.mouse.click(at.x, at.y);
       expect(await getSelection(page)).toEqual([]);
     }
+    // Nor does a box dragged over all of them, from a place where no button is.
+    const from = { x: Math.min(...points.map((p) => p.x)) - 220, y: 120 };
+    const to = { x: Math.max(...points.map((p) => p.x)) + 220, y: 700 };
+    expect(controls.every((c) => Math.abs(from.x - c.x) > 104 && Math.abs(to.x - c.x) > 104)).toBe(
+      true,
+    );
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+    await page.mouse.up();
+    expect(await getSelection(page)).toEqual([]);
+    expect((await startScreen(page)).map.id).toBe('granheden');
     expect(await hudButtons(page)).toEqual([]);
     const before = await getCamera(page);
     await page.keyboard.down('ArrowRight');

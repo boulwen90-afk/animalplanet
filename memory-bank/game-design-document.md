@@ -467,8 +467,10 @@ som väntar på godkännande och ligger i `src/data/repair.ts`):
 - Terräng: gräs (gångbar), träd (blockerar, resurs), bärsnår (blockerar,
   resurs), klippa och vatten (blockerar).
 - Kartan genereras från ett frö (`?seed=N`) och är punktspeglad kring mitten
-  så att båda sidor får likvärdiga förutsättningar. Utan `seed` används ett
-  fast standardfrö i MVP:n, så alla spelar samma karta.
+  så att båda sidor får likvärdiga förutsättningar. Utan `seed` lottas
+  fröet, så varje match spelas på en ny karta (sedan 2026-12-24; i MVP:n
+  var det ett fast standardfrö, så alla spelade samma karta). Se "Banor"
+  nedan.
 - Spelaren börjar i ena hörnet, AI:n i det motsatta. Varje startplats har
   1 Storide, 3 Samlare, bärsnår och skog inom 8 rutor.
 - **Rättvis start (beslutat av användaren 2026-11-14):** båda sidor har
@@ -485,6 +487,67 @@ som väntar på godkännande och ligger i `src/data/repair.ts`):
     och byggnader syns inte.
   - *Synlig:* inom synfältet för någon egen enhet/byggnad. Allt syns.
 - Synfält räknas som cirkulärt avstånd i rutor. Terräng skymmer inte sikten.
+
+### Banor (fas B1, 2026-12-24)
+
+Spelaren väljer bana på startskärmen. En bana är en trakt i Klomark och
+ett slags karta: samma frö ger olika kartor på olika banor. Alla banor är
+64×64 rutor, punktspeglade och rättvisa på samma sätt (avsnittet ovan),
+och har samma start: Storide, tre Samlare, 14 träd, 6 bärsnår och en damm
+inom räckhåll. Det som skiljer är vad som växer och ligger på resten av
+kartan. Värdena ligger i `src/data/maps.ts` och anges per karthalva.
+
+| Bana | Skogar | Bärfält | Klippor | Sjöar | På startskärmen |
+|---|---|---|---|---|---|
+| **Granheden** (förvald, MVP:ns karta) | 12 om 12–30 träd | 4 om 3–6 | 5 om 3–8 | 2 om 8–20 rutor | "skog och sjöar" |
+| **Vindstäppen** | 8 om 10–18 | 5 om 3–6 | 3 om 3–6 | 1 om 8–14 | "öppet, ont om trä" |
+| **Bärnstensdjungeln** | 18 om 20–40 | 6 om 3–6 | 2 om 3–6 | 1 om 8–14 | "tät skog, smala stigar" |
+| **Dimsjöarna** | 8 om 10–20 | 3 om 3–6 | 3 om 3–6 | 7 om 30–55 | "sjöar och smala näs" |
+
+Vad det ger, mätt över 40 frön per bana (minst–median–störst, hela
+kartan; kartan har 4 096 rutor):
+
+| Bana | Träd | Vatten | Bärsnår | Öppen mark | Gångväg mellan baserna, rutor |
+|---|---|---|---|---|---|
+| Granheden | 466–548–614 | 50–70–96 | 38–48–54 | 3 322–3 376–3 456 | 53–61–67 |
+| Vindstäppen | 226–248–290 | 34–38–46 | 46–58–70 | 3 674–3 722–3 752 | 53–55–63 |
+| Bärnstensdjungeln | 970–1 106–1 188 | 34–40–46 | 52–64–76 | 2 764–2 870–3 004 | 53–66–121 |
+| Dimsjöarna | 228–264–308 | 542–616–684 | 28–38–48 | 3 076–3 156–3 218 | 53–65–85 |
+
+- **Vindstäppen** har knappt hälften så mycket trä som Granheden, i små
+  dungar långt isär. Trä får hämtas allt längre bort, och det finns
+  nästan inget att gömma sig bakom eller mura mellan.
+- **Bärnstensdjungeln** har dubbelt så mycket trä. Skogen täcker en dryg
+  fjärdedel av kartan, och vägen mellan baserna går i krokar: på ett frö
+  av fyrtio är den 121 rutor mot fågelvägens 53.
+- **Dimsjöarna** har nio gånger så mycket vatten som Granheden, 15 % av
+  kartan. Vägarna går över näs, och det finns strand att fiska från på
+  många håll.
+
+**Ny karta varje match.** Fröet lottas mellan 1 och 99 999 varje gång en
+match börjar, också efter "Spela igen". Slutskärmen visar banan och
+kartans nummer ("Vindstäppen · karta 48213") och har knappen **"Samma
+karta"**, som spelar om just den kartan. En karta kan också öppnas med
+adressen: `?map=vindstappen&seed=48213`. Banans namn i adressen är
+`granheden`, `vindstappen`, `barnstensdjungeln` eller `dimsjoarna`.
+
+**Valet minns.** Den valda banan gäller, som svårighetsgraden, efter
+"Spela igen" och så länge fliken är öppen.
+
+**Datorspelaren spelar likadant på alla banor.** Den har inget eget sätt
+att spela en bana, men klarar alla fyra: två datorspelare på Medel avgör
+en match på 11–27 minuter på varje bana (tolv frön per bana, arton på
+Vindstäppen), Medel slår Nybörjare i 12 matcher av 12 och Proffs slår
+Medel i 11 av 12 på de tre nya banorna.
+
+**Träd växer inte tillbaka**, på någon bana. Efter 45 minuter mot en
+motståndare som bara försvarar sig finns 360 träd kvar på Granheden,
+800–900 i Bärnstensdjungeln, och 60–100 på Vindstäppen och
+Dimsjöarna. En match som pågår en dryg timme på någon av de två sista
+kan ta slut på träet, och sedan går inga soldater att träna.
+
+Alla banor ritas med samma träd, klippor och gräs. Egna bilder per bana
+kommer senare (planens fas B2).
 
 ## 10. AI-motståndare (MVP)
 
@@ -734,7 +797,8 @@ positioner så att rörelsen ser mjuk ut i 60 bilder/s.
    som höjer taket, med ett maxtak på omkring 250. Taket ligger i en datafil
    så att det kan ändras utan kodändring. **Ändrat 2026-11-14:** bostäder
    finns nu, och det hårda taket är 200 per sida (först 50). Se avsnitt 6.
-5. **Kartan.** Genererad från frö med ett fast standardfrö.
+5. **Kartan.** Genererad från frö med ett fast standardfrö. (Sedan
+   2026-12-24 lottas fröet, och det finns fyra banor; se avsnitt 9.)
 
 ## 15. Kapitulation och grottor
 
