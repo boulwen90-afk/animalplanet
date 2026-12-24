@@ -37,7 +37,8 @@ import {
   stageOf,
   wallVariant,
 } from '../buildings/stage';
-import { attackOf, fortification, noUpgrades, type UpgradeLevels } from '../../sim/upgrades';
+import { healingOf } from '../../sim/systems/healing';
+import { fortification, noUpgrades, type UpgradeLevels } from '../../sim/upgrades';
 import type { CharacterLibrary, CharacterSheet } from '../characters/CharacterLibrary';
 import {
   BUILDING_COVER_SHARE,
@@ -54,6 +55,7 @@ import {
   SELECTION_COLOR,
   UNIT_BEHIND_BUILDING_ALPHA,
   UNIT_VISUALS,
+  reachRing,
   unitVisualCentre,
 } from './visuals';
 
@@ -162,6 +164,8 @@ export class EntityView {
   private readonly progress = new Map<number, number>();
   /** The buildings whose range is shown with a ring this frame. */
   private ringed: number[] = [];
+  /** The units that are being healed as of the latest update: they have a green cross drawn over them. */
+  private healed = new Set<number>();
   /** What each building in sight covers on the screen this frame. */
   private covers: { corner: Point; side: number; heightTiles: number; depth: number }[] = [];
   /** The owner of the piece of wall on each tile that has one in sight, by tile index. */
@@ -251,6 +255,22 @@ export class EntityView {
     }
     this.mapWidth = state.map.width;
     this.upgrades = state.players.map((side) => side.upgrades);
+
+    // The units that a building of their side is healing right now.
+    this.healed.clear();
+    const healers = state.entities.filter(
+      (entity) =>
+        entity.kind === 'building' &&
+        entity.complete &&
+        BUILDING_DEFS[entity.type].heals !== undefined,
+    );
+    if (healers.length > 0) {
+      for (const entity of state.entities) {
+        if (entity.kind === 'unit' && isShown(entity) && healingOf(healers, entity) > 0) {
+          this.healed.add(entity.id);
+        }
+      }
+    }
 
     // What the buildings in sight cover on the screen, for units to check whether they stand behind one.
     this.covers = [];
@@ -347,9 +367,14 @@ export class EntityView {
     return this.progress.get(id);
   }
 
-  /** Ids of the buildings that have a ring drawn round them this frame, showing how far they shoot. */
+  /** Ids of the buildings that have a ring drawn round them this frame, showing how far they shoot or heal. */
   describeRangeRings(): number[] {
     return [...this.ringed];
+  }
+
+  /** Ids of the units that have the green cross of healing drawn over them this frame. */
+  describeHealed(): number[] {
+    return [...this.healed];
   }
 
   /** The smoke and fire drawn on a building right now. */
@@ -422,6 +447,7 @@ export class EntityView {
       unit.hp,
       UNIT_DEFS[unit.type].hp,
     );
+    if (this.healed.has(unit.id)) this.drawHealMark(centre.x, centre.y - radius - 7);
 
     // A small square in the resource's colour shows that the unit carries something.
     if (unit.carryAmount > 0 && unit.carryType) {
@@ -570,6 +596,7 @@ export class EntityView {
       unit.hp,
       UNIT_DEFS[unit.type].hp,
     );
+    if (this.healed.has(unit.id)) this.drawHealMark(x, y - visual.height - 8);
   }
 
   /**
@@ -736,6 +763,20 @@ export class EntityView {
     this.overlay.fillRect(x - width / 2, y, width * fraction, LIFE_BAR.height);
   }
 
+  /** Draws the green cross of a unit that is being healed, above its life bar, whose top is at y. */
+  private drawHealMark(x: number, y: number): void {
+    const { color, size, thickness, above } = UI_CONFIG.healMark;
+    const middle = y - above;
+    const half = size / 2;
+    const thin = thickness / 2;
+    this.overlay.fillStyle(OUTLINE_COLOR, 1);
+    this.overlay.fillRect(x - half - 1, middle - thin - 1, size + 2, thickness + 2);
+    this.overlay.fillRect(x - thin - 1, middle - half - 1, thickness + 2, size + 2);
+    this.overlay.fillStyle(color, 1);
+    this.overlay.fillRect(x - half, middle - thin, size, thickness);
+    this.overlay.fillRect(x - thin, middle - half, thickness, size);
+  }
+
   private markBuilding(building: Building): void {
     const n = BUILDING_DEFS[building.type].size;
     this.marks.strokePoints(
@@ -747,14 +788,14 @@ export class EntityView {
       ],
       true,
     );
-    // A building that shoots shows how far: a ring on the ground round it.
-    const attack = attackOf(this.upgrades[building.owner] ?? noUpgrades(), building.type);
-    if (attack && building.complete) {
+    // A building that shoots or heals shows how far: a ring on the ground round it.
+    const reach = reachRing(this.upgrades[building.owner] ?? noUpgrades(), building.type);
+    if (reach && building.complete) {
       this.ringed.push(building.id);
       const centre = buildingCentre(building);
       const at = tileToWorld(centre.x, centre.y, this.size);
-      const { rx, ry } = groundCircle(attack.range, this.size);
-      const { color, alpha, width } = UI_CONFIG.rangeRing;
+      const { rx, ry } = groundCircle(reach.range, this.size);
+      const { color, alpha, width } = reach.style;
       this.marks.lineStyle(width, color, alpha);
       this.marks.strokeEllipse(at.x, at.y, rx * 2, ry * 2);
       this.marks.lineStyle(2, SELECTION_COLOR, 1);

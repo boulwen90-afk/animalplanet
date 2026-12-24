@@ -2,12 +2,11 @@ import type { GameObjects, Scene } from 'phaser';
 import { BUILDING_DEFS, type BuildingType } from '../../data/buildings';
 import { tileCenterToWorld, tileToWorld, type Point, type TileSize } from '../../sim/map/iso';
 import type { PlacementProblem } from '../../sim/systems/construction';
-import { UI_CONFIG } from '../../data/ui';
 import type { BuildingLibrary } from '../buildings/BuildingLibrary';
 import { frameOf, lookVariant } from '../buildings/stage';
-import { attackOf, fortification, noUpgrades, type UpgradeLevels } from '../../sim/upgrades';
+import { fortification, noUpgrades, type UpgradeLevels } from '../../sim/upgrades';
 import { groundCircle } from '../effects/projectiles';
-import { PLACEMENT_COLORS, PLACEMENT_PREVIEW } from './visuals';
+import { PLACEMENT_COLORS, PLACEMENT_PREVIEW, reachRing } from './visuals';
 
 /** Depth of the outline: on the ground, below everything standing on the map. */
 const GROUND_MARK_DEPTH = -0.3;
@@ -148,12 +147,12 @@ export class PlacementView {
       );
     }
 
-    // How far it would shoot from there: a ring on the ground round it.
-    const attack = attackOf(this.upgrades(), placement.building);
-    if (attack) {
+    // How far it would shoot or heal from there: a ring on the ground round it.
+    const reach = reachRing(this.upgrades(), placement.building);
+    if (reach) {
       const middle = tileToWorld(placement.x + n / 2, placement.y + n / 2, this.size);
-      const { rx, ry } = groundCircle(attack.range, this.size);
-      const { color, alpha, width } = UI_CONFIG.rangeRing;
+      const { rx, ry } = groundCircle(reach.range, this.size);
+      const { color, alpha, width } = reach.style;
       this.graphics.lineStyle(width, color, alpha);
       this.graphics.strokeEllipse(middle.x, middle.y, rx * 2, ry * 2);
     }

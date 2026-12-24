@@ -1,4 +1,5 @@
 import { BUILDING_DEFS, type BuildingType } from '../data/buildings';
+import { RESOURCE_TYPES } from '../data/resources';
 import { UNIT_DEFS, type UnitType } from '../data/units';
 import { UPGRADE_TYPES } from '../data/upgrades';
 import type { Command } from './commands';
@@ -40,6 +41,8 @@ const STARTING_BUILDINGS: readonly BuildingType[] = [
   'smedja',
   'odling',
   'kastbana',
+  'bytesbod',
+  'ortstuga',
 ];
 
 /** Puts a finished building on the first place near a point where it can stand, with room around it. */
@@ -120,7 +123,7 @@ export function scriptedOrder(
     return pick(rng, suited.length > 0 && nextFloat(rng) < 0.8 ? suited : buildings);
   };
 
-  switch (nextInt(rng, 0, 13)) {
+  switch (nextInt(rng, 0, 14)) {
     case 0:
       return { type: 'move', player, unitIds: ids(units, 0.3), ...near(home, 12) };
     case 1:
@@ -187,6 +190,13 @@ export function scriptedOrder(
     case 12: {
       const place = fitting((b) => b.complete && BUILDING_DEFS[b.type].work !== undefined);
       return { type: 'work', player, unitIds: ids(workers, 0.3), buildingId: place.id };
+    }
+    case 13: {
+      const booth = fitting((b) => b.complete && BUILDING_DEFS[b.type].trades !== undefined);
+      const pay = pick(rng, RESOURCE_TYPES);
+      // Now and then a trade of a resource for itself, which is refused.
+      const receive = nextFloat(rng) < 0.9 ? RESOURCE_TYPES.find((r) => r !== pay)! : pay;
+      return { type: 'trade', player, buildingId: booth.id, pay, receive };
     }
     default:
       if (others.length === 0) return undefined;

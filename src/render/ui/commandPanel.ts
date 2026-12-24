@@ -5,7 +5,7 @@ import {
   type BuildingType,
 } from '../../data/buildings';
 import { PRODUCTION_CONFIG } from '../../data/production';
-import { RESOURCE_TYPES, type Cost } from '../../data/resources';
+import { RESOURCE_TYPES, type Cost, type ResourceType } from '../../data/resources';
 import { STRINGS } from '../../data/strings';
 import { UNIT_DEFS, type UnitType } from '../../data/units';
 import { SIM_CONFIG } from '../../data/sim';
@@ -26,6 +26,8 @@ export type CommandAction =
   | { kind: 'train'; unit: UnitType }
   /** Work out the next level of an upgrade in the selected building. */
   | { kind: 'research'; upgrade: UpgradeType }
+  /** Trade the selected building's lot of one resource for what it gives of another. */
+  | { kind: 'trade'; pay: ResourceType; receive: ResourceType }
   | { kind: 'build'; building: BuildingType }
   /** Send the selected workers to mend the building; with none damaged the button does nothing. */
   | { kind: 'repair'; buildingId?: number };
@@ -78,7 +80,9 @@ export function formatCost(cost: Cost): string {
  * a button for each upgrade and the queue of those ordered: a button names
  * the level that would be bought next, its price and what it gives, and is
  * dimmed while that upgrade is being worked out and when it has no more
- * levels. A selection of the player's own units gives a
+ * levels. One that trades gives a button for each resource that can be
+ * traded for: it names what is got, what is paid and how much it gives. A
+ * selection of the player's own units gives a
  * build menu with what any of them can build under the tab `menu`, and last
  * a button to repair if any of them can: it names the damaged building
  * nearest the first of them and what mending it will cost. The menu has a
@@ -100,6 +104,23 @@ export function describeCommandPanel(
     const researches = BUILDING_DEFS[first.type].researches;
     if (first.complete && researches) {
       return researchPanel(entities, first, researches, player, levels);
+    }
+    const trades = BUILDING_DEFS[first.type].trades;
+    if (first.complete && trades) {
+      // One button for each resource to trade for, paid with each of the others.
+      const buttons: CommandButton[] = [];
+      for (const receive of RESOURCE_TYPES) {
+        for (const pay of RESOURCE_TYPES) {
+          if (pay === receive) continue;
+          buttons.push({
+            action: { kind: 'trade', pay, receive },
+            label: STRINGS.hud.tradeFor(STRINGS.resources[receive]),
+            cost: formatCost({ [pay]: trades.pay }),
+            info: STRINGS.hud.tradeGives(trades.receive, STRINGS.resources[receive]),
+          });
+        }
+      }
+      return { buildingId: first.id, buttons, progress: 0 };
     }
     const trains = BUILDING_DEFS[first.type].trains;
     if (!first.complete || trains.length === 0) return undefined;

@@ -20,6 +20,7 @@ import { startGathering, startWorking } from './systems/gathering';
 import { cancelQueuedUnit, queueUnit } from './systems/production';
 import { orderRepair } from './systems/repair';
 import { cancelResearch, queueResearch } from './systems/research';
+import { trade } from './systems/trading';
 
 /** Orders the given units to walk to a tile. */
 export interface MoveCommand {
@@ -84,6 +85,18 @@ export interface CancelResearchCommand {
   buildingId: number;
   /** Position in the queue; 0 is the upgrade being worked out. */
   index: number;
+}
+
+/**
+ * Trades one resource for another at a building that trades: the building's
+ * lot of `pay` is given for what it gives of `receive`, at once.
+ */
+export interface TradeCommand {
+  type: 'trade';
+  player: PlayerId;
+  buildingId: number;
+  pay: ResourceType;
+  receive: ResourceType;
 }
 
 /** Places a new building and sends the given units to build it. Its price is taken at once. */
@@ -153,6 +166,7 @@ export type Command =
   | CancelTrainCommand
   | ResearchCommand
   | CancelResearchCommand
+  | TradeCommand
   | BuildCommand
   | BuildLineCommand
   | ConstructCommand
@@ -203,6 +217,8 @@ export function applyCommand(state: GameState, command: Command): CommandResult 
       return queueResearch(state, command.player, command.buildingId, command.upgrade);
     case 'cancelResearch':
       return cancelResearch(state, command.player, command.buildingId, command.index);
+    case 'trade':
+      return trade(state, command.player, command.buildingId, command.pay, command.receive);
     case 'build':
       return placeBuilding(
         state,

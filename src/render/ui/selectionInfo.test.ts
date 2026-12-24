@@ -241,6 +241,34 @@ describe('describeSelection for a building that shoots', () => {
     expect(detail(wall.id, 1)).toBe('Liv 500/500');
   });
 
+  it('shows how much a finished Örtstuga heals and how far it reaches', () => {
+    const state = openState(12, 12);
+    const hut = createBuilding(state, 'ortstuga', 0, 5, 5);
+    expect(describeSelection(state.entities, new Set([hut.id]), 0)).toEqual({
+      title: 'Örtstuga',
+      detail: 'Liv 350/350 · Läker 2 liv/s · Räckvidd 4',
+    });
+    hut.complete = false;
+    hut.hp = 35;
+    expect(describeSelection(state.entities, new Set([hut.id]), 0)?.detail).toBe(
+      'Liv 35/350 · Byggs 0 %',
+    );
+    const theirs = createBuilding(state, 'ortstuga', 1, 9, 9);
+    expect(describeSelection(state.entities, new Set([theirs.id]), 0)).toEqual({
+      title: 'Örtstuga (Fiende)',
+      detail: 'Liv 350/350',
+    });
+  });
+
+  it('shows only the life of a Bytesbod', () => {
+    const state = openState(12, 12);
+    const booth = createBuilding(state, 'bytesbod', 0, 5, 5);
+    expect(describeSelection(state.entities, new Set([booth.id]), 0)).toEqual({
+      title: 'Bytesbod',
+      detail: 'Liv 350/350',
+    });
+  });
+
   it('does not tell what an enemy tower can do', () => {
     const state = openState(12, 12);
     const tower = createBuilding(state, 'vakttorn', 1, 5, 5);

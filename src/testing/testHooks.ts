@@ -78,6 +78,7 @@ export interface TestApiSource {
   getHudStats(): string;
   getProjectiles(): ProjectileInfo;
   getRangeRings(): number[];
+  getHealed(): number[];
   getPointer(): PointerInfo;
   getScenery(tileX: number, tileY: number): SceneryInfo;
   getObjectCount(): number;
@@ -169,8 +170,10 @@ export interface TestApi {
    * where projectiles have landed.
    */
   getProjectiles(): ProjectileInfo;
-  /** Ids of the buildings that have a ring drawn round them, showing how far they shoot: selected ones that shoot. */
+  /** Ids of the buildings that have a ring drawn round them, showing how far they shoot or heal: selected ones that do. */
   getRangeRings(): number[];
+  /** Ids of the units in sight that have the green cross of healing drawn over them. */
+  getHealed(): number[];
   /**
    * The mouse pointer: `repair` while it is the hammer shown over a damaged
    * building that the selected units would repair, the CSS cursor of the
@@ -269,6 +272,7 @@ export function installTestApi(source: TestApiSource): TestApi {
     getHudStats: () => source.getHudStats(),
     getProjectiles: () => source.getProjectiles(),
     getRangeRings: () => source.getRangeRings(),
+    getHealed: () => source.getHealed(),
     setLife: (id, life) => source.setLife(id, life),
     getPointer: () => source.getPointer(),
     getScenery: (tileX, tileY) => source.getScenery(tileX, tileY),

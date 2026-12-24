@@ -46,6 +46,8 @@ export const RACES: Record<RaceName, RaceDef> = {
       'kastbana',
       'palissad',
       'port',
+      'ortstuga',
+      'bytesbod',
     ],
     start: START_CONFIG,
   },

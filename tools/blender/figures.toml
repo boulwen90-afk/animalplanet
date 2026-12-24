@@ -61,3 +61,11 @@ building = "wall"
 [[building]]
 race = "bear"
 building = "gate"
+
+[[building]]
+race = "bear"
+building = "herbhut"
+
+[[building]]
+race = "bear"
+building = "trade"

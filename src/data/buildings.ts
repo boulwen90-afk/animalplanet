@@ -43,6 +43,22 @@ export interface AttackDef {
   projectile: ProjectileKind;
 }
 
+/** How a building heals the units of its own side that stand near it. */
+export interface HealDef {
+  /** Life a unit within reach gets back each second. */
+  hpPerSecond: number;
+  /** How far it reaches, in tiles, from the middle of the building to the unit. */
+  range: number;
+}
+
+/** How a building trades one resource for another. */
+export interface TradeDef {
+  /** How much of a resource is paid in one trade. */
+  pay: number;
+  /** How much of another resource that gives. */
+  receive: number;
+}
+
 /**
  * The tabs of the build menu. Every building belongs to one: what feeds and
  * houses the side, what trains and equips its soldiers, and what stands and
@@ -90,6 +106,10 @@ export interface BuildingDef {
   attack?: AttackDef;
   /** The upgrades that can be worked out in the finished building, if any. */
   researches?: readonly UpgradeType[];
+  /** How the finished building heals its own side's units near it, if it does. */
+  heals?: HealDef;
+  /** What the finished building trades resources at, if it does. */
+  trades?: TradeDef;
   /**
    * For a piece of a wall. `segment`: it stands in everybody's way, and is
    * placed many at a time, drawn out in a line. `gate`: it stands in the
@@ -307,6 +327,42 @@ export const BUILDING_DEFS: Record<BuildingType, BuildingDef> = {
     walkable: false,
     wall: 'gate',
     replaces: ['palissad'],
+  },
+  /**
+   * A herb hut: a small log hut with beds of healing herbs. Hurt units of
+   * its own side that stand near it get their life back.
+   */
+  ortstuga: {
+    menu: 'defence',
+    trains: [],
+    hp: 350,
+    sight: 5,
+    size: 2,
+    dropoff: false,
+    cost: { wood: 110 },
+    buildTime: 25,
+    armor: 0,
+    housing: 0,
+    walkable: false,
+    heals: { hpPerSecond: 2, range: 4 },
+  },
+  /**
+   * A trading booth: wood is traded for food here and food for wood, two
+   * for one.
+   */
+  bytesbod: {
+    menu: 'economy',
+    trains: [],
+    hp: 350,
+    sight: 5,
+    size: 2,
+    dropoff: false,
+    cost: { wood: 100 },
+    buildTime: 25,
+    armor: 0,
+    housing: 0,
+    walkable: false,
+    trades: { pay: 100, receive: 50 },
   },
 };
 

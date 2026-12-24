@@ -251,15 +251,15 @@ justera efter att ha prövat; värdena ligger i `UNIT_DEFS.ramkastare`):
 
 ## 8. Byggnader (MVP)
 
-| | Storide (huvudbyggnad) | Visthus (förråd) | Krigshall (kasern) | Ide (bostad) | Odling (åker) | Fiskehytta | Vakttorn | Smedja | Kastbana | Palissad | Port |
-|---|---|---|---|---|---|---|---|---| --- | --- | --- |
-| Funktion | Tränar Samlare, avlämningsplats | Avlämningsplats nära resurser | Tränar Ramkrigare | Ger befolkningsplats | Ger mat utan slut, 1 Samlare | Fiske vid vatten, upp till 3 Samlare; avlämningsplats för fisk | Skjuter på fiender, ser långt | Uppgraderingar | Tränar Ramkastare | Stänger vägen för alla | Släpper igenom egna enheter, stänger för fiendens |
-| Kostnad | – (finns från start) | 80 trä | 150 trä | 30 trä | 60 trä | 100 trä | 120 trä | 150 trä | 130 trä | 6 trä per del | 40 trä |
-| Byggtid (1 arbetare) | – | 20 s | 35 s | 15 s | 20 s | 25 s | 30 s | 35 s | 30 s | 4 s per del | 15 s |
-| Liv | 1500 | 400 | 700 | 300 | 200 | 350 | 500 | 600 | 500 | 250 | 400 |
-| Storlek | 3×3 rutor | 2×2 rutor | 3×3 rutor | 2×2 rutor | 2×2 rutor | 2×2 rutor | 1×1 ruta | 2×2 rutor | 2×2 rutor | 1×1 ruta per del | 1×1 ruta |
-| Synfält | 9 rutor | 5 rutor | 6 rutor | 4 rutor | 3 rutor | 5 rutor | 8 rutor | 5 rutor | 5 rutor | 2 rutor | 3 rutor |
-| Befolkningsplats | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| | Storide (huvudbyggnad) | Visthus (förråd) | Krigshall (kasern) | Ide (bostad) | Odling (åker) | Fiskehytta | Vakttorn | Smedja | Kastbana | Palissad | Port | Örtstuga | Bytesbod |
+|---|---|---|---|---|---|---|---|---| --- | --- | --- | --- | --- |
+| Funktion | Tränar Samlare, avlämningsplats | Avlämningsplats nära resurser | Tränar Ramkrigare | Ger befolkningsplats | Ger mat utan slut, 1 Samlare | Fiske vid vatten, upp till 3 Samlare; avlämningsplats för fisk | Skjuter på fiender, ser långt | Uppgraderingar | Tränar Ramkastare | Stänger vägen för alla | Släpper igenom egna enheter, stänger för fiendens | Läker egna enheter inom 4 rutor med 2 liv per sekund | Byter trä mot mat och mat mot trä, 100 mot 50 |
+| Kostnad | – (finns från start) | 80 trä | 150 trä | 30 trä | 60 trä | 100 trä | 120 trä | 150 trä | 130 trä | 6 trä per del | 40 trä | 110 trä | 100 trä |
+| Byggtid (1 arbetare) | – | 20 s | 35 s | 15 s | 20 s | 25 s | 30 s | 35 s | 30 s | 4 s per del | 15 s | 25 s | 25 s |
+| Liv | 1500 | 400 | 700 | 300 | 200 | 350 | 500 | 600 | 500 | 250 | 400 | 350 | 350 |
+| Storlek | 3×3 rutor | 2×2 rutor | 3×3 rutor | 2×2 rutor | 2×2 rutor | 2×2 rutor | 1×1 ruta | 2×2 rutor | 2×2 rutor | 1×1 ruta per del | 1×1 ruta | 2×2 rutor | 2×2 rutor |
+| Synfält | 9 rutor | 5 rutor | 6 rutor | 4 rutor | 3 rutor | 5 rutor | 8 rutor | 5 rutor | 5 rutor | 2 rutor | 3 rutor | 5 rutor | 5 rutor |
+| Befolkningsplats | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Bostaden heter olika för varje ras; björnarnas är Idet. Det byggs av
 Samlare. Det är en låg timmerstuga under ett djupt halmtak, med ljus i
@@ -403,6 +403,52 @@ kostar mat och trä som de andra; sten är ingen egen resurs.
 - **Datorspelaren köper dem inte.** Dess lista över uppgraderingar är
   oförändrad, och därmed balansen mot den. Se öppen fråga i
   `progress.md`.
+
+**Örtstugan och Bytesboden** (fas F2, 2026-12-24; användaren godkände
+värdena med "Ja på allt, merga och kör F2"; de ligger i
+`BUILDING_DEFS.ortstuga` och `bytesbod`) byggs av Samlare.
+
+**Örtstugan** ligger under fliken Försvar. Det är en liten timmerstuga
+med skiffertak i lagfärg, skorsten, ljus i fönstren och två örtsängar
+med lila blommor och en bikupa på gården.
+- **Den läker sidans egna enheter**: varje skadad enhet som står högst 4
+  rutor från stugans mitt får tillbaka 2 liv per sekund, upp till sitt
+  fulla liv. Det gäller Samlare, Ramkrigare och Ramkastare, hur många
+  som helst på en gång, och det kostar ingenting.
+- **Även under strid.** En Ramkrigare som slåss mot en annan Ramkrigare
+  intill stugan står 16,9 s i stället för 13,3 s (27 % längre), en
+  Ramkastare 8,5 s i stället för 6,1 s, en Samlare 4,9 s i stället för
+  3,7 s. Från 1 liv till 100 tar 49,5 s.
+- **Flera stugor läggs inte ihop.** En enhet inom räckhåll för två
+  stugor får 2 liv per sekund, inte 4.
+- **Den läker inte** byggnader, fiendens enheter eller en enhet som har
+  kapitulerat och är på väg till en grotta. En stuga som håller på att
+  byggas gör ingenting.
+- **Det syns:** en enhet som läks har ett grönt kors (9 px brett, 3 px
+  tjockt, med mörk kant) 8 px över sin livstapel, så länge den får liv.
+  En markerad egen stuga har en grön ring på marken som visar de 4
+  rutorna, och samma ring visas när stugan placeras. Ringen är grön där
+  tornets är gul. Markeringspanelen visar "Liv 350/350 · Läker 2 liv/s ·
+  Räckvidd 4".
+
+**Bytesboden** ligger under fliken Ekonomi. Det är en timmerbod under
+ett snedtak av skiffer med en kappa i lagfärg, och en disk framför med
+säckar, lådor, en tunna och en vedtrave.
+- **En markerad egen färdig bod har två knappar:** "Byt till mat" (100
+  trä, "Ger 50 mat") och "Byt till trä" (100 mat, "Ger 50 trä"). Ett
+  tryck byter direkt. Det finns ingen kö, väntetid eller gräns för hur
+  många gånger man byter.
+- **Har sidan inte 100 av det den betalar med** händer ingenting, och
+  siffran för den resursen blinkar rött i resursraden, som för andra
+  knappar man inte har råd med.
+- **Kursen är fast**, två mot en åt båda håll, och flera bodar ändrar
+  den inte. Att byta fram och tillbaka förlorar hälften varje gång.
+- Boden lagrar ingenting och är ingen avlämningsplats.
+
+**Datorspelaren bygger ingen av dem** och byter inte. Dess val av
+byggnader går efter vad en byggnad kan (träna, ge bostad, ta emot
+resurser, ge arbete, skjuta, uppgradera), och ingen av de nya kan något
+av det.
 
 **Kastbanan** (infört 2026-11-16 på användarens begäran; den hette
 Skyttebana i uppdraget och bytte namn eftersom björnarna kastar och inte

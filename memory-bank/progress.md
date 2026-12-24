@@ -16,11 +16,17 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   ms i stället för 232. Inget syns på skärmen. Se "Efter MVP:n". Om den
   senaste ändringen är mergad står i GitHub; den här raden säger det
   inte, eftersom den skrivs innan det är avgjort
-- **Senaste ändring (2026-12-24):** fas F1, försvarsfasens första del:
+- **Ändring 2026-12-24:** fas F1, försvarsfasens första del:
   uppgraderingarna Stenmur och Stentorn i Smedjan. Palissad och Port får
   dubbelt liv och 2 i rustning, Vakttornet 800 liv, 12 i skada och 7 i
-  räckvidd, och alla tre ritas i sten. Se "Efter MVP:n". Om den är
-  mergad står i GitHub
+  räckvidd, och alla tre ritas i sten. Mergad (pull request 32)
+- **Senaste ändring (2026-12-24):** fas F2, försvarsfasens andra del:
+  byggnaderna Örtstuga (läker egna enheter inom 4 rutor med 2 liv per
+  sekund) och Bytesbod (byter 100 trä mot 50 mat och tvärtom).
+  Försvarsfasen är därmed klar. Se "Efter MVP:n". Om den är mergad står
+  i GitHub
+- **Nästa fas är R1, tigrarna.** Den är inte påbörjad och börjar med ett
+  namnförslag som användaren godkänner
 - **Godkänt av användaren 2026-12-24** ("Ja på allt, merga och kör
   försvarsfasen"): Stenmur och Stentorn som uppgraderingar i Smedjan
   utan ny resurs, med tabellens värden; de nya byggnaderna Örtstuga
@@ -907,6 +913,147 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas F2: Örtstuga och Bytesbod (2026-12-24)
+
+Användaren beställde fasen med "Ja på allt, merga och kör F2", som svar
+på tre frågor efter F1: (1) merga pull request 32, (2) om datorspelaren
+ska köpa Stentorn och Stenmur, där jag föreslog nej tills vidare, och
+(3) värdena för de två byggnaderna. Pull request 32 är mergad.
+
+**Min tolkning av svaret på fråga 2:** "Ja på allt" läser jag som ja
+till mitt förslag, alltså att datorspelaren **inte** köper Stenmur och
+Stentorn. Inget är ändrat i den. Säg till om svaret betydde att den ska
+köpa dem.
+
+**Skärmdumpar** (frö 3): `docs/screenshots/forsvar-f2-ortstuga.png`
+(1280×720: en markerad Örtstuga med grön ring, fyra skadade enheter
+inom ringen med grönt kors, två utanför utan) och
+`forsvar-f2-bytesbod.png` (samma plats med Bytesboden markerad, dess
+två knappar, och resursraden efter ett byte: 250 mat, 170 trä).
+`forsvar-f2-mobil-bytesbod.png` och `forsvar-f2-mobil-meny.png`
+(390×844): bodens knappar på en telefon, och fliken Försvar med fyra
+byggnader och Laga i tre rader.
+
+**Vad som är gjort**
+
+- **Örtstugan** (110 trä, 350 liv, 2×2, 25 s, fliken Försvar): läker
+  sidans skadade enheter inom 4 rutor från stugans mitt med 2 liv per
+  sekund, även under strid. Flera stugor läggs inte ihop.
+- **Bytesboden** (100 trä, 350 liv, 2×2, 25 s, fliken Ekonomi): två
+  knappar, "Byt till mat" (100 trä ger 50 mat) och "Byt till trä" (100
+  mat ger 50 trä). Bytet sker direkt.
+- **Egna bilder** för båda, i tre byggstadier med skugga, byggda med
+  Blender ur `tools/blender/buildings/bear/herbhut.toml` och
+  `trade.toml`.
+- **Gränssnittet:** en grön ring på marken runt en markerad stuga och
+  när den placeras; ett grönt kors över varje enhet som läks; "Läker 2
+  liv/s · Räckvidd 4" i markeringspanelen; bodens knappar med pris och
+  vad de ger; rött blink i resursraden när man inte har råd att byta.
+- **Mätt:** en Ramkrigare som slåss mot en annan intill stugan står 16,9
+  s i stället för 13,3 s, en Ramkastare 8,5 s mot 6,1 s, en Samlare 4,9
+  s mot 3,7 s. Från 1 liv till 100 tar 49,5 s.
+
+**Avstämning mot de godkända värdena, punkt för punkt**
+
+| Godkänt | Utfall |
+|---|---|
+| Örtstuga: storlek 2×2 | Gjort |
+| Pris 110 trä | Gjort, dras när bygget placeras |
+| Liv 350 | Gjort |
+| Byggtid 25 s | Gjort (en Samlare) |
+| Fliken Försvar | Gjort: fjärde knappen, före Laga |
+| Läker egna enheter | Gjort: Samlare, Ramkrigare och Ramkastare |
+| … inom 4 rutor | Gjort: rakt avstånd från stugans mitt till enheten, gränsen inräknad |
+| … med 2 liv per sekund | Gjort: en hel poäng vart tionde steg |
+| … även under strid | Gjort, och mätt (se ovan) |
+| Flera stugor läggs inte ihop | Gjort: den högsta takten gäller, inte summan |
+| Bytesbod: storlek 2×2 | Gjort |
+| Pris 100 trä | Gjort |
+| Liv 350 | Gjort |
+| Byggtid 25 s | Gjort |
+| Fliken Ekonomi | Gjort: femte knappen, före Laga |
+| Två knappar | Gjort |
+| 100 trä mot 50 mat | Gjort |
+| 100 mat mot 50 trä | Gjort |
+| Direkt | Gjort: samma simuleringssteg, ingen kö |
+
+Inget i tabellen saknas.
+
+**Sådant som värdena inte sade, som jag har bestämt**
+
+1. **Datorspelaren bygger ingen av byggnaderna och byter inte.** Ett
+   nytt påstående i `ai.test.ts` håller det så. Fem hela matcher mellan
+   två datorspelare (Granheden frö 1 och 5, Dimsjöarna 2, Vindstäppen 3,
+   Bärnstensdjungeln 4) och en stresskörning slutar på samma steg, med
+   samma vinnare och samma kontrollsumma som före fasen. **Hur mycket
+   Örtstugan hjälper en spelare mot datorn är inte mätt**: balanstestet
+   spelar dator mot dator. **Öppen fråga till användaren**, tillsammans
+   med fråga 2 ovan.
+2. **Läkningen ges på samma steg för alla enheter** (vart tionde steg),
+   inte räknat från när enheten klev in i ringen. Första poängen kan
+   alltså dröja upp till en halv sekund. Det sparar ett fält per enhet
+   i tillståndet.
+3. **Synfält 5 rutor** för båda, som Visthus och Smedja. Rustning 0,
+   ingen befolkningsplats. Värdena sade inget om det.
+4. **Läkningen kostar ingenting** och har ingen gräns för antalet
+   enheter. Byggnader läks inte (de lagas av Samlare).
+5. **En kapitulerad enhet läks inte**, och en enhet som besegras intill
+   stugan kapitulerar som vanligt: läkningen körs efter kapitulationen
+   i varje steg.
+6. **Korset visas också över fiendens enheter** när de läks av fiendens
+   stuga och är i sikte. Det avslöjar inget som spelaren inte redan
+   ser, eftersom stugan och enheten syns.
+7. **Bytet har ingen väntetid och ingen gräns.** Kursen är fast och
+   flera bodar ändrar den inte. Knapparna gråas inte ut när man inte
+   har råd; de blinkar resursen röd, som övriga knappar.
+8. **Boden är ingen avlämningsplats** och lagrar inget.
+9. **Ringen runt stugan är grön**, tornets är gul, så att de inte
+   blandas ihop. Båda väljs nu på ett ställe (`reachRing`); de två
+   vyerna som ritar ringen ändrades för det, men inget annat i dem.
+10. **Fyra gamla enhetstester och två gamla webbläsartestpåståenden är
+    ändrade**, alla för att de räknade upp byggmenyns knappar eller
+    "alla slags order". Inget test är borttaget eller avstängt.
+11. **De skriptade determinismmatcherna** har fått en Bytesbod och en
+    Örtstuga från start och ger order om byten (102 respektive 84
+    genomförda byten på 9 600 steg), så deras kontrollsummor är andra
+    än förut. De jämförs bara med sig själva.
+12. **Steglistan i `architecture.md` är rättad** så att den stämmer med
+    `tick.ts`; den saknade fyra steg från tidigare faser.
+13. **Lint fångade ett fel hos mig under arbetet:** läkningens avstånd
+    var skrivet med `Math.hypot`, som inte får användas i simuleringen
+    (webbläsare får avrunda den olika). Det är bytt mot simuleringens
+    egen `length`. Regeln från fas M0 gjorde alltså sitt jobb.
+14. **Tigrarna (R1):** de nya byggnaderna hör till björnarna
+    (`RACES.bear.buildings`). Om tigrarna ska ha egna motsvarigheter
+    avgörs i R1; förmågorna `heals` och `trades` är inte bundna till
+    björnarnas typer.
+
+**Tester**
+
+- Lint utan anmärkning. Enhetstester: 1136 av 1136, varav 43 nya
+  (`healing.test.ts` 16: värdena, takten, räckvidden med gränsen, taket
+  vid fullt liv, alla enhetsslag, inte fienden, inte en halvbyggd
+  stuga, två stugor, kapitulerade, läkning under strid, hela poäng;
+  `trading.test.ts` 11: värdena, båda hållen, upprepade byten, för lite
+  av det man betalar med, andra sidan, ofärdig bod och andra byggnader,
+  ogiltiga resurser, `checkCommand`, riven bod; resten för bodens
+  knappar, markeringspanelens texter, de nya bilderna i atlaserna, att
+  varje byggnadstyp har bilder, ringens val och färg, och panelens mått
+  med sex knappar på en telefon)
+- Webbläsartester (Chromium): 211 av 211, varav 5 nya i
+  `tests/e2e/herbs-trade.spec.ts` (Örtstugan byggd med klick från
+  fliken Försvar, med pris, bild, text och ring; läkningen av en skadad
+  enhet intill och inte av en längre bort, med korset; Bytesboden byggd
+  från fliken Ekonomi och två byten med knapparna; ett nekat byte med
+  rött blink; byggmenyn och bodens knappar på en telefon), och 211 av
+  211 med processorn strypt 8 gånger. Firefox och WebKit körs bara i
+  CI.
+- Bygget går igenom, och spelet startar utan konsolfel (även på
+  skärmdumparnas fyra sidor).
+- Kontrollen att testerna fångar fel: med läkningen ändrad till att
+  lägga ihop stugorna, och bytet ändrat till att dra 50 i stället för
+  100, faller sex av de nya enhetstesterna. Ändringarna är återställda.
 
 ### Fas F1: Stenmur och Stentorn (2026-12-24)
 

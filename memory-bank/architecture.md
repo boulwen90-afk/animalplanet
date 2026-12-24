@@ -63,6 +63,8 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `src/data/upgrades.ts` | `UPGRADE_DEFS`: uppgraderingarna för enheter (vad de ändrar, för vilka, och varje nivås pris, tid och tillägg) och för byggnader (vilka, utseendet de ger, och varje nivås pris, tid, liv, rustning, skada och räckvidd) | Efter MVP, F1 |
 | `src/sim/upgrades.ts` | En enhets värden med sidans uppgraderingar (`unitDamage`, `unitArmor`, `gatherSpeed`) och en byggnads (`fortification`, `buildingMaxHp`, `buildingArmor`, `attackOf`, `buildingAttack`); `refitBuildings` bygger om en sidas byggnader när en uppgradering blir klar | Efter MVP, F1 |
 | `src/sim/systems/research.ts` | Forskningskön: `queueResearch`, `cancelResearch`, `researchUpgrades` | Efter MVP |
+| `src/sim/systems/healing.ts` | Byggnader som läker: `healUnits` (steget), `healingOf` (liv per sekund en enhet får just nu), `canBeHealed`, `pointsThisStep` | F2 |
+| `src/sim/systems/trading.ts` | `trade`: byter en resurs mot en annan vid en byggnad som byter | F2 |
 | `src/sim/systems/shooting.ts` | Byggnader som skjuter, och allt som flyger: `shootFromBuildings`, `flyProjectiles`, `shootingTarget`, `shotDamage` | Efter MVP |
 | `src/sim/systems/projectiles.ts` | `launchProjectile`: lägger en projektil i luften, från ett torn eller en kastare | Efter MVP |
 | `src/sim/map/line.ts` | `lineTiles`: rutorna i en linje mellan två rutor, sida vid sida, för murar | Efter MVP |
@@ -225,9 +227,13 @@ Terrängtyper: `grass` (gångbar), `tree`, `berries`, `rock`, `water` (blockerar
 ### Tidssteg
 
 - `tick(state)` kör ett steg: tömmer `events`, sedan `runAi`, `produceUnits`,
-  `constructBuildings`, `gatherResources`, `resolveCombat`,
-  `resolveSurrenders`, `moveUnits`, `separateUnits`, `settleUnits`,
-  `updateVisibility`, och till sist ökas `state.tick`. När `winner` är satt gör `tick` ingenting.
+  `researchUpgrades`, `constructBuildings`, `repairBuildings`,
+  `gatherResources`, `resolveCombat`, `shootFromBuildings`,
+  `flyProjectiles`, `resolveSurrenders`, `healUnits`, `moveUnits`,
+  `separateUnits`, `settleUnits`, `updateVisibility`, och till sist ökas
+  `state.tick`. När `winner` är satt gör `tick` ingenting. (Listan
+  rättades i fas F2 så att den stämmer med `tick.ts`; den saknade fyra
+  steg från tidigare faser.)
 - `consumeSteps(clock, elapsedMs, stepMs, maxSteps)` samlar bildrutetid och
   ger antalet steg som ska köras. Resten sparas till nästa bildruta. Fler än
   `maxTicksPerFrame` (5) steg per bildruta körs aldrig; överskjutande tid
@@ -266,6 +272,7 @@ som fattas), `populationCap`, `queueFull`, `invalidPlacement` (med
 | `construct` | `player`, `unitIds`, `buildingId` | Skickar enheterna att hjälpa till med ett pågående bygge |
 | `research` | `player`, `buildingId`, `upgrade` | Lägger nästa nivå av uppgraderingen i byggnadens kö och drar priset direkt. `invalid` om byggnaden inte är en egen färdig byggnad som arbetar fram den uppgraderingen, om en nivå av den redan väntar eller arbetas fram någonstans, eller om sidan har alla nivåer |
 | `cancelResearch` | `player`, `buildingId`, `index` (plats i kön) | Tar bort uppgraderingen ur kön och återbetalar hela priset |
+| `trade` | `player`, `buildingId`, `pay`, `receive` (resurser) | Byter direkt: byggnadens `trades.pay` av `pay` dras och `trades.receive` av `receive` läggs till. `invalid` om byggnaden inte är en egen färdig byggnad som byter, om `pay` och `receive` är samma eller inte är resurser; `insufficientResources` (med `missing: [pay]`) om sidan har för lite |
 | `repair` | `player`, `unitIds`, `buildingId` | Skickar enheterna att laga en egen färdig byggnad som har förlorat liv. `invalid` om byggnaden inte är egen, inte färdig eller hel, eller om ingen av enheterna kan laga. En enhet som inte får plats intill byggnaden behåller sin uppgift |
 | `attack` | `player`, `unitIds`, `targetId` | Enheterna anfaller en fientlig enhet eller byggnad tills den är besegrad |
 
@@ -627,6 +634,43 @@ motsvarande längre tid.
   vidare om den som sköt den är borta.
 - Tornets synfält (8) är större än räckvidden (6), så `isAttackable`, som
   kräver att målet syns, hindrar aldrig ett skott inom räckvidden.
+
+### Byggnader som läker (`systems/healing.ts`, fas F2)
+
+- En byggnad läker om den har `heals` i `BUILDING_DEFS`: `hpPerSecond`
+  och `range`. Bara Örtstugan har det (2 och 4).
+- `healUnits` körs efter `resolveSurrenders` och före `moveUnits`, så
+  en enhet som just har besegrats har redan kapitulerat och får inget.
+  För varje enhet frågas `healingOf`: det högsta `hpPerSecond` bland
+  sidans färdiga läkande byggnader vars mitt (`buildingCentre`) ligger
+  högst `range` rutor från enheten, rakt avstånd, gränsen inräknad.
+  **Det högsta, inte summan**: två stugor läker inte fortare än en.
+- `canBeHealed`: enheten har förlorat liv, har mer än 0 och har inte
+  kapitulerat. Om den slåss spelar ingen roll.
+- **Liv räknas i hela poäng.** `pointsThisStep(tick, perSecond)` är
+  `floor((tick + 1) · takt / 20) − floor(tick · takt / 20)`: med 2 per
+  sekund en poäng vart tionde steg, på samma steg för alla enheter. Det
+  finns alltså ingen räknare per enhet och inget nytt i tillståndet; en
+  enhet som kliver in i ringen får sin första poäng inom en halv
+  sekund. Livet går aldrig över enhetens fulla liv.
+- Avståndet räknas med `length` ur `src/sim/math.ts`, inte `Math.hypot`
+  (lintregeln från fas M0), så att alla webbläsare får samma svar.
+- Steget gör ingenting och kostar en genomgång av entiteterna när ingen
+  läkande byggnad finns: fem hela matcher mellan två datorspelare, som
+  aldrig bygger en, ger samma kontrollsumma som före fasen.
+
+### Byte av resurser (`systems/trading.ts`, fas F2)
+
+- En byggnad byter om den har `trades` i `BUILDING_DEFS`: `pay` och
+  `receive`. Bara Bytesboden har det (100 och 50). Kursen gäller åt
+  alla håll mellan resurserna.
+- Kommandot `trade` prövar att byggnaden är egen, färdig och byter, att
+  de två resurserna är olika och finns, och att sidan har `pay`. Bytet
+  sker i samma steg. Inget lagras på byggnaden.
+- Det är ett vanligt kommando: spelarens knapptryck går genom turerna i
+  `lockstep.ts` som alla andra order, och de skriptade spelarna i
+  `testOrders.ts` ger det (fall 13), så determinismtesterna spelar
+  matcher med byten i.
 
 ### Kollision mellan enheter
 
@@ -1421,7 +1465,22 @@ nästan dubbelt och Dimsjöarna över fem gånger vattnet.
   placeras, får en gul ellips på marken: `groundCircle(range, tile)` ger
   halvaxlarna för en cirkel på marken sedd ur spelets vinkel
   (`UI_CONFIG.rangeRing`). Markeringspanelen visar "Skada 9 · Räckvidd 6"
-  för egna torn (`describeSelection`).
+  för egna torn (`describeSelection`). Sedan fas F2 väljer `reachRing`
+  (`visuals.ts`) ringen för både markering och placering: en byggnad
+  som skjuter får den gula, en som läker en grön
+  (`UI_CONFIG.healRing`) med läkningens räckvidd.
+- **Läkningens kors (fas F2).** `EntityView.update` frågar `healingOf`
+  för varje synlig enhet, om det finns någon färdig läkande byggnad
+  alls, och ritar ett grönt kors (`UI_CONFIG.healMark`: 9 px, 3 px
+  tjockt, 8 px över livstapeln, med mörk kant) över dem som får liv
+  just nu. Vyn läser samma funktion som simuleringen, så korset visas
+  precis så länge enheten läks. `describeHealed` ger id:na till
+  testerna.
+- **Bytesknapparna (fas F2).** `describeCommandPanel` ger för en egen
+  färdig byggnad med `trades` en knapp per par av resurser, med
+  åtgärden `{ kind: 'trade', pay, receive }`; `GameScene.activateButton`
+  ger kommandot `trade`. Knapparna gråas inte ut när råden saknas: ett
+  nekat byte blinkar resursen röd, som en nekad träning.
 - **`DamageView`** ritar skadan på färdiga byggnader i sikte, med bilder
   ur miljöns atlas. `EntityView` anropar den för varje sådan byggnad och
   varje bildruta (`begin`, `show`, `end`); det som inte visades en
@@ -1568,7 +1627,7 @@ nästan dubbelt och Dimsjöarna över fem gånger vattnet.
   `BUILDING_ART` ritas från sina atlaser. I dag gäller det Storide
   (`bear_main`), Krigshall (`bear_barracks`), Visthus (`bear_storage`),
   Odling (`bear_field`), Fiskehytta (`bear_fishery`), Ide (`bear_den`),
-  Vakttorn (`bear_tower`), Smedja (`bear_forge`), Kastbana (`bear_range`), Palissad (`bear_wall`) och Port (`bear_gate`), för båda sidorna. Alla byggnadstyper har därmed bilder; en typ utan
+  Vakttorn (`bear_tower`), Smedja (`bear_forge`), Kastbana (`bear_range`), Palissad (`bear_wall`), Port (`bear_gate`), Örtstuga (`bear_herbhut`) och Bytesbod (`bear_trade`), för båda sidorna. Alla byggnadstyper har därmed bilder; en typ utan
   bild ritas fortfarande som ett platshållarblock.
   - `BuildingLibrary` laddar atlaserna och gör en färgad kopia per
     spelare, på samma sätt som `CharacterLibrary`.
@@ -2161,6 +2220,20 @@ ring i lagfärg, med eller utan ett spjut i). Halmens färger står i
 `range.toml`. Byggstadierna är stomme med virke, och timmerväggen med
 stolpar och bara takbjälkar.
 
+Örtstugan (`herbhut`, 2×2, storleksklass `small`, taket 76 px; fas F2)
+är en liten timmerstuga med sadeltak av skiffer med nock i lagfärg,
+skorsten, två lysande fönster, dörr, sigill och vimpel. På gården ligger
+två örtsängar (`soil` och `crops` med egna färger: grönt med lila
+toppar), en bikupa och en tunna. Byggstadierna är stomme med vedtrave
+och ställning, och väggar med bara takbjälkar.
+
+Bytesboden (`trade`, 2×2, storleksklass `small`, taket 73 px; fas F2) är
+en timmerbod i tomtens bakre halva under ett pulpettak av skiffer med
+list och kappa i lagfärg, buret av stolpar framtill. Framför boden står
+en disk av plankor med en säck och en låda på, och runt den en tunna,
+lådor, säckar och en vedtrave. Inga nya delar i `lib/structures.py`
+behövdes för någon av de två.
+
 Vakttornet (`tower`, 1×1, storleksklass `tower`) är ett smalt timmertorn
 på stenfot: ett skaft av stockar, en plattform som kragar ut över skaftet
 med ett räcke av stockar, fyra stolpar som bär ett spetsigt skiffertak,
@@ -2445,7 +2518,8 @@ innan spelet är byggt: vad laddningsstapeln visar (`visible`, `percent`,
 | `getBuildingProgress(id)` | Hur långt stapeln över en byggnad har kommit, 0–1: uppgraderingen den arbetar fram. `null` när ingen stapel ritas |
 | `getHudStats()` | Markeringspanelens tredje rad: vad den markerade enheten kan, med uppgraderingar. Tom när inget visas |
 | `getProjectiles()` | Det som är i luften så som det ritas: `projectiles` (varje pil och spjut spelaren ser, med `id`, plats i världspixlar, `rotation` i radianer, `texture` och bildens namn `frame`), `bursts` (antal splitterstjärnor som visas nu) och `burstsShown` (antal som har visats sedan start) |
-| `getRangeRings()` | Id på de byggnader som har en räckviddsring ritad runt sig: markerade egna torn |
+| `getRangeRings()` | Id på de byggnader som har en räckviddsring ritad runt sig: markerade färdiga byggnader som skjuter (gul ring) eller läker (grön ring) |
+| `getHealed()` | Id på de synliga enheter som har läkningens gröna kors ritat över sig just nu |
 | `getBuildingDamage(id)` | Skadan som ritas på en byggnad: `level` (`none`, `smoke` eller `fire`) och antalet rökpuffar (`puffs`) och eldar (`flames`) |
 | `getPointer()` | Muspekaren: `shown` (`repair` medan den är hammaren över en skadad byggnad som de markerade skulle laga, annars `default`), `css` (spelytans CSS-markör) och `repairTarget` (byggnadens id eller `null`) |
 | `setLife(id, life)` | Sätter livet på en enhet eller byggnad till ett tal över 0, som efter en träff eller en lagning. För tester som behöver en skadad byggnad utan att spela en strid först |
@@ -2625,4 +2699,11 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | F1 | En byggnads hela liv lagras i `Building.maxHp`; skada, räckvidd och rustning räknas ut vid användningen | Livet läses av rena funktioner i gränssnittet som inte har tillståndet (livstaplar, lagningsknappen, markeringspanelen), och det nuvarande livet måste ändå skalas en gång när uppgraderingen blir klar. De andra tre läses bara där `state` redan finns |
 | F1 | Stenutseendet är fler bilder i samma atlas, inte en egen atlas | Byggnaden byter då utseende genom att byta bild, vilket `EntityView` redan gör mellan byggstadier, och lagfärgningen och laddningen per ras behöver inte veta om det |
 | F1 | Utseendet är ett eget begrepp (`looks`) vid sidan av varianterna | En variant säger hur en mur står i sin rad och väljs per del; utseendet väljs per sida. Som en enda lista hade muren behövt sex varianter som koden plockade isär igen |
+| F2 | Läkning och byte är förmågor i `BUILDING_DEFS` (`heals`, `trades`), inte regler för typerna `ortstuga` och `bytesbod` | Logik, panel, ring och datorspelare frågar efter förmågan, som de redan gör för `attack`, `work` och `researches`. En annan ras egen läkande byggnad blir då en rad data |
+| F2 | Läkningen ger hela poäng efter stegets nummer, utan räknare per enhet | Liv är heltal överallt. En räknare per enhet hade varit ett nytt fält i tillståndet och i kontrollsumman; stegnumret ger samma takt utan det. Priset är att första poängen kan dröja upp till en halv sekund |
+| F2 | Flera läkande byggnader ger den högsta takten, inte summan | Godkänt av användaren. Annars vore tio stugor runt en port en ogenomtränglig försvarslinje |
+| F2 | Bytet är ett eget kommando, inte en "träning" eller "uppgradering" med noll tid | Det ska inte ha kö, förlopp eller avbryt. Ett eget kommando är också det enda som håller i lockstep utan specialfall |
+| F2 | Panelen bygger bytesknapparna ur resurslistan: en knapp per par | Med två resurser blir det två knappar. En tredje resurs ger sex utan ny kod |
+| F2 | Ringen för räckvidd väljs i `reachRing` (`visuals.ts`): skjuter eller läker | Markering och placering ritade samma ring på två ställen med var sin kopia av villkoret; nu frågar båda samma funktion, och färgen följer vad ringen betyder |
+| F2 | Datorspelaren bygger varken Örtstuga eller Bytesbod | Ingen av dess sökningar efter byggnader träffar dem, och ett test i `ai.test.ts` håller det så. Att lära den läka och byta ändrar balansen på alla banor och nivåer och är en egen fas |
 | F1 | Datorspelaren köper inte Stenmur och Stentorn | Den bygger inga murar, och med torn av sten hade balansen mot den behövt mätas om på alla fyra banor och tre nivåer. Att den inte köper dem gör att fem hela matcher mellan två datorspelare slutar på samma steg med samma kontrollsumma som före fasen |

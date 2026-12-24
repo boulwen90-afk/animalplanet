@@ -679,7 +679,7 @@ och ordningen B1, R0, R1 före M3. Två av svaren är tolkade:
 merga och kör R0"). Fas R0 är genomförd 2026-12-24, se "Utfall i fas
 R0" under "Faser". Därefter godkände användaren försvarsfasen ("Ja på
 allt, merga och kör försvarsfasen"), som går före tigrarna; dess första
-del, F1, är genomförd 2026-12-24. R1 och senare är inte påbörjade. Texten nedan är
+del, F1, och dess andra, F2, är genomförda 2026-12-24. R1 och senare är inte påbörjade. Texten nedan är
 förslaget som det godkändes, med utfallet tillagt där det skiljer sig.
 
 ### Vad som redan håller
@@ -767,7 +767,7 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | B1 (genomförd 2026-12-24) | Fyra banor som data, val av bana på startskärmen, ny karta varje match. Rättvisetestet och balanstestet körs på varje bana | Ja | Ett arbetspass |
 | R0 (genomförd 2026-12-24) | Rasbegreppet: `src/data/races.ts` säger vilka enheter, byggnader och vilken start en ras har; varje sida har en ras; byggmeny, datorspelare och bilder går efter den. Bara björnar finns | Nej | Ett arbetspass |
 | F1 (genomförd 2026-12-24) | Försvarsfasen, del 1: uppgraderingarna Stenmur (palissad och port: dubbelt liv, 2 i rustning) och Stentorn (vakttorn: 800 liv, 12 i skada, 7 i räckvidd) i Smedjan, med bilder i sten | Ja | Ett arbetspass |
-| F2 | Försvarsfasen, del 2: Örtstuga (läker egna enheter inom 4 rutor med 2 liv per sekund) och Bytesbod (byter trä och mat 2 mot 1). Pris, liv, storlek och byggtid föreslås och godkänns först | Ja | Ett till två arbetspass |
+| F2 (genomförd 2026-12-24) | Försvarsfasen, del 2: byggnaderna Örtstuga (110 trä, 350 liv, 2×2, 25 s, fliken Försvar; läker egna enheter inom 4 rutor med 2 liv per sekund) och Bytesbod (100 trä, 350 liv, 2×2, 25 s, fliken Ekonomi; byter 100 trä mot 50 mat och 100 mat mot 50 trä) | Ja | Ett arbetspass |
 | R1 | Tigrarna: enheter och byggnader som data, två nya figurer (arbetare, kastare), byggnader, val av klan och motståndare på startskärmen, balans mot björnarna | Ja | Två till tre arbetspass |
 | R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
@@ -806,6 +806,26 @@ uppgraderingar för byggnader, och går genom Smedjans kö som de andra.
 Byggnader som står byggs om när uppgraderingen blir klar och behåller
 sin andel av livet. Datorspelaren köper dem inte, så balansen mot den är
 orörd. Hela avstämningen står i `progress.md`.
+
+**Värden för fas F2 (godkända 2026-12-24 med "Ja på allt, merga och kör
+F2").**
+
+| | Örtstuga | Bytesbod |
+|---|---|---|
+| Storlek | 2×2 | 2×2 |
+| Pris | 110 trä | 100 trä |
+| Liv | 350 | 350 |
+| Byggtid | 25 s | 25 s |
+| Flik | Försvar | Ekonomi |
+| Funktion | Läker egna enheter inom 4 rutor med 2 liv per sekund, även under strid; flera stugor läggs inte ihop | Två knappar: 100 trä mot 50 mat, och 100 mat mot 50 trä, direkt |
+
+**Utfall i fas F2 (2026-12-24).** Båda byggnaderna är byggda med
+tabellens värden och egna bilder. Läkningen är ett eget steg i
+simuleringen (`healUnits`), och bytet ett nytt kommando (`trade`) som
+går samma väg som alla andra order. Datorspelaren bygger ingen av dem;
+fem hela matcher mellan två datorspelare ger samma kontrollsumma som
+före fasen. Försvarsfasen är därmed klar. Hela avstämningen står i
+`progress.md`.
 
 ### Hur det hänger ihop med multiplayer
 

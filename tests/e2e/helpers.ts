@@ -202,6 +202,42 @@ export async function buildNearHome(
 }
 
 /**
+ * Has the player's workers chop wood until there is `wood` in stock, and
+ * then stand still by the main building, so that the stock is what it is
+ * until the test spends it. Needs a game without a computer player to be
+ * sure of that.
+ */
+export async function stockUp(page: Page, wood: number): Promise<void> {
+  const reached = await page.evaluate((target) => {
+    const t = window.__TEST__!;
+    const first = t.getState();
+    const home = first.entities.find((e) => e.kind === 'building' && e.owner === 0)!;
+    const ids = first.entities.filter((e) => e.kind === 'unit' && e.owner === 0).map((e) => e.id);
+    const map = first.map;
+    let tree: { x: number; y: number } | undefined;
+    let nearest = Infinity;
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        if (map.terrain[y * map.width + x] !== 'tree') continue;
+        const distance = Math.hypot(x - home.x, y - home.y);
+        if (distance < nearest) {
+          nearest = distance;
+          tree = { x, y };
+        }
+      }
+    }
+    t.command({ type: 'gather', player: 0, unitIds: ids, x: tree!.x, y: tree!.y });
+    for (let i = 0; i < 40000 && t.getState().players[0]!.resources.wood < target; i++) {
+      t.advance(1);
+    }
+    t.command({ type: 'move', player: 0, unitIds: ids, x: home.x + 4, y: home.y + 4 });
+    t.advance(200);
+    return t.getState().players[0]!.resources.wood >= target;
+  }, wood);
+  expect(reached, `${wood} wood was gathered`).toBe(true);
+}
+
+/**
  * Has one of the player's workers build an Ide near the main building: room
  * for five more units. It costs the player 30 wood, like any Ide.
  */

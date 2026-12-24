@@ -17,6 +17,9 @@ import bearGateMaskUrl from '../../../assets/buildings/bear_gate/bear_gate_mask.
 import bearForgeAtlasUrl from '../../../assets/buildings/bear_forge/bear_forge.json?url';
 import bearForgeBaseUrl from '../../../assets/buildings/bear_forge/bear_forge.png';
 import bearForgeMaskUrl from '../../../assets/buildings/bear_forge/bear_forge_mask.png';
+import bearHerbhutAtlasUrl from '../../../assets/buildings/bear_herbhut/bear_herbhut.json?url';
+import bearHerbhutBaseUrl from '../../../assets/buildings/bear_herbhut/bear_herbhut.png';
+import bearHerbhutMaskUrl from '../../../assets/buildings/bear_herbhut/bear_herbhut_mask.png';
 import bearMainAtlasUrl from '../../../assets/buildings/bear_main/bear_main.json?url';
 import bearMainBaseUrl from '../../../assets/buildings/bear_main/bear_main.png';
 import bearMainMaskUrl from '../../../assets/buildings/bear_main/bear_main_mask.png';
@@ -26,6 +29,9 @@ import bearRangeMaskUrl from '../../../assets/buildings/bear_range/bear_range_ma
 import bearStorageAtlasUrl from '../../../assets/buildings/bear_storage/bear_storage.json?url';
 import bearStorageBaseUrl from '../../../assets/buildings/bear_storage/bear_storage.png';
 import bearStorageMaskUrl from '../../../assets/buildings/bear_storage/bear_storage_mask.png';
+import bearTradeAtlasUrl from '../../../assets/buildings/bear_trade/bear_trade.json?url';
+import bearTradeBaseUrl from '../../../assets/buildings/bear_trade/bear_trade.png';
+import bearTradeMaskUrl from '../../../assets/buildings/bear_trade/bear_trade_mask.png';
 import bearWallAtlasUrl from '../../../assets/buildings/bear_wall/bear_wall.json?url';
 import bearWallBaseUrl from '../../../assets/buildings/bear_wall/bear_wall.png';
 import bearWallMaskUrl from '../../../assets/buildings/bear_wall/bear_wall_mask.png';
@@ -112,5 +118,17 @@ export const BUILDING_ART: Partial<Record<BuildingType, BuildingSource>> = {
     atlasUrl: bearGateAtlasUrl,
     baseUrl: bearGateBaseUrl,
     maskUrl: bearGateMaskUrl,
+  },
+  ortstuga: {
+    name: 'bear_herbhut',
+    atlasUrl: bearHerbhutAtlasUrl,
+    baseUrl: bearHerbhutBaseUrl,
+    maskUrl: bearHerbhutMaskUrl,
+  },
+  bytesbod: {
+    name: 'bear_trade',
+    atlasUrl: bearTradeAtlasUrl,
+    baseUrl: bearTradeBaseUrl,
+    maskUrl: bearTradeMaskUrl,
   },
 };
