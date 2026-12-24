@@ -974,6 +974,11 @@ se ut som före fasen; det är poängen.
    andra ras fungerar med egna figurer och egna värden är inte prövat.
 7. **Ingen tigerbild laddas eller används**, fast en tigerfigur finns i
    `assets/`.
+8. **Uppgraderingarna hör inte till någon ras.** `UPGRADE_DEFS` pekar ut
+   björnarnas enheter vid namn (`units: ['ramkrigare', …]`), och
+   `PlayerState.upgrades` har alla uppgraderingar för alla sidor. Det
+   stämmer så länge alla är björnar. I fas R1 måste tigrarnas enheter
+   läggas till där, eller uppgraderingarna räknas upp per ras.
 
 **Tester**
 
