@@ -44,12 +44,16 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `src/data/units.ts` | `UNIT_DEFS`: enhetstyper (kostnad, träningstid, liv, fart, bärförmåga, insamlingstakt, vad de kan bygga, skada, rustning, slagtakt, upptäcktsradie). `COMBAT_CONFIG` | 3, 4, 5, 6, 7 |
 | `src/data/buildings.ts` | `BUILDING_DEFS`: byggnadstyper (vad de tränar, HP, storlek, avlämningsplats, kostnad, byggtid). `CONSTRUCTION_CONFIG` (start-HP, extra arbetares takt) | 3, 4, 5, 6 |
 | `src/data/production.ts` | `PRODUCTION_CONFIG`: längsta produktionskö | 5 |
-| `src/data/setup.ts` | `START_CONFIG`: startbyggnad, startenheter, startresurser, befolkningstak | 3, 4 |
+| `src/data/setup.ts` | `StartDef` (vad en sida börjar med) och `START_CONFIG`: björnarnas startbyggnad, startenheter och startresurser. Spelet läser starten via rasen i `races.ts` | 3, 4, R0 |
+| `src/data/races.ts` | Raserna: `RACE_NAMES`, `RACES` (enheter, byggnader och start per ras), `DEFAULT_RACE`, `unitTypesOf` och `buildingTypesOf` (typerna i en match, givet sidornas raser) och `toRaceName` | R0 |
+| `src/data/races.test.ts` | Att varje ras hänger ihop: starten är dess egen, dess enheter bygger bara dess byggnader och dess byggnader tränar bara dess enheter, allt den räknar upp går att få, och varje typ hör till en ras | R0 |
 | `src/data/ai.ts` | `AI_CONFIG` (nivån Medel): beslutstakt, antal arbetare, andel på trä, flest soldater, tillväxt, försvarsradie, anfallsvågor. `AI_LEVELS`: de tre svårighetsgraderna. `Difficulty`, `DIFFICULTIES`, `DEFAULT_DIFFICULTY` | 9 |
 | `src/data/ui.ts` | `UI_CONFIG`: dragtröskel, orderring, blinktid vid nekad order, träffblink, utfall, bortoning, skärmskakning, varningstid, pekstyrningens tröskel, hålltid och ring | 3, 5, 7, 10 |
 | `src/data/strings.ts` | `STRINGS`: all speltext | 3 |
 | `src/sim/state.ts` | Typerna `GameState`, `PlayerState`, `Unit`, `UnitTask`, `Building`, `Entity`, `PlayerId`, `SimEvent` | 2, 3, 4, 7 |
-| `src/sim/game.ts` | `createGame(seed)`: skapar ett nytt speltillstånd med karta, Storide och Samlare per sida | 2, 3 |
+| `src/sim/game.ts` | `createGame(seed)`: skapar ett nytt speltillstånd med karta och, per sida, dess ras och rasens start (huvudbyggnad, enheter, resurser) | 2, 3, R0 |
+| `src/sim/races.ts` | `raceOf(state, sida)`: sidans ras. `isMainBuilding(state, byggnad)`: om byggnaden är den som dess sida förlorar med | R0 |
+| `src/sim/races.test.ts` | Rasbegreppet prövat med två påhittade raser: start per sida, vinstregeln, datorspelarens urval, stressenheterna, och att rasen ingår i kontrollsumman | R0 |
 | `src/sim/tick.ts` | `tick(state)` och `advance(state, steps)` | 2, 3 |
 | `src/sim/entities.ts` | Skapa och slå upp enheter och byggnader, byggnaders rutor och mittpunkt | 3 |
 | `src/sim/commands.ts` | Typerna `Command` och `CommandResult`, och `applyCommand` | 3, 4, 5 |
@@ -131,19 +135,20 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `tests/e2e/phase8-fog.spec.ts` | Webbläsartester för fas 8 | 8 |
 | `tests/e2e/phase9-ai.spec.ts` | Webbläsartester för fas 9 | 9 |
 | `tests/e2e/phase10-touch-start.spec.ts` | Webbläsartester för fas 10: startskärm, hela flödet, basknapp, pekstyrning, telefonskärm | 10 |
+| `tests/e2e/races.spec.ts` | Webbläsartester för rasbegreppet: båda sidor är björnar med rasens start, allt ritas från rasens bilder, och byggmenyn har rasens byggnader | R0 |
 | `tests/e2e/maps.spec.ts` | Webbläsartester för banorna: valet på startskärmen, `?map=`, slutskärmens rad och "Samma karta", telefon stående och liggande | B1 |
 | `src/sim/balance.test.ts` | Balansmålen som enhetstester: matchlängd AI mot AI, försvar mot första vågen | 10 |
 | `src/data/population.ts` | Det hårda befolkningstaket | Efter MVP |
 | `src/sim/population.test.ts` | Enhetstester för befolkningsreglerna: plats, träning mot platsen, förlorad bostad | Efter MVP |
 | `tests/e2e/population.spec.ts` | Webbläsartester för befolkningen: räknaren, meddelandet, Idet, datorspelaren | Efter MVP |
 | `src/render/characters/characters.ts` | Vilka enhetstyper som ritas som figurer, och var deras filer ligger | Efter MVP |
-| `src/render/characters/CharacterLibrary.ts` | Laddar figurernas atlaser och färgar en kopia per spelare | Efter MVP |
+| `src/render/characters/CharacterLibrary.ts` | Laddar atlaserna för de enhetstyper som finns i matchen (sidornas raser) och färgar en kopia per spelare | Efter MVP, R0 |
 | `src/render/characters/recolor.ts` | Lagfärgen: räknar om atlasens pixlar via masken | Efter MVP |
 | `src/render/characters/animation.ts` | Väljer animation, riktning och bildruta för en enhet | Efter MVP |
 | `src/render/characters/atlas.test.ts` | Kontrollerar den incheckade atlasen mot storleksstandarden och mot spelets mått | Efter MVP |
 | `tests/e2e/characters.spec.ts` | Webbläsartester för figurerna | Efter MVP |
 | `src/render/buildings/buildings.ts` | Vilka byggnadstyper som ritas från bilder, och var deras filer ligger | Efter MVP |
-| `src/render/buildings/BuildingLibrary.ts` | Laddar byggnadernas atlaser och färgar en kopia per spelare | Efter MVP |
+| `src/render/buildings/BuildingLibrary.ts` | Laddar atlaserna för de byggnadstyper som finns i matchen (sidornas raser) och färgar en kopia per spelare | Efter MVP, R0 |
 | `src/render/buildings/stage.ts` | Väljer bild efter byggstadium, och avgör vad en byggnad täcker på skärmen (för klick och för enheter bakom den) | Efter MVP |
 | `src/render/views/buildingAtlas.test.ts` | Kontrollerar byggnadernas atlaser mot spelets fotavtryck och storleksstandarden | Efter MVP |
 | `tests/e2e/buildings.spec.ts` | Webbläsartester för byggnaderna | Efter MVP |
@@ -181,7 +186,7 @@ Definieras i `src/sim/map/iso.ts`.
 | `tick` | Antal körda simuleringssteg |
 | `rng` | Slumpgeneratorns tillstånd (`{ s }`) |
 | `map` | `GameMap`: `width`, `height`, `terrain` (rad för rad, index `y · width + x`), `resourceAmount` (enheter kvar i varje rutas källa, samma index), `startPositions` (0 = spelaren, 1 = motståndaren) |
-| `players` | En `PlayerState` per sida: `resources` (`food`, `wood`), `visibility` (vad sidan vet om varje ruta, samma index som `terrain`) och `ai` (datormotståndarens minne, eller `null` för en sida som spelas av en person) |
+| `players` | En `PlayerState` per sida: `race` (sidans ras, ett namn ur `RACES`), `resources` (`food`, `wood`), `visibility` (vad sidan vet om varje ruta, samma index som `terrain`) och `ai` (datormotståndarens minne, eller `null` för en sida som spelas av en person) |
 | `fogEnabled` | Om krigsdimman är på. Av betyder att alla ser allt |
 | `entities` | Alla enheter och byggnader, i den ordning de skapades |
 | `nextEntityId` | Id för nästa entitet. Id:n återanvänds aldrig |
@@ -657,6 +662,53 @@ var sin grannruta rör aldrig varandra, och allt som räknar i rutor
   frö jämfört med före fas 7.
 - Ingenting får byggas på en grotta eller på rutorna intill
   (`CAVE_CONFIG.noBuildDistance`).
+
+### Raser (fas R0)
+
+En ras är data: `RACES[namn] = { units, buildings, start }` i
+`src/data/races.ts`. `units` och `buildings` räknar upp vilka typer ur
+`UNIT_DEFS` och `BUILDING_DEFS` som är rasens; `start` är en `StartDef`
+(huvudbyggnad, enheter, resurser). Björnarnas start är `START_CONFIG`,
+samma objekt som förut. Bara `bear` finns.
+
+- **Varje sida har en ras.** `PlayerState.race` sätts när spelet skapas:
+  `createGame` tar `options.races`, en ras per sida i sidornas ordning,
+  och en sida som inte nämns får `DEFAULT_RACE`. Rasen är en del av
+  tillståndet och därmed av kontrollsumman: två spelare som inte är
+  överens om raserna går isär redan på steg 0.
+- **Starten läses ur sidans ras** (`placeStartingEntities`, `newPlayer`):
+  två sidor kan ha olika huvudbyggnad, enheter och resurser.
+- **Huvudbyggnaden** är den byggnad sidans ras börjar med.
+  `isMainBuilding` (`src/sim/races.ts`) är det enda stället som avgör
+  det; vinstregeln i `collapse` och datorspelarens `mainBuilding` och
+  `enemyMainBuilding` frågar den. Ingen kod i `src/sim/` läser
+  `START_CONFIG` längre.
+- **Datorspelaren väljer bland sin ras byggnader.** Dess sju
+  `buildable…`-funktioner letar efter egenskaper som förut (vad som ger
+  husrum, vad som tränar soldater, vad som skjuter), men i
+  `raceOf(state, sida).buildings` i stället för i hela `BUILDING_DEFS`.
+  Vad den tränar följer av vad dess byggnader tränar.
+- **Byggmenyn och träningsmenyn har inget eget urval per ras.** De visar
+  vad den markerade enheten kan bygga (`UNIT_DEFS[typ].builds`) och vad
+  den markerade byggnaden tränar (`BUILDING_DEFS[typ].trains`), som
+  förut. Att de listorna håller sig inom rasen kontrolleras i
+  `races.test.ts`, så menyn följer rasen utan att känna till den.
+- **Bilderna laddas efter matchens raser.** `GameScene` har
+  `options.races` (från `main.ts`, i dag alltid två björnar) och ger
+  `unitTypesOf(races)` och `buildingTypesOf(races)` till
+  `CharacterLibrary` och `BuildingLibrary`, både vid laddning och när
+  kopiorna färgas. Vilken bild en typ har står kvar i `CHARACTERS` och
+  `BUILDING_ART`, per typ.
+- **Stresskörningen** (`stressUnits(antal, läge, raser)`) ger varje sida
+  enheter ur dess egen ras.
+- **Meddelandet "bygg fler Iden"** slår upp vilken byggnad som ger
+  husrum i spelarens ras (`GameSource.getRace()`).
+
+`toRaceName` finns för den dag rasen kommer ur adressen eller en lobby;
+ingenting anropar den än. Testerna i `src/sim/races.test.ts` lägger in
+två påhittade raser i `RACES` under testet, satta samman av björnarnas
+enheter och byggnader, eftersom det inte finns någon andra ras att pröva
+med.
 
 ### Datormotståndaren
 
@@ -2253,7 +2305,8 @@ bara kontrollerat på samma maskin och samma Blender-version.
 | `upgrades.ts` | Uppgraderingarna: vad varje ändrar, för vilka enheter, och varje nivås pris, tid och tillägg |
 | `repair.ts` | Lagning: andel av priset för en full lagning, liv per sekund, och hur mycket varje ytterligare arbetare ger |
 | `resources.ts` | Mängd per källa, vilken last källan ger (`load`), sökradie när en källa tar slut |
-| `setup.ts` | Startbyggnad, startenheter, startresurser och befolkningstak |
+| `setup.ts` | Björnarnas startbyggnad, startenheter och startresurser |
+| `races.ts` | Raserna: vilka enheter och byggnader var och en har, och vad den börjar med |
 | `ui.ts` | Dragtröskel, orderringens livslängd och storlek, blinktid vid nekad order, träffblink, utfall, skakning, varningstid, samt för pekskärm: hur långt ett finger får röra sig och ändå räknas som ett tryck (10 px), hålltid för dragruta (300 ms) och ringens radie. `damage`: under vilken andel liv en byggnad ryker och brinner, och rökens och eldens mått och takt. `projectile`: pilens båge, träffhöjd och träffeffektens tid och storlek. `rangeRing`: räckviddsringens färg |
 | `ai.ts` | Datormotståndarens beslutstakt, antal arbetare, andel arbetare på trä, flest soldater, försvarsradie, anfallsvågor, lagning (`repair`), torn (`towers`) och forskning (`research`) |
 | `production.ts` | Längsta produktionskö |
@@ -2330,7 +2383,7 @@ innan spelet är byggt: vad laddningsstapeln visar (`visible`, `percent`,
 | `getAlert()` | Varningstexten överst; tom när ingen visas |
 | `getOutcome()` | Slutskärmen: `visible`, `title`, `detail` (banan och kartans nummer), `button` och `sameMap` (`label`, mittpunkt `x`/`y`) |
 | `getStartScreen()` | Startskärmen: `visible`, `title`, `help`, `button` (`label`, mittpunkt `x`/`y`), `levelTitle`, `levels` (`id`, `label`, `chosen`, mittpunkt `x`/`y`) och `map` (`id`, `title`, `label`, mittpunkt `x`/`y`, `width`) |
-| `getMatch()` | Matchens bana och frö: `map`, `seed` |
+| `getMatch()` | Matchens bana och frö: `map`, `seed`. Sidornas raser står i `getState().players[i].race` |
 | `getHudButtons()` | Knapparna under resursraden: `id` (`base` eller `deselect`), `label`, mittpunkt `x`/`y`, `width`, `height`. Tom medan startskärmen visas |
 | `getTouchMode()` | Vad fingret på kartan gör: `pending`, `held`, `pan`, `box`, eller `none` utan finger |
 | `getShakeCount()` | Antal skärmskakningar hittills |
@@ -2512,3 +2565,9 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | B1 | Byte av bana på startskärmen laddar om sidan | Spelet och dess bilder byggs kring en karta. Att bygga om dem på plats vore en ny väg in i varje vy; omladdningen är samma väg som "Spela igen" redan går |
 | B1 | Banan väljs med en knapp som bläddrar, inte fyra knappar | Fyra knappar med så långa namn som "Bärnstensdjungeln" får inte plats på en rad på en telefon, och fler banor ska kunna läggas till |
 | B1 | Kartans nummer visas på slutskärmen, och "Samma karta" spelar om den | Det är när matchen är över som spelaren vet om kartan var värd att spela igen. Numret tillsammans med banans namn räcker för att öppna samma karta på en annan enhet |
+| R0 | En ras räknar upp typer, den äger inte deras värden | Vad en enhet eller byggnad kan och kostar står redan i `UNIT_DEFS` och `BUILDING_DEFS`, och logiken läser det därifrån. Att flytta in värdena under rasen hade varit att bygga om tabeller som fungerar, utan att något blev möjligt som inte redan är det. |
+| R0 | Rasen ligger i `PlayerState`, inte bara som ett argument till `createGame` | Vinstregeln och datorspelaren behöver den under hela matchen, och i tillståndet kommer den med i kontrollsumman, så att två spelare som valt olika märker det på första steget. |
+| R0 | Huvudbyggnaden är "den byggnad rasen börjar med", inte en flagga på byggnaden | Regeln var redan sådan (`START_CONFIG.building`); nu frågas den per sida. En flagga i `BUILDING_DEFS` hade varit en andra källa till samma sak. |
+| R0 | Byggmenyn fick inget eget urval per ras | Den visar redan vad den markerade enheten kan bygga. Ett filter till hade aldrig tagit bort något, eftersom ett test håller en ras enheter till dess egna byggnader. |
+| R0 | Bilderna står kvar per typ (`CHARACTERS`, `BUILDING_ART`); bara vilka som laddas går efter rasen | En typ hör till en ras, så tabellen per typ är redan per ras. Laddningen går efter matchens raser för att en match mellan björnar inte ska hämta tigrarnas bilder när de finns. |
+| R0 | Testerna prövar begreppet med påhittade raser som läggs in i `RACES` under testet | Med en enda ras kan inget test skilja "går efter rasen" från "går efter allt som finns". Raserna tas bort efter varje test och finns inte i spelet. |

@@ -1,12 +1,13 @@
 import { DEFAULT_DIFFICULTY, type Difficulty } from '../data/ai';
 import { BUILDING_DEFS } from '../data/buildings';
 import { MAP_CONFIG, MAP_GEN_CONFIG } from '../data/map';
-import { START_CONFIG } from '../data/setup';
+import { DEFAULT_RACE, RACES, type RaceName } from '../data/races';
 import { buildingFrontTile, createBuilding, createUnit } from './entities';
 import { generateMap, type MapGenConfig } from './map/mapgen';
 import type { MapSize } from './map/iso';
 import { buildPathGrid, nearestFreeTiles } from './pathfinding/passability';
 import type { GameMap } from './map/grid';
+import { raceOf } from './races';
 import { createRng, type RngState } from './rng';
 import type { UnitType } from '../data/types';
 import {
@@ -26,6 +27,8 @@ export interface GameOptions {
   ai?: readonly PlayerId[];
   /** How hard the computer plays. Default: the middle level. */
   difficulty?: Difficulty;
+  /** The race of each side, in the order of the sides. Default: DEFAULT_RACE for a side not named. */
+  races?: readonly RaceName[];
   /**
    * Units a side has besides its starting ones, for measuring how the game
    * runs with many units: one lot, or several. They stand on the free tiles
@@ -53,7 +56,7 @@ export function createGame(
 ): GameState {
   const rng = createRng(seed);
   const map = generateMap(rng, mapSize, mapGen);
-  const state = emptyState(seed, rng, map, options.fog ?? true);
+  const state = emptyState(seed, rng, map, options.fog ?? true, options.races);
   for (const player of options.ai ?? DEFAULT_AI_PLAYERS) {
     const side = state.players[player];
     if (side) {
@@ -113,13 +116,19 @@ function placeExtraUnits(
 }
 
 /** A game state with a map and each side's starting stock, but no units or buildings. */
-export function emptyState(seed: number, rng: RngState, map: GameMap, fog = true): GameState {
+export function emptyState(
+  seed: number,
+  rng: RngState,
+  map: GameMap,
+  fog = true,
+  races: readonly RaceName[] = [],
+): GameState {
   return {
     seed,
     tick: 0,
     rng,
     map,
-    players: map.startPositions.map(() => newPlayer(map)),
+    players: map.startPositions.map((_, index) => newPlayer(map, races[index])),
     entities: [],
     nextEntityId: 1,
     projectiles: [],
@@ -129,10 +138,11 @@ export function emptyState(seed: number, rng: RngState, map: GameMap, fog = true
   };
 }
 
-/** A side with its starting stock, knowing nothing of the map yet. */
-export function newPlayer(map: GameMap): PlayerState {
+/** A side of a race with its starting stock, knowing nothing of the map yet. */
+export function newPlayer(map: GameMap, race: RaceName = DEFAULT_RACE): PlayerState {
   return {
-    resources: { ...START_CONFIG.resources },
+    race,
+    resources: { ...RACES[race].start.resources },
     visibility: new Array<number>(map.width * map.height).fill(UNEXPLORED),
     upgrades: noUpgrades(),
     ai: null,
@@ -144,25 +154,18 @@ export function newPlayer(map: GameMap): PlayerState {
  * starting units on the free tiles nearest to the front of the building.
  */
 function placeStartingEntities(state: GameState): void {
-  const size = BUILDING_DEFS[START_CONFIG.building].size;
-  const offset = Math.floor(size / 2);
-  const unitCount = START_CONFIG.units.reduce((sum, entry) => sum + entry.count, 0);
-
   state.map.startPositions.forEach((start, index) => {
     const owner = index as PlayerId;
-    const building = createBuilding(
-      state,
-      START_CONFIG.building,
-      owner,
-      start.x - offset,
-      start.y - offset,
-    );
+    const { building: type, units } = raceOf(state, owner).start;
+    const offset = Math.floor(BUILDING_DEFS[type].size / 2);
+    const unitCount = units.reduce((sum, entry) => sum + entry.count, 0);
+    const building = createBuilding(state, type, owner, start.x - offset, start.y - offset);
 
     // Units placed behind a building would be hidden by it, so they start in front.
     const tiles = nearestFreeTiles(buildPathGrid(state), [buildingFrontTile(building)], unitCount);
 
     let next = 0;
-    for (const entry of START_CONFIG.units) {
+    for (const entry of units) {
       for (let i = 0; i < entry.count; i++) {
         const tile = tiles[next++];
         if (!tile) throw new Error('No free tile for a starting unit');

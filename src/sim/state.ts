@@ -1,5 +1,6 @@
 import type { Difficulty } from '../data/ai';
 import type { BuildingType } from '../data/buildings';
+import type { RaceName } from '../data/races';
 import type { LoadKind, ResourceType } from '../data/resources';
 import type { ProjectileKind } from '../data/types';
 import type { UnitType } from '../data/units';
@@ -131,6 +132,8 @@ export const VISIBLE = 2;
 
 /** What a side owns and knows apart from its units and buildings. */
 export interface PlayerState {
+  /** The race the side plays: which units and buildings it can have. See RACES. */
+  race: RaceName;
   /** Resources in stock. Gathered resources count once they are delivered. */
   resources: Record<ResourceType, number>;
   /**

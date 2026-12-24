@@ -48,18 +48,28 @@ const key = (source: BuildingSource, part: string) => `building-${source.name}-$
 export class BuildingLibrary {
   private readonly sheets = new Map<BuildingType, BuildingSheet>();
 
-  /** Queues the files. Call from a scene's preload. */
-  static preload(scene: Scene): void {
-    for (const source of Object.values(BUILDING_ART)) {
+  /**
+   * Queues the files of the pictures of these building types: the types of
+   * the races in the match. Call from a scene's preload.
+   */
+  static preload(scene: Scene, types: readonly BuildingType[]): void {
+    for (const type of types) {
+      const source = BUILDING_ART[type];
+      if (!source) continue;
       scene.load.json(key(source, 'atlas'), source.atlasUrl);
       scene.load.image(key(source, 'base'), source.baseUrl);
       scene.load.image(key(source, 'mask'), source.maskUrl);
     }
   }
 
-  /** Builds one coloured texture per player colour. Call from a scene's create, after preload. */
-  constructor(scene: Scene, playerColors: readonly number[]) {
-    for (const [type, source] of Object.entries(BUILDING_ART) as [BuildingType, BuildingSource][]) {
+  /**
+   * Builds one coloured texture per player colour for each of the building
+   * types that were preloaded. Call from a scene's create, after preload.
+   */
+  constructor(scene: Scene, playerColors: readonly number[], types: readonly BuildingType[]) {
+    for (const type of types) {
+      const source = BUILDING_ART[type];
+      if (!source) continue;
       const atlas = scene.cache.json.get(key(source, 'atlas')) as AtlasFile;
       const base = scene.textures.get(key(source, 'base')).getSourceImage() as HTMLImageElement;
       const mask = scene.textures.get(key(source, 'mask')).getSourceImage() as HTMLImageElement;

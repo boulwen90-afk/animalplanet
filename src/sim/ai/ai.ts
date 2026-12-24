@@ -2,7 +2,7 @@ import { AI_CONFIG, AI_LEVELS, type AiConfig, type AiSize, type AiWave } from '.
 import { BUILDING_DEFS, type BuildingType } from '../../data/buildings';
 import { POPULATION_CONFIG } from '../../data/population';
 import type { ResourceType } from '../../data/resources';
-import { START_CONFIG } from '../../data/setup';
+import type { RaceDef } from '../../data/races';
 import { SIM_CONFIG } from '../../data/sim';
 import { UNIT_DEFS } from '../../data/units';
 import { applyCommand } from '../commands';
@@ -22,6 +22,7 @@ import { resourceAmountAt, resourceAt } from '../resources';
 import type { AiState, Building, Entity, GameState, PlayerId, Unit } from '../state';
 import { reachableTiles, type PathGrid } from '../pathfinding/astar';
 import { buildPathGrid } from '../pathfinding/passability';
+import { isMainBuilding, raceOf } from '../races';
 import { canGetToAttack, wallInTheWay } from '../systems/breach';
 import { canPlaceBuilding } from '../systems/construction';
 import { plannedWorkTiles } from '../systems/gathering';
@@ -119,7 +120,7 @@ function woodWorkersWanted(
 function mainBuilding(state: GameState, player: PlayerId): Building | undefined {
   return state.entities.find(
     (entity): entity is Building =>
-      isBuilding(entity) && entity.owner === player && entity.type === START_CONFIG.building,
+      isBuilding(entity) && entity.owner === player && isMainBuilding(state, entity),
   );
 }
 
@@ -127,7 +128,7 @@ function mainBuilding(state: GameState, player: PlayerId): Building | undefined 
 function enemyMainBuilding(state: GameState, player: PlayerId): Building | undefined {
   return state.entities.find(
     (entity): entity is Building =>
-      isBuilding(entity) && entity.owner !== player && entity.type === START_CONFIG.building,
+      isBuilding(entity) && entity.owner !== player && isMainBuilding(state, entity),
   );
 }
 
@@ -229,27 +230,29 @@ function build(
     return;
   }
 
+  // What it builds is its own race's: the building of each kind that the race has.
+  const race = raceOf(state, player);
   const centre = buildingCentre(base);
   const wanted: { type: BuildingType; near: Point; within?: number }[] = [];
   // Housing comes first: without room it can train nothing else. It builds
   // the next house while there is still a little room left.
-  const housing = buildableHousing();
+  const housing = buildableHousing(race);
   if (housing && needsHousing(state, player, config, buildings)) {
     wanted.push({ type: housing, near: centre });
   }
   const hasBarracks = buildings.some(
     (b) => b.complete && BUILDING_DEFS[b.type].trains.some((t) => UNIT_DEFS[t].aggroRadius > 0),
   );
-  const barracks = buildableBarracks();
+  const barracks = buildableBarracks(race);
   if (barracks && !buildings.some((b) => b.type === barracks)) {
     wanted.push({ type: barracks, near: centre });
   } else if (!buildings.some((b) => b.type !== base.type && BUILDING_DEFS[b.type].dropoff)) {
-    const storehouse = buildableStorehouse();
+    const storehouse = buildableStorehouse(race);
     const forest = nearestSource(state, 'wood', centre);
     if (storehouse && forest) wanted.push({ type: storehouse, near: forest });
   } else if (hasBarracks) {
     // With a finished barracks and a storehouse: a throwing range, once.
-    const range = buildableRange();
+    const range = buildableRange(race);
     if (range && !buildings.some((b) => b.type === range)) {
       wanted.push({ type: range, near: centre });
     } else if (barracks && buildings.filter((b) => b.type === barracks).length < wants.barracks) {
@@ -262,19 +265,19 @@ function build(
   // of the rest. A fishing hut if there is water within reach, since fish
   // comes faster; otherwise, and after it, fields.
   if (placesWanted(state, config, centre, wants.foodWorkers) > workPlacesOf(buildings, 'food')) {
-    const hut = buildableWorkplace('food', true);
+    const hut = buildableWorkplace(race, 'food', true);
     const huts = buildings.filter((b) => b.type === hut).length;
     const shore =
       hut && huts < config.fishing.max
         ? findBuildSite(state, player, config, hut, centre, config.fishing.reach)
         : undefined;
-    const field = buildableWorkplace('food', false);
+    const field = buildableWorkplace(race, 'food', false);
     if (hut && shore) wanted.push({ type: hut, near: centre, within: config.fishing.reach });
     else if (field) wanted.push({ type: field, near: centre });
   }
 
   // Towers last of all: with wood to spare, on the side that faces the enemy.
-  const tower = buildableTower();
+  const tower = buildableTower(race);
   const towers = memory.towersPlaced;
   if (
     tower &&
@@ -286,7 +289,7 @@ function build(
   }
 
   // A smithy, once: for when there is wood to spare after all that.
-  const forge = buildableForge();
+  const forge = buildableForge(race);
   if (
     forge &&
     hasBarracks &&
@@ -315,8 +318,8 @@ function build(
 }
 
 /** The building type where upgrades are worked out. */
-function buildableForge(): BuildingType | undefined {
-  return (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+function buildableForge(race: RaceDef): BuildingType | undefined {
+  return race.buildings.find(
     (type) => BUILDING_DEFS[type].buildTime > 0 && BUILDING_DEFS[type].researches !== undefined,
   );
 }
@@ -366,8 +369,8 @@ function research(
 }
 
 /** The building type that shoots at enemies by itself. */
-function buildableTower(): BuildingType | undefined {
-  return (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+function buildableTower(race: RaceDef): BuildingType | undefined {
+  return race.buildings.find(
     (type) => BUILDING_DEFS[type].buildTime > 0 && BUILDING_DEFS[type].attack !== undefined,
   );
 }
@@ -471,8 +474,8 @@ function repair(
 }
 
 /** The building type that only gives room for more units. */
-function buildableHousing(): BuildingType | undefined {
-  return (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+function buildableHousing(race: RaceDef): BuildingType | undefined {
+  return race.buildings.find(
     (type) =>
       BUILDING_DEFS[type].buildTime > 0 &&
       BUILDING_DEFS[type].housing > 0 &&
@@ -503,8 +506,12 @@ function needsHousing(
  * that must stand by water (a fishing hut), or the one that can stand
  * anywhere (a field).
  */
-function buildableWorkplace(resource: ResourceType, shore: boolean): BuildingType | undefined {
-  return (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+function buildableWorkplace(
+  race: RaceDef,
+  resource: ResourceType,
+  shore: boolean,
+): BuildingType | undefined {
+  return race.buildings.find(
     (type) =>
       BUILDING_DEFS[type].buildTime > 0 &&
       BUILDING_DEFS[type].work?.resource === resource &&
@@ -555,8 +562,8 @@ function placesWanted(
 }
 
 /** The building type that trains soldiers who fight hand to hand. */
-function buildableBarracks(): BuildingType | undefined {
-  return (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+function buildableBarracks(race: RaceDef): BuildingType | undefined {
+  return race.buildings.find(
     (type) =>
       BUILDING_DEFS[type].buildTime > 0 &&
       BUILDING_DEFS[type].trains.some(
@@ -566,8 +573,8 @@ function buildableBarracks(): BuildingType | undefined {
 }
 
 /** The building type that trains soldiers who fight from a distance. */
-function buildableRange(): BuildingType | undefined {
-  return (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+function buildableRange(race: RaceDef): BuildingType | undefined {
+  return race.buildings.find(
     (type) =>
       BUILDING_DEFS[type].buildTime > 0 &&
       BUILDING_DEFS[type].trains.some((unit) => UNIT_DEFS[unit].ranged !== undefined),
@@ -575,8 +582,8 @@ function buildableRange(): BuildingType | undefined {
 }
 
 /** The building type that is only a drop-off point. */
-function buildableStorehouse(): BuildingType | undefined {
-  return (Object.keys(BUILDING_DEFS) as BuildingType[]).find(
+function buildableStorehouse(race: RaceDef): BuildingType | undefined {
+  return race.buildings.find(
     (type) =>
       BUILDING_DEFS[type].buildTime > 0 &&
       BUILDING_DEFS[type].dropoff &&

@@ -44,18 +44,28 @@ const key = (source: CharacterSource, part: string) => `character-${source.name}
 export class CharacterLibrary {
   private readonly sheets = new Map<UnitType, CharacterSheet>();
 
-  /** Queues the files. Call from a scene's preload. */
-  static preload(scene: Scene): void {
-    for (const source of Object.values(CHARACTERS)) {
+  /**
+   * Queues the files of the characters that these unit types are drawn as:
+   * the types of the races in the match. Call from a scene's preload.
+   */
+  static preload(scene: Scene, types: readonly UnitType[]): void {
+    for (const type of types) {
+      const source = CHARACTERS[type];
+      if (!source) continue;
       scene.load.json(key(source, 'atlas'), source.atlasUrl);
       scene.load.image(key(source, 'base'), source.baseUrl);
       scene.load.image(key(source, 'mask'), source.maskUrl);
     }
   }
 
-  /** Builds one coloured texture per player colour. Call from a scene's create, after preload. */
-  constructor(scene: Scene, playerColors: readonly number[]) {
-    for (const [unitType, source] of Object.entries(CHARACTERS) as [UnitType, CharacterSource][]) {
+  /**
+   * Builds one coloured texture per player colour for each of the unit
+   * types that were preloaded. Call from a scene's create, after preload.
+   */
+  constructor(scene: Scene, playerColors: readonly number[], types: readonly UnitType[]) {
+    for (const unitType of types) {
+      const source = CHARACTERS[unitType];
+      if (!source) continue;
       const atlas = scene.cache.json.get(key(source, 'atlas')) as AtlasFile;
       const base = scene.textures.get(key(source, 'base')).getSourceImage() as HTMLImageElement;
       const mask = scene.textures.get(key(source, 'mask')).getSourceImage() as HTMLImageElement;
