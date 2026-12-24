@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BUILDING_DEFS } from '../../data/buildings';
 import { MAP_GEN_CONFIG } from '../../data/map';
 import { MAP_NAMES, MAPS, type MapName } from '../../data/maps';
@@ -18,6 +18,12 @@ import { tileDistance } from './grid';
  * map generator's.
  */
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+
+// The first test of each kind of map makes its forty maps and searches each
+// for hut sites. On the map with the most shore that takes three seconds on
+// a developer's machine and six in CI: more than the five a test gets.
+vi.setConfig({ testTimeout: 60_000 });
+
 const FISHERS = BUILDING_DEFS.fiskehytta.work!.workers;
 const WATER = MAP_GEN_CONFIG.startWater;
 

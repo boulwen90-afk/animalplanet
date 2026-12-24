@@ -1004,6 +1004,12 @@ uppifrån, samma frö), `banor-startskarm.png` (banvalet),
 - Playwright med åtta gånger långsammare processor
   (`E2E_CPU_THROTTLE=8`): 199 av 199.
 - Firefox och WebKit körs bara i CI (determinismtesterna).
+- **Första CI-körningen blev röd** på ett enda test: rättvisetestet för
+  Dimsjöarna tog 5,9 s mot Vitests gräns på 5 s. Grundorsak: varje banas
+  första test bygger 40 kartor och letar hyttplatser på var och en, och
+  Dimsjöarna har mest strand (3,2 s lokalt, knappt dubbelt så länge i
+  CI). Testet hängde sig inte och inget var fel i spelet. Filen har nu
+  en tidsgräns på 60 s, som de andra långa testfilerna har sina.
 
 ### Multiplayer, prestandafasen: 400 enheter (2026-11-18)
 
