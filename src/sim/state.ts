@@ -197,6 +197,11 @@ export interface Building {
   x: number;
   y: number;
   hp: number;
+  /**
+   * The life it has when whole: its type's, with what its side's upgrades
+   * add. Kept here so that it is counted in one place; see refitBuildings.
+   */
+  maxHp: number;
   /** False while the building is under construction. An unfinished building has no function. */
   complete: boolean;
   /** Work done on the construction so far, in worker-steps: one worker adds 1 per step. */

@@ -60,8 +60,8 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `src/sim/economy.ts` | Kostnader: vad som saknas, betala, återbetala | 5 |
 | `src/sim/systems/production.ts` | `produceUnits` (träning), `queueUnit`, `cancelQueuedUnit` | 5 |
 | `src/sim/systems/construction.ts` | `constructBuildings` (byggande), `canPlaceBuilding`, `placeBuilding`, `assistConstruction`; för murar `planLine`, `placeLine`, `lineCost` | 6, 7 |
-| `src/data/upgrades.ts` | `UPGRADE_DEFS`: uppgraderingarna, vad de ändrar, för vilka enheter, och varje nivås pris, tid och tillägg | Efter MVP |
-| `src/sim/upgrades.ts` | En enhets värden med sidans uppgraderingar: `unitDamage`, `unitArmor`, `gatherSpeed` | Efter MVP |
+| `src/data/upgrades.ts` | `UPGRADE_DEFS`: uppgraderingarna för enheter (vad de ändrar, för vilka, och varje nivås pris, tid och tillägg) och för byggnader (vilka, utseendet de ger, och varje nivås pris, tid, liv, rustning, skada och räckvidd) | Efter MVP, F1 |
+| `src/sim/upgrades.ts` | En enhets värden med sidans uppgraderingar (`unitDamage`, `unitArmor`, `gatherSpeed`) och en byggnads (`fortification`, `buildingMaxHp`, `buildingArmor`, `attackOf`, `buildingAttack`); `refitBuildings` bygger om en sidas byggnader när en uppgradering blir klar | Efter MVP, F1 |
 | `src/sim/systems/research.ts` | Forskningskön: `queueResearch`, `cancelResearch`, `researchUpgrades` | Efter MVP |
 | `src/sim/systems/shooting.ts` | Byggnader som skjuter, och allt som flyger: `shootFromBuildings`, `flyProjectiles`, `shootingTarget`, `shotDamage` | Efter MVP |
 | `src/sim/systems/projectiles.ts` | `launchProjectile`: lägger en projektil i luften, från ett torn eller en kastare | Efter MVP |
@@ -210,7 +210,8 @@ har kapitulerat) eller en `GatherTask`: `resource`, `node`
 `workTicks` (steg arbetade mot nästa enhet) och `dropoffId`.
 
 `Building`: `id`, `kind: 'building'`, `type`, `owner`, `x`/`y` (rutan i
-fotavtryckets hörn med lägst x och y), `hp`, `complete` (falskt medan
+fotavtryckets hörn med lägst x och y), `hp`, `maxHp` (livet som hel, med
+sidans uppgraderingar; se "Uppgraderingar"), `complete` (falskt medan
 byggnaden byggs), `buildProgress` (utfört arbete i arbetarsteg), `queue` (enhetstyper som
 väntar på träning, den första tränas just nu; alla är redan betalda) och
 `trainTicks` (steg nedlagda på den första). Storleken står i
@@ -571,6 +572,30 @@ motsvarande längre tid.
   varje steg efter träningen; när tiden är inne höjs sidans nivå och
   händelsen `upgradeDone` läggs.
 - En byggnad som rivs tar sin kö med sig; inget betalas tillbaka.
+- **Uppgraderingar för byggnader (fas F1).** `UPGRADE_DEFS` har två
+  slag: `UnitUpgradeDef` (`stat`, `units`, nivåer med `bonus`) och
+  `BuildingUpgradeDef` (`buildings`, `look`, nivåer med `hpFactor`,
+  `armor`, `damage`, `range`); `isBuildingUpgrade` skiljer dem. Kön,
+  priset och `PlayerState.upgrades` är desamma för båda, så Smedjan,
+  `queueResearch` och `cancelResearch` behövde inte ändras.
+  - `fortification(levels, type)` summerar vad sidans nivåer ger en
+    byggnadstyp (`hpFactor`, `armor`, `damage`, `range`, `look`); utan
+    uppgradering är det 1, 0, 0, 0 och inget utseende.
+  - **Skada, räckvidd och rustning räknas ut vid användningen**, som för
+    enheter: `buildingAttack(state, building)` används av
+    `shootingTarget`, `shootFromBuildings` och datorspelarens bedömning
+    av fiendens torn; `buildingArmor` av `strikeDamage` och `shotDamage`.
+  - **Livet lagras.** `Building.maxHp` sätts i `createBuilding` ur
+    `buildingMaxHp(sidans nivåer, typ)`, och `refitBuildings(state,
+    player)`, som `researchUpgrades` anropar när en nivå blir klar, räknar
+    om det för alla sidans byggnader och skalar `hp` med samma andel (en
+    färdig byggnad till ett heltal, minst 1; ett bygge i bråkdelar, som
+    byggandet räknar). Bygge, lagning, livstaplar, datorspelaren och
+    gränssnittet läser `building.maxHp` och aldrig `BUILDING_DEFS[typ].hp`.
+  - **Lagning:** `lifePerWood(type, maxHp)` delar byggnadens hela liv
+    med vad en hel lagning kostar, så priset för en hel lagning är
+    detsamma för en byggnad av sten. `refitBuildings` skalar även
+    `repairCredit`, livet som redan är betalt.
 
 ### Byggnader som skjuter (`systems/shooting.ts`)
 
@@ -1352,8 +1377,12 @@ nästan dubbelt och Dimsjöarna över fem gånger vattnet.
     byggnad med `researches` en knapp per uppgradering
     (`researchPanel`): nästa nivå med pris och vad den ger, nedtonad med
     "Pågår" medan en nivå av den ligger i någon av sidans köer och med
-    "Fullt utvecklad" efter sista nivån. Kön visas som för träning, med
-    två bokstäver per uppgradering ("Va", "Ru", "Ve"), och `queueOf`
+    "Fullt utvecklad" efter sista nivån. En uppgradering med en enda
+    nivå heter bara sitt namn (`upgradeLabel`), och en för byggnader
+    beskrivs med delarna i `STRINGS.fortifyInfo`. En rad som är bredare
+    än knappen ritas mindre (`fitScale`, som minst 0,75). Kön visas som
+    för träning, med två bokstäver per uppgradering ur
+    `STRINGS.upgradeMarks` ("Va", "Ru", "Ve", "Mu", "To"), och `queueOf`
     säger om kön håller enheter eller uppgraderingar, så att ett tryck på
     en plats ger `cancelTrain` eller `cancelResearch`.
   - `EntityView` ritar en stapel över en byggnad som arbetar fram något
@@ -2080,6 +2109,27 @@ kubb med en hammare på, ett vapenställ och en tunna. Två nya delar i
 `lib/structures.py`: `anvil` och `hearth`. Eldens och det blankslitna
 järnets färger står i `forge.toml`.
 
+**Utseenden av en byggnad (fas F1).** En byggnads konfig kan lista
+`looks`, andra utseenden än det egna, som en uppgradering ger den:
+`looks = ["stone"]` för mur, port och torn. En del med `look = "stone"`
+är bara med i det utseendet, en med `look = "own"` bara i det egna, och
+en utan är med i alla (tornets fot, plattform, stolpar, tak och vimpel).
+`build_structure` ger för varje del vilka utseenden den hör till,
+`StructureStudio.show(stage, variant, look)` väljer delarna, och
+`export_building` renderar varje utseende i varje variant och stadium.
+Bilderna heter `<utseende>_<variant>_<stadium>` (`stone_x_complete`),
+eller `<utseende>_<stadium>` för en byggnad utan varianter
+(`stone_complete`), och atlasens `meta.looks` räknar upp utseendena.
+Deltypen `masonry` murar en låda i skift av två grå, vartannat lite
+indraget, och sätter med `merlons` tinnar längs krönet: i en rad på en
+smal mur, runt alla fyra kanter på en fyrkantig. Stenversionerna har
+samma höjd som träversionerna (mur 45 px, port 48 px, torn 120 px), så
+livstaplar och det som skymmer enheter ändras inte. I spelet väljer
+`lookVariant(sheet.looks, variant, look)` bilduppsättningen, med
+`fortification(...).look` för byggnadens sida; `EntityView.variantOf`
+och `PlacementView` använder den, så en byggnad byter utseende genom att
+byta bild i samma atlas.
+
 **Varianter av en byggnad.** En byggnads konfig kan lista `variants`, och
 en del kan ha `variant` (ett namn eller en lista): den är då bara med i
 de utseendena. `build_structure` ger för varje del vilka varianter den
@@ -2302,7 +2352,7 @@ bara kontrollerat på samma maskin och samma Blender-version.
 | `types.ts` | Vilka enhets- och byggnadstyper som finns |
 | `units.ts` | Enheters kostnad, träningstid, HP, fart, bärförmåga, insamlingstakt, vad de kan bygga och om de kan laga |
 | `buildings.ts` | Vilken flik i byggmenyn en byggnad ligger under (`menu`), vilka enheter den tränar, dess HP, storlek, kostnad, byggtid och om den är avlämningsplats; `repairPrice` för en byggnad utan pris; `attack` (skada, räckvidd, tid mellan skott, projektilens fart) för en som skjuter; `researches` för en som arbetar fram uppgraderingar. Start-HP för byggen och extra arbetares takt |
-| `upgrades.ts` | Uppgraderingarna: vad varje ändrar, för vilka enheter, och varje nivås pris, tid och tillägg |
+| `upgrades.ts` | Uppgraderingarna: för enheter vad varje ändrar, för vilka, och varje nivås pris, tid och tillägg; för byggnader vilka, utseendet, och varje nivås pris, tid, liv, rustning, skada och räckvidd |
 | `repair.ts` | Lagning: andel av priset för en full lagning, liv per sekund, och hur mycket varje ytterligare arbetare ger |
 | `resources.ts` | Mängd per källa, vilken last källan ger (`load`), sökradie när en källa tar slut |
 | `setup.ts` | Björnarnas startbyggnad, startenheter och startresurser |
@@ -2571,3 +2621,8 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | R0 | Byggmenyn fick inget eget urval per ras | Den visar redan vad den markerade enheten kan bygga. Ett filter till hade aldrig tagit bort något, eftersom ett test håller en ras enheter till dess egna byggnader. |
 | R0 | Bilderna står kvar per typ (`CHARACTERS`, `BUILDING_ART`); bara vilka som laddas går efter rasen | En typ hör till en ras, så tabellen per typ är redan per ras. Laddningen går efter matchens raser för att en match mellan björnar inte ska hämta tigrarnas bilder när de finns. |
 | R0 | Testerna prövar begreppet med påhittade raser som läggs in i `RACES` under testet | Med en enda ras kan inget test skilja "går efter rasen" från "går efter allt som finns". Raserna tas bort efter varje test och finns inte i spelet. |
+| F1 | Stenmur och Stentorn är uppgraderingar i `UPGRADE_DEFS`, inte nya byggnadstyper | En ny typ ("stenmur") hade behövt en egen plats i byggmenyn, i vägsökningens murregler, i datorspelaren och i varje test som räknar upp byggnader, och ett kommando för att byta en palissad mot den. Som uppgradering går de genom Smedjans kö, som redan finns |
+| F1 | En byggnads hela liv lagras i `Building.maxHp`; skada, räckvidd och rustning räknas ut vid användningen | Livet läses av rena funktioner i gränssnittet som inte har tillståndet (livstaplar, lagningsknappen, markeringspanelen), och det nuvarande livet måste ändå skalas en gång när uppgraderingen blir klar. De andra tre läses bara där `state` redan finns |
+| F1 | Stenutseendet är fler bilder i samma atlas, inte en egen atlas | Byggnaden byter då utseende genom att byta bild, vilket `EntityView` redan gör mellan byggstadier, och lagfärgningen och laddningen per ras behöver inte veta om det |
+| F1 | Utseendet är ett eget begrepp (`looks`) vid sidan av varianterna | En variant säger hur en mur står i sin rad och väljs per del; utseendet väljs per sida. Som en enda lista hade muren behövt sex varianter som koden plockade isär igen |
+| F1 | Datorspelaren köper inte Stenmur och Stentorn | Den bygger inga murar, och med torn av sten hade balansen mot den behövt mätas om på alla fyra banor och tre nivåer. Att den inte köper dem gör att fem hela matcher mellan två datorspelare slutar på samma steg med samma kontrollsumma som före fasen |

@@ -677,7 +677,9 @@ och ordningen B1, R0, R1 före M3. Två av svaren är tolkade:
 30), med de avvikelser som står under "Banor" nedan och i
 `progress.md`; användaren godkände de ändrade värdena ("Ja på allt,
 merga och kör R0"). Fas R0 är genomförd 2026-12-24, se "Utfall i fas
-R0" under "Faser". R1 och senare är inte påbörjade. Texten nedan är
+R0" under "Faser". Därefter godkände användaren försvarsfasen ("Ja på
+allt, merga och kör försvarsfasen"), som går före tigrarna; dess första
+del, F1, är genomförd 2026-12-24. R1 och senare är inte påbörjade. Texten nedan är
 förslaget som det godkändes, med utfallet tillagt där det skiljer sig.
 
 ### Vad som redan håller
@@ -764,6 +766,8 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 |---|---|---|---|
 | B1 (genomförd 2026-12-24) | Fyra banor som data, val av bana på startskärmen, ny karta varje match. Rättvisetestet och balanstestet körs på varje bana | Ja | Ett arbetspass |
 | R0 (genomförd 2026-12-24) | Rasbegreppet: `src/data/races.ts` säger vilka enheter, byggnader och vilken start en ras har; varje sida har en ras; byggmeny, datorspelare och bilder går efter den. Bara björnar finns | Nej | Ett arbetspass |
+| F1 (genomförd 2026-12-24) | Försvarsfasen, del 1: uppgraderingarna Stenmur (palissad och port: dubbelt liv, 2 i rustning) och Stentorn (vakttorn: 800 liv, 12 i skada, 7 i räckvidd) i Smedjan, med bilder i sten | Ja | Ett arbetspass |
+| F2 | Försvarsfasen, del 2: Örtstuga (läker egna enheter inom 4 rutor med 2 liv per sekund) och Bytesbod (byter trä och mat 2 mot 1). Pris, liv, storlek och byggtid föreslås och godkänns först | Ja | Ett till två arbetspass |
 | R1 | Tigrarna: enheter och byggnader som data, två nya figurer (arbetare, kastare), byggnader, val av klan och motståndare på startskärmen, balans mot björnarna | Ja | Två till tre arbetspass |
 | R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
@@ -781,6 +785,27 @@ byggmenyn fick inget eget urval per ras, utan följer rasen genom att ett
 test håller en ras enheter till dess egna byggnader; och bilderna står
 kvar per typ, det är bara laddningen som går efter rasen. Rasen går inte
 att välja än. Hela avstämningen står i `progress.md`.
+
+**Försvarsfasen (godkänd 2026-12-24).** Användarens önskemål var "Fler
+byggnader, uppgradera pallisad till sten etc. Bättre vakttorn osv".
+Förslaget som godkändes:
+
+| Del | Vad | Startvärden |
+|---|---|---|
+| Stenmur | Uppgradering i Smedjan | 150 mat, 200 trä, 60 s. Palissad och Port: dubbelt liv, 2 i rustning, ritas i sten |
+| Stentorn | Uppgradering i Smedjan | 100 mat, 150 trä, 50 s. Vakttorn: 800 liv, räckvidd 7, skada 12 |
+| Örtstuga | Ny byggnad | Läker egna enheter inom 4 rutor med 2 liv per sekund |
+| Bytesbod | Ny byggnad | Byter trä och mat 2 mot 1 |
+
+Sten är ingen egen resurs. Fasen är delad i F1 (uppgraderingarna) och F2
+(byggnaderna).
+
+**Utfall i fas F1 (2026-12-24).** Båda uppgraderingarna är byggda med
+tabellens värden. De ligger i `UPGRADE_DEFS` som ett eget slag,
+uppgraderingar för byggnader, och går genom Smedjans kö som de andra.
+Byggnader som står byggs om när uppgraderingen blir klar och behåller
+sin andel av livet. Datorspelaren köper dem inte, så balansen mot den är
+orörd. Hela avstämningen står i `progress.md`.
 
 ### Hur det hänger ihop med multiplayer
 

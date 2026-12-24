@@ -17,6 +17,7 @@ import {
 } from '../ui/commandPanel';
 import {
   alertTop,
+  fitScale,
   hudButtonRects,
   outcomeLayout,
   rectContains,
@@ -1063,7 +1064,10 @@ export class UiScene extends Scene {
         .setVisible(true)
         .setAlpha(alpha)
         .setText(button.info)
+        .setScale(1)
         .setPosition(rect.x + BUTTON_TEXT_INSET, rect.y + 44);
+      // A long line, such as all that Stentorn gives, is drawn a little smaller so that it stays on its button.
+      texts.info.setScale(fitScale(texts.info.width, rect.width - 2 * BUTTON_TEXT_INSET));
     });
     this.buttonTexts.slice(info.buttons.length).forEach(hideButtonTexts);
 

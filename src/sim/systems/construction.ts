@@ -251,7 +251,7 @@ function raiseSite(
 ): Building {
   const building = createBuilding(state, type, player, x, y);
   building.complete = false;
-  building.hp = Math.ceil(BUILDING_DEFS[type].hp * CONSTRUCTION_CONFIG.startHpFraction);
+  building.hp = Math.ceil(building.maxHp * CONSTRUCTION_CONFIG.startHpFraction);
   return building;
 }
 
@@ -456,7 +456,7 @@ export function constructBuildings(state: GameState): void {
     const work = Math.min(buildRate(builders.length), total - site.buildProgress);
     site.buildProgress += work;
     // Hit points grow from the starting share to full as the work is done.
-    const maxHp = BUILDING_DEFS[site.type].hp;
+    const maxHp = site.maxHp;
     site.hp += (maxHp * (1 - CONSTRUCTION_CONFIG.startHpFraction) * work) / total;
 
     if (site.buildProgress >= total) {

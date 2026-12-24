@@ -3,13 +3,25 @@ import { BUILDING_DEFS } from '../../data/buildings';
 import { PRODUCTION_CONFIG } from '../../data/production';
 import { SIM_CONFIG } from '../../data/sim';
 import { UNIT_DEFS } from '../../data/units';
-import { UPGRADE_DEFS, UPGRADE_TYPES, type UpgradeType } from '../../data/upgrades';
+import {
+  isBuildingUpgradeType,
+  UPGRADE_DEFS,
+  UPGRADE_TYPES,
+  type UpgradeType,
+} from '../../data/upgrades';
 import { applyCommand } from '../commands';
 import { createBuilding, createUnit } from '../entities';
 import type { Building, GameState, SimEvent } from '../state';
 import { openState } from '../testUtils';
 import { advance, tick } from '../tick';
-import { gatherSpeed, unitArmor, unitDamage, upgradeBonus, upgradeLevel } from '../upgrades';
+import {
+  gatherSpeed,
+  noUpgrades,
+  unitArmor,
+  unitDamage,
+  upgradeBonus,
+  upgradeLevel,
+} from '../upgrades';
 import { strikeDamage } from './combat';
 import { ticksPerUnit } from './gathering';
 import {
@@ -24,6 +36,8 @@ const SECOND = SIM_CONFIG.ticksPerSecond;
 const WEAPONS = UPGRADE_DEFS.weapons;
 const ARMOR = UPGRADE_DEFS.armor;
 const GATHERING = UPGRADE_DEFS.gathering;
+const UNIT_UPGRADES = UPGRADE_TYPES.filter((type) => !isBuildingUpgradeType(type));
+const BUILDING_UPGRADES = UPGRADE_TYPES.filter(isBuildingUpgradeType);
 
 /** An open map with a finished Smedja of side 0 and plenty in stock. */
 function setup() {
@@ -55,9 +69,11 @@ function give(state: GameState, player: 0 | 1, upgrade: UpgradeType, level: numb
 }
 
 describe('the data', () => {
-  it('has three upgrades of two levels each, worked out at the Smedja', () => {
-    expect(UPGRADE_TYPES).toEqual(['weapons', 'armor', 'gathering']);
-    for (const type of UPGRADE_TYPES) expect(UPGRADE_DEFS[type].levels, type).toHaveLength(2);
+  it('has three upgrades for units of two levels each and two for buildings of one, worked out at the Smedja', () => {
+    expect(UPGRADE_TYPES).toEqual(['weapons', 'armor', 'gathering', 'stoneWalls', 'stoneTowers']);
+    for (const type of UNIT_UPGRADES) expect(UPGRADE_DEFS[type].levels, type).toHaveLength(2);
+    for (const type of BUILDING_UPGRADES) expect(UPGRADE_DEFS[type].levels, type).toHaveLength(1);
+    expect([...UNIT_UPGRADES, ...BUILDING_UPGRADES]).toEqual(UPGRADE_TYPES);
     expect(BUILDING_DEFS.smedja.researches).toEqual(UPGRADE_TYPES);
     const others = Object.entries(BUILDING_DEFS).filter(
       ([type, def]) => type !== 'smedja' && def.researches !== undefined,
@@ -66,7 +82,7 @@ describe('the data', () => {
   });
 
   it('makes the second level of each cost more and take longer than the first', () => {
-    for (const type of UPGRADE_TYPES) {
+    for (const type of UNIT_UPGRADES) {
       const [first, second] = UPGRADE_DEFS[type].levels;
       expect(second!.time, type).toBeGreaterThan(first!.time);
       for (const resource of ['food', 'wood'] as const) {
@@ -235,10 +251,10 @@ describe('working out an upgrade', () => {
     expect(research(state, forge, 'gathering')).toEqual({ ok: true });
     expect(forge.research).toEqual(['weapons', 'gathering']);
     advance(state, WEAPONS.levels[0]!.time * SECOND);
-    expect(state.players[0]!.upgrades).toEqual({ weapons: 1, armor: 0, gathering: 0 });
+    expect(state.players[0]!.upgrades).toEqual({ ...noUpgrades(), weapons: 1 });
     expect(forge.research).toEqual(['gathering']);
     advance(state, GATHERING.levels[0]!.time * SECOND);
-    expect(state.players[0]!.upgrades).toEqual({ weapons: 1, armor: 0, gathering: 1 });
+    expect(state.players[0]!.upgrades).toEqual({ ...noUpgrades(), weapons: 1, gathering: 1 });
   });
 
   it('two Smedjor work out two upgrades at the same time, but never the same one', () => {
@@ -248,7 +264,7 @@ describe('working out an upgrade', () => {
     expect(research(state, second, 'weapons')).toEqual({ ok: false, reason: 'invalid' });
     expect(research(state, second, 'armor')).toEqual({ ok: true });
     advance(state, 40 * SECOND);
-    expect(state.players[0]!.upgrades).toEqual({ weapons: 1, armor: 1, gathering: 0 });
+    expect(state.players[0]!.upgrades).toEqual({ ...noUpgrades(), weapons: 1, armor: 1 });
   });
 
   it('is refused, and takes nothing, without the price', () => {

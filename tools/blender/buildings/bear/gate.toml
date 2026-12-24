@@ -8,11 +8,14 @@ game_building = "port"
 size_class = "wall"
 footprint = 1
 variants = ["x", "y"]
+# Besides its own look it has one of stone, for a side with the upgrade Stenmur.
+looks = ["stone"]
 
 # --- In a wall along x. First the posts, of fresh timber; then the beam; then the leaves.
 [[part]]
 type = "beam"
 variant = "x"
+look = "own"
 start = [-0.42, 0.0, 0.0]
 end = [-0.42, 0.0, 1.22]
 radius = 0.09
@@ -24,6 +27,7 @@ until = "construction_2"
 [[part]]
 type = "beam"
 variant = "x"
+look = "own"
 start = [0.42, 0.0, 0.0]
 end = [0.42, 0.0, 1.22]
 radius = 0.09
@@ -35,6 +39,7 @@ until = "construction_2"
 [[part]]
 type = "beam"
 variant = "x"
+look = "own"
 start = [-0.52, 0.0, 1.14]
 end = [0.52, 0.0, 1.14]
 radius = 0.075
@@ -45,6 +50,7 @@ until = "construction_2"
 [[part]]
 type = "planks"
 variant = "x"
+look = "own"
 at = [0.0, -0.25]
 z = 0.0
 along = "x"
@@ -55,6 +61,7 @@ until = "construction_2"
 [[part]]
 type = "beam"
 variant = "x"
+look = "own"
 start = [-0.42, 0.0, 0.0]
 end = [-0.42, 0.0, 1.22]
 radius = 0.09
@@ -63,6 +70,7 @@ sides = 6
 [[part]]
 type = "beam"
 variant = "x"
+look = "own"
 start = [0.42, 0.0, 0.0]
 end = [0.42, 0.0, 1.22]
 radius = 0.09
@@ -71,6 +79,7 @@ sides = 6
 [[part]]
 type = "beam"
 variant = "x"
+look = "own"
 start = [-0.52, 0.0, 1.14]
 end = [0.52, 0.0, 1.14]
 radius = 0.075
@@ -78,6 +87,7 @@ radius = 0.075
 [[part]]
 type = "beam"
 variant = "x"
+look = "own"
 start = [-0.5, -0.09, 1.14]
 end = [0.5, -0.09, 1.14]
 radius = 0.035
@@ -86,6 +96,7 @@ material = "team"
 [[part]]
 type = "gate_leaves"
 variant = "x"
+look = "own"
 start = [-0.34, 0.0]
 end = [0.34, 0.0]
 z = 0.02
@@ -94,6 +105,7 @@ height = 0.95
 [[part]]
 type = "pennant"
 variant = "x"
+look = "own"
 at = [-0.42, 0.0]
 z = 1.2
 height = 0.34
@@ -104,6 +116,7 @@ face = "-y"
 [[part]]
 type = "beam"
 variant = "y"
+look = "own"
 start = [0.0, -0.42, 0.0]
 end = [0.0, -0.42, 1.22]
 radius = 0.09
@@ -115,6 +128,7 @@ until = "construction_2"
 [[part]]
 type = "beam"
 variant = "y"
+look = "own"
 start = [0.0, 0.42, 0.0]
 end = [0.0, 0.42, 1.22]
 radius = 0.09
@@ -126,6 +140,7 @@ until = "construction_2"
 [[part]]
 type = "beam"
 variant = "y"
+look = "own"
 start = [0.0, -0.52, 1.14]
 end = [0.0, 0.52, 1.14]
 radius = 0.075
@@ -136,6 +151,7 @@ until = "construction_2"
 [[part]]
 type = "planks"
 variant = "y"
+look = "own"
 at = [0.25, 0.0]
 z = 0.0
 along = "y"
@@ -146,6 +162,7 @@ until = "construction_2"
 [[part]]
 type = "beam"
 variant = "y"
+look = "own"
 start = [0.0, -0.42, 0.0]
 end = [0.0, -0.42, 1.22]
 radius = 0.09
@@ -154,6 +171,7 @@ sides = 6
 [[part]]
 type = "beam"
 variant = "y"
+look = "own"
 start = [0.0, 0.42, 0.0]
 end = [0.0, 0.42, 1.22]
 radius = 0.09
@@ -162,6 +180,7 @@ sides = 6
 [[part]]
 type = "beam"
 variant = "y"
+look = "own"
 start = [0.0, -0.52, 1.14]
 end = [0.0, 0.52, 1.14]
 radius = 0.075
@@ -169,6 +188,7 @@ radius = 0.075
 [[part]]
 type = "beam"
 variant = "y"
+look = "own"
 start = [0.09, -0.5, 1.14]
 end = [0.09, 0.5, 1.14]
 radius = 0.035
@@ -177,6 +197,7 @@ material = "team"
 [[part]]
 type = "gate_leaves"
 variant = "y"
+look = "own"
 start = [0.0, -0.34]
 end = [0.0, 0.34]
 z = 0.02
@@ -185,7 +206,209 @@ height = 0.95
 [[part]]
 type = "pennant"
 variant = "y"
+look = "own"
 at = [0.0, 0.42]
+z = 1.2
+height = 0.34
+flag = [0.2, 0.14]
+face = "+x"
+
+# --- In stone: two piers of dressed stone with a toothed stone across them,
+# and the same leaves of planks between them.
+
+[[part]]
+type = "masonry"
+variant = "x"
+look = "stone"
+box = [-0.5, -0.15, -0.3, 0.15]
+z = [0.0, 0.45]
+courses = 3
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "masonry"
+variant = "x"
+look = "stone"
+box = [-0.5, -0.15, -0.3, 0.15]
+z = [0.0, 0.98]
+courses = 6
+from = "construction_2"
+
+[[part]]
+type = "masonry"
+variant = "x"
+look = "stone"
+box = [0.3, -0.15, 0.5, 0.15]
+z = [0.0, 0.45]
+courses = 3
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "masonry"
+variant = "x"
+look = "stone"
+box = [0.3, -0.15, 0.5, 0.15]
+z = [0.0, 0.98]
+courses = 6
+from = "construction_2"
+
+[[part]]
+type = "planks"
+variant = "x"
+look = "stone"
+at = [0.0, -0.25]
+z = 0.0
+along = "x"
+length = 0.5
+from = "construction_1"
+until = "construction_2"
+
+# The stone across the opening, with teeth along its top.
+[[part]]
+type = "masonry"
+variant = "x"
+look = "stone"
+box = [-0.5, -0.15, 0.5, 0.15]
+z = [0.98, 1.1]
+courses = 1
+from = "construction_2"
+until = "construction_2"
+
+[[part]]
+type = "masonry"
+variant = "x"
+look = "stone"
+box = [-0.5, -0.15, 0.5, 0.15]
+z = [0.98, 1.1]
+courses = 1
+merlons = 4
+merlon_height = 0.12
+merlon_depth = 0.12
+
+[[part]]
+type = "beam"
+variant = "x"
+look = "stone"
+start = [-0.5, -0.17, 1.04]
+end = [0.5, -0.17, 1.04]
+radius = 0.035
+material = "team"
+
+[[part]]
+type = "gate_leaves"
+variant = "x"
+look = "stone"
+start = [-0.3, 0.0]
+end = [0.3, 0.0]
+z = 0.02
+height = 0.95
+
+[[part]]
+type = "pennant"
+variant = "x"
+look = "stone"
+at = [-0.4, 0.0]
+z = 1.2
+height = 0.34
+flag = [0.2, 0.14]
+face = "-y"
+
+[[part]]
+type = "masonry"
+variant = "y"
+look = "stone"
+box = [-0.15, -0.5, 0.15, -0.3]
+z = [0.0, 0.45]
+courses = 3
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "masonry"
+variant = "y"
+look = "stone"
+box = [-0.15, -0.5, 0.15, -0.3]
+z = [0.0, 0.98]
+courses = 6
+from = "construction_2"
+
+[[part]]
+type = "masonry"
+variant = "y"
+look = "stone"
+box = [-0.15, 0.3, 0.15, 0.5]
+z = [0.0, 0.45]
+courses = 3
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "masonry"
+variant = "y"
+look = "stone"
+box = [-0.15, 0.3, 0.15, 0.5]
+z = [0.0, 0.98]
+courses = 6
+from = "construction_2"
+
+[[part]]
+type = "planks"
+variant = "y"
+look = "stone"
+at = [0.25, 0.0]
+z = 0.0
+along = "y"
+length = 0.5
+from = "construction_1"
+until = "construction_2"
+
+# The stone across the opening, with teeth along its top.
+[[part]]
+type = "masonry"
+variant = "y"
+look = "stone"
+box = [-0.15, -0.5, 0.15, 0.5]
+z = [0.98, 1.1]
+courses = 1
+from = "construction_2"
+until = "construction_2"
+
+[[part]]
+type = "masonry"
+variant = "y"
+look = "stone"
+box = [-0.15, -0.5, 0.15, 0.5]
+z = [0.98, 1.1]
+courses = 1
+merlons = 4
+merlon_height = 0.12
+merlon_depth = 0.12
+
+[[part]]
+type = "beam"
+variant = "y"
+look = "stone"
+start = [0.17, -0.5, 1.04]
+end = [0.17, 0.5, 1.04]
+radius = 0.035
+material = "team"
+
+[[part]]
+type = "gate_leaves"
+variant = "y"
+look = "stone"
+start = [0.0, -0.3]
+end = [0.0, 0.3]
+z = 0.02
+height = 0.95
+
+[[part]]
+type = "pennant"
+variant = "y"
+look = "stone"
+at = [0.0, 0.4]
 z = 1.2
 height = 0.34
 flag = [0.2, 0.14]

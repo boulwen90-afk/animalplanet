@@ -31,18 +31,27 @@ export function fullRepairCost(type: BuildingType): number {
   return price * REPAIR_CONFIG.costShare;
 }
 
-/** How much life one unit of wood buys back for a building; without end for one that costs nothing. */
-export function lifePerWood(type: BuildingType): number {
+/**
+ * How much life one unit of wood buys back for a building; without end for
+ * one that costs nothing.
+ *
+ * @param maxHp The life the building has when whole. A side's upgrades can
+ * make it more than its type's, and a full repair costs the same either
+ * way: each unit of wood then buys more life.
+ */
+export function lifePerWood(type: BuildingType, maxHp = BUILDING_DEFS[type].hp): number {
   const cost = fullRepairCost(type);
-  return cost > 0 ? BUILDING_DEFS[type].hp / cost : Infinity;
+  return cost > 0 ? maxHp / cost : Infinity;
 }
 
 /**
  * What it costs in wood to give a building back `life`, counted from an
  * empty purse: wood is paid in whole units, so a part of one counts as one.
+ *
+ * @param maxHp The life the building has when whole, if not its type's.
  */
-export function repairCost(type: BuildingType, life: number): number {
-  const perWood = lifePerWood(type);
+export function repairCost(type: BuildingType, life: number, maxHp?: number): number {
+  const perWood = lifePerWood(type, maxHp);
   // The small margin keeps a division that should come out even from rounding up.
   return perWood === Infinity || life <= 0 ? 0 : Math.ceil(life / perWood - EPSILON);
 }
@@ -68,7 +77,7 @@ export function repairPerStep(workers: number): number {
 
 /** True for a finished building that has lost life. A building under construction is built, not repaired. */
 export function needsRepair(building: Building): boolean {
-  return building.complete && building.hp < BUILDING_DEFS[building.type].hp;
+  return building.complete && building.hp < building.maxHp;
 }
 
 /**
@@ -76,8 +85,8 @@ export function needsRepair(building: Building): boolean {
  * missing life, less what has been paid for already.
  */
 export function costToMend(building: Building): number {
-  const missing = BUILDING_DEFS[building.type].hp - building.hp - building.repairCredit;
-  return repairCost(building.type, missing);
+  const missing = building.maxHp - building.hp - building.repairCredit;
+  return repairCost(building.type, missing, building.maxHp);
 }
 
 /** The damaged finished building of a side that lies closest to a point, in tiles. */
@@ -223,11 +232,11 @@ export function repairBuildings(state: GameState): void {
     const building = state.entities.find((entity) => entity.id === id) as Building;
     const stock = state.players[building.owner];
     if (!stock) continue;
-    const maxHp = BUILDING_DEFS[building.type].hp;
+    const maxHp = building.maxHp;
     const wanted = Math.min(repairPerStep(crew.length), maxHp - building.hp);
 
     // Buy life a unit of wood at a time until this step's work is covered.
-    const perWood = lifePerWood(building.type);
+    const perWood = lifePerWood(building.type, building.maxHp);
     if (perWood === Infinity) building.repairCredit = wanted;
     while (building.repairCredit < wanted - EPSILON && stock.resources[PAID_IN] >= 1) {
       stock.resources[PAID_IN] -= 1;

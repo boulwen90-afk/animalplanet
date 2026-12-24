@@ -34,6 +34,7 @@ import { tileToWorld, worldToTileExact } from '../../sim/map/iso';
 import { buildPathGrid } from '../../sim/pathfinding/passability';
 import type { Building, GameState, PlayerId, SimEvent } from '../../sim/state';
 import { workPlacesOf } from '../../sim/systems/gathering';
+import { upgradesOf } from '../../sim/upgrades';
 import {
   isEntityVisibleTo,
   isTileExplored,
@@ -52,6 +53,7 @@ import { TouchController } from '../input/TouchController';
 import {
   commandPanelLayout,
   describeCommandPanel,
+  upgradeLabel,
   type CommandPanelInfo,
 } from '../ui/commandPanel';
 import { hudButtonRects, rectContains, resourceBarRect, selectionPanelRect } from '../ui/layout';
@@ -235,7 +237,9 @@ export class GameScene extends Scene implements HudSource {
       view: this.selectionView,
     });
 
-    this.placementView = new PlacementView(this, MAP_CONFIG, buildingArt, this.local);
+    this.placementView = new PlacementView(this, MAP_CONFIG, buildingArt, this.local, () =>
+      upgradesOf(state, this.local),
+    );
     // Created after the selection controller: see PlacementController.
     this.placementController = new PlacementController(this, {
       getState: () => state,
@@ -386,7 +390,7 @@ export class GameScene extends Scene implements HudSource {
         break;
       case 'upgradeDone':
         if (event.owner === this.local) {
-          const name = STRINGS.hud.upgradeLevel(STRINGS.upgrades[event.upgrade], event.level);
+          const name = upgradeLabel(event.upgrade, event.level);
           (this.scene.get('Ui') as UiScene).showMessage(STRINGS.hud.upgradeReady(name));
         }
         break;
@@ -524,7 +528,12 @@ export class GameScene extends Scene implements HudSource {
 
   getSelectionInfo(): SelectionInfo | undefined {
     if (!this.state) return undefined;
-    return describeSelection(this.state.entities, this.selectionController.selection, this.local);
+    return describeSelection(
+      this.state.entities,
+      this.selectionController.selection,
+      this.local,
+      this.state.players.map((side) => side.upgrades),
+    );
   }
 
   getResourceBarInfo(): ResourceBarInfo | undefined {

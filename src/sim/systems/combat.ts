@@ -20,7 +20,7 @@ import { PathGrids } from '../pathfinding/passability';
 import { isPathOpen, rerouteForOpening } from '../pathfinding/reroute';
 import { isMainBuilding } from '../races';
 import type { Building, Entity, GameState, PlayerId, Unit } from '../state';
-import { throwDamage, unitArmor, unitDamage } from '../upgrades';
+import { buildingArmor, throwDamage, unitArmor, unitDamage } from '../upgrades';
 import { launchProjectile } from './projectiles';
 import { surrender } from './surrender';
 import { isEntityVisibleTo } from './visibility';
@@ -64,7 +64,7 @@ export function attackMode(unit: Unit, target: Entity): 'strike' | 'throw' {
  * least 1. Both count the upgrades their sides have.
  */
 export function strikeDamage(state: GameState, attacker: Unit, target: Entity): number {
-  const armor = isUnit(target) ? unitArmor(state, target) : BUILDING_DEFS[target.type].armor;
+  const armor = isUnit(target) ? unitArmor(state, target) : buildingArmor(state, target);
   return Math.max(1, unitDamage(state, attacker) - armor);
 }
 

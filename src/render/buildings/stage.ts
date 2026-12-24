@@ -39,6 +39,27 @@ export function frameOf(part: BuildingStage | typeof SHADOW_FRAME, variant?: str
   return variant ? `${variant}_${part}` : part;
 }
 
+/**
+ * The set of pictures a building is drawn from when its side's upgrades
+ * give it another look, such as stone. A building that has pictures of the
+ * look has a set for each of its variants, named `<look>_<variant>`, or one
+ * named `<look>` if it has no variants. One that has no pictures of the
+ * look is drawn as it was.
+ *
+ * @param looks The looks the building has pictures of besides its own.
+ * @param variant The variant it is drawn in, if it has variants.
+ * @param look The look its side's upgrades give it, if any.
+ * @returns What to give `frameOf` as the variant.
+ */
+export function lookVariant(
+  looks: readonly string[],
+  variant: string | undefined,
+  look: string | undefined,
+): string | undefined {
+  if (!look || !looks.includes(look)) return variant;
+  return variant ? `${look}_${variant}` : look;
+}
+
 /** From this share of the work done, a site shows its walls up; before it, the footing and the frame. */
 export const WALLS_UP_AT = 0.5;
 

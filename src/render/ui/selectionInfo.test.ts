@@ -3,7 +3,14 @@ import { createBuilding, createUnit } from '../../sim/entities';
 import { openState, stateFromRows } from '../../sim/testUtils';
 import { applyCommand } from '../../sim/commands';
 import { advance } from '../../sim/tick';
-import { outcomeLayout, rectContains, resourceBarRect, selectionPanelRect } from './layout';
+import { noUpgrades } from '../../sim/upgrades';
+import {
+  fitScale,
+  outcomeLayout,
+  rectContains,
+  resourceBarRect,
+  selectionPanelRect,
+} from './layout';
 import { describeSelection, describeStats } from './selectionInfo';
 
 describe('describeSelection', () => {
@@ -201,6 +208,39 @@ describe('describeSelection for a building that shoots', () => {
     );
   });
 
+  it('shows a stone tower`s life, what it takes and how far it reaches', () => {
+    const state = openState(12, 12);
+    state.players[0]!.upgrades.stoneTowers = 1;
+    const tower = createBuilding(state, 'vakttorn', 0, 5, 5);
+    const levels = state.players.map((side) => side.upgrades);
+    expect(describeSelection(state.entities, new Set([tower.id]), 0, levels)).toEqual({
+      title: 'Vakttorn',
+      detail: 'Liv 800/800 · Skada 12 · Räckvidd 7',
+    });
+    // The other side's towers are as they were.
+    const theirs = createBuilding(state, 'vakttorn', 1, 9, 9);
+    expect(describeSelection(state.entities, new Set([theirs.id]), 1, levels)?.detail).toBe(
+      'Liv 500/500 · Skada 9 · Räckvidd 6',
+    );
+  });
+
+  it('shows the armour of a stone wall and a stone gate, and none for those of wood', () => {
+    const state = openState(12, 12);
+    const wood = createBuilding(state, 'palissad', 1, 2, 2);
+    state.players[0]!.upgrades.stoneWalls = 1;
+    const wall = createBuilding(state, 'palissad', 0, 5, 5);
+    const gate = createBuilding(state, 'port', 0, 6, 5);
+    gate.hp = 300;
+    const levels = state.players.map((side) => side.upgrades);
+    const detail = (id: number, player: 0 | 1) =>
+      describeSelection(state.entities, new Set([id]), player, levels)?.detail;
+    expect(detail(wall.id, 0)).toBe('Liv 500/500 · Rustning 2');
+    expect(detail(gate.id, 0)).toBe('Liv 300/800 · Rustning 2');
+    expect(detail(wood.id, 1)).toBe('Liv 250/250');
+    // An enemy's stone wall shows its life, as other buildings of the enemy's do.
+    expect(detail(wall.id, 1)).toBe('Liv 500/500');
+  });
+
   it('does not tell what an enemy tower can do', () => {
     const state = openState(12, 12);
     const tower = createBuilding(state, 'vakttorn', 1, 5, 5);
@@ -208,6 +248,24 @@ describe('describeSelection for a building that shoots', () => {
       title: 'Vakttorn (Fiende)',
       detail: 'Liv 500/500',
     });
+  });
+});
+
+describe('fitScale', () => {
+  it('leaves a text that fits at its full size', () => {
+    expect(fitScale(120, 144)).toBe(1);
+    expect(fitScale(144, 144)).toBe(1);
+    expect(fitScale(0, 144)).toBe(1);
+  });
+
+  it('draws a text that is too wide just small enough to fit', () => {
+    expect(fitScale(172, 144)).toBeCloseTo(144 / 172);
+    expect(172 * fitScale(172, 144)).toBeCloseTo(144);
+  });
+
+  it('never makes a text smaller than three quarters, or than it is told', () => {
+    expect(fitScale(400, 144)).toBe(0.75);
+    expect(fitScale(400, 144, 0.9)).toBe(0.9);
   });
 });
 
@@ -231,7 +289,7 @@ describe('describeStats', () => {
     const state = openState(8, 8);
     const soldier = createUnit(state, 'ramkrigare', 0, 2, 2);
     const worker = createUnit(state, 'samlare', 0, 3, 2);
-    state.players[0]!.upgrades = { weapons: 2, armor: 1, gathering: 1 };
+    state.players[0]!.upgrades = { ...noUpgrades(), weapons: 2, armor: 1, gathering: 1 };
     expect(stats(state, soldier.id)).toBe('Skada 14 (+4) · Rustning 2 (+1)');
     expect(stats(state, worker.id)).toBe('Samlar 1,2/s (+20 %) · Rustning 1 (+1)');
     state.players[0]!.upgrades.gathering = 2;
@@ -242,7 +300,7 @@ describe('describeStats', () => {
     const state = openState(8, 8);
     const thrower = createUnit(state, 'ramkastare', 0, 2, 2);
     expect(stats(state, thrower.id)).toBe('Kast 8 · Räckvidd 7 · Slag 3 · Rustning 0');
-    state.players[0]!.upgrades = { weapons: 1, armor: 2, gathering: 0 };
+    state.players[0]!.upgrades = { ...noUpgrades(), weapons: 1, armor: 2, gathering: 0 };
     expect(stats(state, thrower.id)).toBe('Kast 10 (+2) · Räckvidd 7 · Slag 5 · Rustning 2 (+2)');
   });
 
@@ -263,7 +321,7 @@ describe('describeStats', () => {
   it('does not show the enemy`s upgrades on the player`s units', () => {
     const state = openState(8, 8);
     const soldier = createUnit(state, 'ramkrigare', 0, 2, 2);
-    state.players[1]!.upgrades = { weapons: 2, armor: 2, gathering: 2 };
+    state.players[1]!.upgrades = { ...noUpgrades(), weapons: 2, armor: 2, gathering: 2 };
     expect(stats(state, soldier.id)).toBe('Skada 10 · Rustning 1');
   });
 });

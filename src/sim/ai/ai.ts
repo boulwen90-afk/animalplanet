@@ -28,7 +28,7 @@ import { canPlaceBuilding } from '../systems/construction';
 import { plannedWorkTiles } from '../systems/gathering';
 import { needsRepair } from '../systems/repair';
 import { isBeingResearched, nextUpgradeLevel } from '../systems/research';
-import { upgradeLevel } from '../upgrades';
+import { buildingAttack, upgradeLevel } from '../upgrades';
 
 /**
  * The computer opponent. It plays by the same rules as a person: everything
@@ -442,7 +442,7 @@ function repair(
 
   const crewOf = (building: Building) =>
     workers.filter((w) => w.task.kind === 'repair' && w.task.buildingId === building.id);
-  const share = (building: Building) => building.hp / BUILDING_DEFS[building.type].hp;
+  const share = (building: Building) => building.hp / building.maxHp;
   // What is already being mended is finished first; then the worst hurt.
   const damaged = buildings
     .filter((building) => needsRepair(building))
@@ -1013,7 +1013,7 @@ function driveAttackers(
     for (const candidate of enemyTowers) {
       const centre = buildingCentre(candidate);
       const distance = tileDistance(centre.x, centre.y, soldier.x, soldier.y);
-      const range = Math.max(BUILDING_DEFS[candidate.type].attack?.range ?? 0, notices);
+      const range = Math.max(buildingAttack(state, candidate)?.range ?? 0, notices);
       if (distance <= range && distance < towerDistance) {
         tower = candidate;
         towerDistance = distance;

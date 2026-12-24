@@ -145,9 +145,7 @@ export function repairerUnitIds(
 
 /** True for a finished building of the player's own that has lost life, and so can be repaired. */
 export function isRepairable(building: Building, player: PlayerId): boolean {
-  return (
-    building.owner === player && building.complete && building.hp < BUILDING_DEFS[building.type].hp
-  );
+  return building.owner === player && building.complete && building.hp < building.maxHp;
 }
 
 /** Ids of the selected units that the player can order to attack. */

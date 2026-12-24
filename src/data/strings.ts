@@ -2,7 +2,7 @@ import type { BuildMenu, BuildingType } from './buildings';
 import type { MapName } from './maps';
 import type { ResourceType } from './resources';
 import type { UnitType } from './units';
-import type { UpgradeType } from './upgrades';
+import type { UnitUpgradeType, UpgradeType } from './upgrades';
 
 /** All text shown in the game, in one place so it can be translated later. */
 export const STRINGS = {
@@ -56,12 +56,36 @@ export const STRINGS = {
     weapons: 'Vapen',
     armor: 'Rustning',
     gathering: 'Verktyg',
+    stoneWalls: 'Stenmur',
+    stoneTowers: 'Stentorn',
+  } satisfies Record<UpgradeType, string>,
+  /**
+   * Each upgrade in two letters, for the queue of a Smedja. Not always the
+   * first two: "Vapen" and "Verktyg" begin alike, and so do "Stenmur" and
+   * "Stentorn".
+   */
+  upgradeMarks: {
+    weapons: 'Va',
+    armor: 'Ru',
+    gathering: 'Ve',
+    stoneWalls: 'Mu',
+    stoneTowers: 'To',
   } satisfies Record<UpgradeType, string>,
   upgradeInfo: {
     weapons: (bonus: number) => `+${bonus} skada, soldater`,
     armor: (bonus: number) => `+${bonus} rustning, alla`,
     gathering: (bonus: number) => `+${Math.round(bonus * 100)} % fart, Samlare`,
-  } satisfies Record<UpgradeType, (bonus: number) => string>,
+  } satisfies Record<UnitUpgradeType, (bonus: number) => string>,
+  /**
+   * What a level of an upgrade for buildings gives, a part at a time; the
+   * parts that give something are put after one another.
+   */
+  fortifyInfo: {
+    life: (percent: number) => `+${percent} % liv`,
+    armor: (armor: number) => `+${armor} rustning`,
+    damage: (damage: number) => `+${damage} skada`,
+    range: (range: number) => `+${range} räckvidd`,
+  },
   /** One short line about each unit, shown on its train button. */
   unitInfo: {
     samlare: 'Samlar och bygger',

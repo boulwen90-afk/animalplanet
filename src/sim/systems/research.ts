@@ -1,12 +1,12 @@
 import { BUILDING_DEFS } from '../../data/buildings';
 import { PRODUCTION_CONFIG } from '../../data/production';
 import { SIM_CONFIG } from '../../data/sim';
-import { UPGRADE_DEFS, type UpgradeLevel, type UpgradeType } from '../../data/upgrades';
+import { UPGRADE_DEFS, type UpgradeStep, type UpgradeType } from '../../data/upgrades';
 import type { CommandResult } from '../commands';
 import { missingResources, pay, refund } from '../economy';
 import { isBuilding } from '../entities';
 import type { Building, GameState, PlayerId } from '../state';
-import { upgradeLevel } from '../upgrades';
+import { refitBuildings, upgradeLevel } from '../upgrades';
 
 /**
  * The level of an upgrade a side would buy next, or undefined when it has
@@ -16,7 +16,7 @@ export function nextUpgradeLevel(
   state: GameState,
   player: PlayerId,
   upgrade: UpgradeType,
-): UpgradeLevel | undefined {
+): UpgradeStep | undefined {
   return UPGRADE_DEFS[upgrade].levels[upgradeLevel(state, player, upgrade)];
 }
 
@@ -118,6 +118,8 @@ export function researchUpgrades(state: GameState): void {
     building.researchTicks++;
     if (building.researchTicks < researchTicksFor(state, building.owner, current)) continue;
     side.upgrades[current]++;
+    // An upgrade for buildings holds for those that already stand.
+    refitBuildings(state, building.owner);
     building.research.shift();
     building.researchTicks = 0;
     state.events.push({

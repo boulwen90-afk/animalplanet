@@ -72,10 +72,12 @@ class StructureStudio:
         emblem = load_emblem(race["emblem"]) if race.get("emblem") else None
         self.name = f"{race['name']}_{building['name']}"
         builder = Builder(self.name, None)
-        self.by_stage, self.variants_of = build_structure(builder, palette, building, emblem)
+        self.by_stage, self.variants_of, self.looks_of = build_structure(builder, palette, building, emblem)
         self.parts = builder.parts
         # The variants the building comes in; one without a name for a building that has none.
         self.variants: list[str | None] = list(building.get("variants", [])) or [None]
+        # The looks it has: its own, without a name, and those an upgrade gives it.
+        self.looks: list[str | None] = [None, *building.get("looks", [])]
 
         # The config is in tiles, with x along the game's tile x axis. Seen from
         # the camera that axis runs down to the right, so the building is turned
@@ -138,24 +140,25 @@ class StructureStudio:
             self.target_z,
         )
 
-    def show(self, stage: str, variant: str | None = None) -> list:
-        """Puts the parts of one stage of one variant in the picture, and returns them."""
+    def show(self, stage: str, variant: str | None = None, look: str | None = None) -> list:
+        """Puts the parts of one stage of one variant in one look in the picture, and returns them."""
         shown = [
             part
             for part in self.by_stage[stage]
-            if self.variants_of[part.name] is None or variant in self.variants_of[part.name]
+            if (self.variants_of[part.name] is None or variant in self.variants_of[part.name])
+            and (self.looks_of[part.name] is None or (look or "") in self.looks_of[part.name])
         ]
         names = {part.name for part in shown}
         for part in self.parts:
             part.hide_render = part.name not in names
         return shown
 
-    def sprite(self, stage: str, scale: int, variant: str | None = None):
+    def sprite(self, stage: str, scale: int, variant: str | None = None, look: str | None = None):
         """One stage of the building, with its outline: (picture, mask, shadow alone)."""
         sprite = self.game["sprite"]
         size = self.frame * scale
         figure, mask, shade = export.render_passes(
-            self.scene, self.show(stage, variant), self.ground, self.scratch, size, size, True
+            self.scene, self.show(stage, variant, look), self.ground, self.scratch, size, size, True
         )
         edge = np.concatenate([figure[0, :, 3], figure[-1, :, 3], figure[:, 0, 3], figure[:, -1, 3]])
         if edge.max() > 0.05:
@@ -201,14 +204,17 @@ def export_building(race: dict, building: dict, game: dict, out: Path, neutral: 
     scale = sprite["atlas_scale"]
     studio = _studio(race, building, game, out, neutral)
     frames = []
-    # A building with variants has a set of pictures for each, named <variant>_<stage>.
-    for variant in studio.variants:
-        prefix = f"{variant}_" if variant else ""
-        for stage in STAGES:
-            picture, mask, shadow = studio.sprite(stage, scale, variant)
-            frames.append((prefix + stage, picture, mask))
-            if stage == "complete":
-                frames.append((prefix + "shadow", shadow, np.zeros_like(shadow)))
+    # A building with variants has a set of pictures for each, named
+    # <variant>_<stage>, and one with other looks than its own a set for each
+    # of those too, named <look>_<variant>_<stage>.
+    for look in studio.looks:
+        for variant in studio.variants:
+            prefix = (f"{look}_" if look else "") + (f"{variant}_" if variant else "")
+            for stage in STAGES:
+                picture, mask, shadow = studio.sprite(stage, scale, variant, look)
+                frames.append((prefix + stage, picture, mask))
+                if stage == "complete":
+                    frames.append((prefix + "shadow", shadow, np.zeros_like(shadow)))
     (out / ".render.png").unlink(missing_ok=True)
     _fail_if_clipped(studio)
     size = studio.frame * scale
@@ -235,6 +241,8 @@ def export_building(race: dict, building: dict, game: dict, out: Path, neutral: 
             "stages": list(STAGES),
             # The variants it has pictures of; empty for a building with one look.
             "variants": [variant for variant in studio.variants if variant],
+            # The looks it has pictures of besides its own; empty for most.
+            "looks": [look for look in studio.looks if look],
         },
     )
     width, height = document["meta"]["size"]["w"], document["meta"]["size"]["h"]
@@ -256,11 +264,11 @@ def render_building_previews(race: dict, building: dict, game: dict, out: Path, 
     # The middle of the footprint is a tile's middle for an odd side and a corner for an even one.
     row = round((high - (n / 2 + 0.5) * tile_h) / (tile_h / 2))
     rows = []
-    # One row of stages for each variant.
-    for variant in studio.variants:
+    # One row of stages for each variant, in each look.
+    for look, variant in ((look, variant) for look in studio.looks for variant in studio.variants):
         ground = tiled_ground(cell * len(STAGES), high, tile_w, tile_h, preview["background"], preview["ground_edge"])
         for index, stage in enumerate(STAGES):
-            picture, mask, shadow = studio.sprite(stage, scale, variant)
+            picture, mask, shadow = studio.sprite(stage, scale, variant, look)
             column = (2 * index + 1) * (n + 2)
             if (column + row) % 2 != n % 2:
                 column += 1

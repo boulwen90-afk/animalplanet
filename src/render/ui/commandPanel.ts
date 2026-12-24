@@ -9,7 +9,12 @@ import { RESOURCE_TYPES, type Cost } from '../../data/resources';
 import { STRINGS } from '../../data/strings';
 import { UNIT_DEFS, type UnitType } from '../../data/units';
 import { SIM_CONFIG } from '../../data/sim';
-import { UPGRADE_DEFS, type UpgradeType } from '../../data/upgrades';
+import {
+  isBuildingUpgradeType,
+  UPGRADE_DEFS,
+  type UpgradeStep,
+  type UpgradeType,
+} from '../../data/upgrades';
 import type { Building, Entity, PlayerId } from '../../sim/state';
 import { noUpgrades } from '../../sim/upgrades';
 import { trainTicksFor } from '../../sim/systems/production';
@@ -156,6 +161,33 @@ export function describeCommandPanel(
 }
 
 /**
+ * What an upgrade is called at a level, counted from 1: its name with the
+ * level in Roman numerals, such as "Vapen II", or the name alone for an
+ * upgrade that has a single level.
+ */
+export function upgradeLabel(upgrade: UpgradeType, level: number): string {
+  const name = STRINGS.upgrades[upgrade];
+  return UPGRADE_DEFS[upgrade].levels.length > 1 ? STRINGS.hud.upgradeLevel(name, level) : name;
+}
+
+/** What the level of an upgrade after `reached` gives, in a few words; empty when there is none. */
+function upgradeInfo(upgrade: UpgradeType, reached: number): string {
+  if (!isBuildingUpgradeType(upgrade)) {
+    const level = UPGRADE_DEFS[upgrade].levels[reached];
+    return level ? STRINGS.upgradeInfo[upgrade](level.bonus) : '';
+  }
+  const level = UPGRADE_DEFS[upgrade].levels[reached];
+  if (!level) return '';
+  const parts: string[] = [];
+  const life = Math.round((level.hpFactor - 1) * 100);
+  if (life > 0) parts.push(STRINGS.fortifyInfo.life(life));
+  if (level.armor > 0) parts.push(STRINGS.fortifyInfo.armor(level.armor));
+  if (level.damage > 0) parts.push(STRINGS.fortifyInfo.damage(level.damage));
+  if (level.range > 0) parts.push(STRINGS.fortifyInfo.range(level.range));
+  return parts.join(', ');
+}
+
+/**
  * The panel of a building where upgrades are worked out: a button for each
  * upgrade, the queue of those ordered there, and how far the first has come.
  */
@@ -173,30 +205,24 @@ function researchPanel(
     for (const upgrade of entity.research) ordered.add(upgrade);
   }
   const buttons: CommandButton[] = researches.map((upgrade) => {
-    const all = UPGRADE_DEFS[upgrade].levels;
+    const all: readonly UpgradeStep[] = UPGRADE_DEFS[upgrade].levels;
     const reached = levels[upgrade];
     const next = all[reached];
     const action: CommandAction = { kind: 'research', upgrade };
-    const name = STRINGS.upgrades[upgrade];
     if (!next) {
       return {
         action,
-        label: STRINGS.hud.upgradeLevel(name, all.length),
+        label: upgradeLabel(upgrade, all.length),
         cost: '',
         info: STRINGS.hud.upgradeDone,
         disabled: true,
       };
     }
-    const label = STRINGS.hud.upgradeLevel(name, reached + 1);
+    const label = upgradeLabel(upgrade, reached + 1);
     if (ordered.has(upgrade)) {
       return { action, label, cost: '', info: STRINGS.hud.upgradeInProgress, disabled: true };
     }
-    return {
-      action,
-      label,
-      cost: formatCost(next.cost),
-      info: STRINGS.upgradeInfo[upgrade](next.bonus),
-    };
+    return { action, label, cost: formatCost(next.cost), info: upgradeInfo(upgrade, reached) };
   });
   const [current] = building.research;
   const level = current ? UPGRADE_DEFS[current].levels[levels[current]] : undefined;
@@ -204,8 +230,7 @@ function researchPanel(
   return {
     buildingId: building.id,
     buttons,
-    // Two letters: "Vapen" and "Verktyg" begin alike.
-    queue: building.research.map((upgrade) => ({ label: STRINGS.upgrades[upgrade].slice(0, 2) })),
+    queue: building.research.map((upgrade) => ({ label: STRINGS.upgradeMarks[upgrade] })),
     queueOf: 'upgrades',
     progress: total > 0 ? Math.min(building.researchTicks / total, 1) : 0,
   };
@@ -227,7 +252,7 @@ function repairButton(
       disabled: true,
     };
   }
-  const life = Math.floor((target.hp / BUILDING_DEFS[target.type].hp) * 100);
+  const life = Math.floor((target.hp / target.maxHp) * 100);
   return {
     action: { kind: 'repair', buildingId: target.id },
     label: STRINGS.hud.repair,

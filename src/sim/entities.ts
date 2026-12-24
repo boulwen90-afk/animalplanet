@@ -3,6 +3,7 @@ import { POPULATION_CONFIG } from '../data/population';
 import { UNIT_DEFS, type UnitType } from '../data/units';
 import type { Point } from './map/iso';
 import type { Building, Entity, GameState, PlayerId, Unit } from './state';
+import { buildingMaxHp, upgradesOf } from './upgrades';
 
 /** Adds a unit standing on the centre of a tile. */
 export function createUnit(
@@ -41,6 +42,7 @@ export function createBuilding(
   tileX: number,
   tileY: number,
 ): Building {
+  const maxHp = buildingMaxHp(upgradesOf(state, owner), type);
   const building: Building = {
     id: state.nextEntityId++,
     kind: 'building',
@@ -48,7 +50,8 @@ export function createBuilding(
     owner,
     x: tileX,
     y: tileY,
-    hp: BUILDING_DEFS[type].hp,
+    hp: maxHp,
+    maxHp,
     complete: true,
     buildProgress: 0,
     queue: [],
