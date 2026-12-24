@@ -1,4 +1,6 @@
-import type { BuildingType } from '../../data/buildings';
+import { BUILDING_DEFS, type BuildingType } from '../../data/buildings';
+import { UI_CONFIG } from '../../data/ui';
+import { attackOf, type UpgradeLevels } from '../../sim/upgrades';
 import type { ResourceType } from '../../data/resources';
 import type { Terrain } from '../../data/terrain';
 import type { UnitType } from '../../data/units';
@@ -7,6 +9,21 @@ import type { Unit } from '../../sim/state';
 import { objectFrame } from '../scenery/scenery';
 
 /** Placeholder look of things. Shared by drawing and by mouse picking. */
+
+/**
+ * The ring drawn on the ground round a building to show how far it reaches,
+ * for one that reaches: how far a building that shoots shoots, with its
+ * side's upgrades, or how far one that heals heals.
+ */
+export function reachRing(
+  levels: UpgradeLevels,
+  type: BuildingType,
+): { range: number; style: { color: number; alpha: number; width: number } } | undefined {
+  const attack = attackOf(levels, type);
+  if (attack) return { range: attack.range, style: UI_CONFIG.rangeRing };
+  const heals = BUILDING_DEFS[type].heals;
+  return heals ? { range: heals.range, style: UI_CONFIG.healRing } : undefined;
+}
 
 /** Team colours: the player is blue, the opponent red. */
 export const PLAYER_COLORS = [0x3b7de0, 0xd0453a] as const;
@@ -81,6 +98,8 @@ export const BUILDING_VISUALS: Record<BuildingType, { wallHeight: number; label:
   kastbana: { wallHeight: 46, label: 'B' },
   palissad: { wallHeight: 26, label: 'P' },
   port: { wallHeight: 34, label: 'G' },
+  ortstuga: { wallHeight: 46, label: 'Ö' },
+  bytesbod: { wallHeight: 44, label: 'H' },
 };
 
 /**

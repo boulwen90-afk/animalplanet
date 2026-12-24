@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { BUILDING_DEFS, type BuildingType } from '../../data/buildings';
 import { MAP_CONFIG } from '../../data/map';
 import { isBuildingUpgrade, UPGRADE_DEFS, UPGRADE_TYPES } from '../../data/upgrades';
+import { UI_CONFIG } from '../../data/ui';
+import { noUpgrades } from '../../sim/upgrades';
+import { BUILDING_ART } from '../buildings/buildings';
 import { SHADOW_FRAME, frameOf, lookVariant, wallVariant } from '../buildings/stage';
+import { reachRing } from './visuals';
 
 interface Atlas {
   frames: Record<
@@ -36,6 +40,8 @@ const BUILDINGS: { name: string; building: BuildingType; sizeClass: string; tile
     { name: 'bear_storage', building: 'visthus', sizeClass: 'small', tileWidths: 1.0 },
     { name: 'bear_forge', building: 'smedja', sizeClass: 'small', tileWidths: 1.0 },
     { name: 'bear_range', building: 'kastbana', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'bear_herbhut', building: 'ortstuga', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'bear_trade', building: 'bytesbod', sizeClass: 'small', tileWidths: 1.0 },
     { name: 'bear_barracks', building: 'krigshall', sizeClass: 'large', tileWidths: 1.4 },
     { name: 'bear_main', building: 'storide', sizeClass: 'main', tileWidths: 1.8 },
   ];
@@ -159,6 +165,39 @@ describe('the buildings without another look', () => {
       const atlas = read(name) as Atlas & { meta: { looks: string[] } };
       expect(atlas.meta.looks ?? [], name).toEqual([]);
       expect(Object.keys(atlas.frames), name).toHaveLength(4);
+    }
+  });
+});
+
+describe('the pictures and the building types', () => {
+  it('every building type has pictures, and every atlas is for a building type of its own', () => {
+    const drawn: { name: string; building: BuildingType }[] = [
+      ...BUILDINGS,
+      ...WALLS,
+      { name: 'bear_tower', building: 'vakttorn' },
+    ];
+    expect(drawn.map((entry) => entry.building).sort()).toEqual(Object.keys(BUILDING_DEFS).sort());
+    expect(Object.keys(BUILDING_ART).sort()).toEqual(Object.keys(BUILDING_DEFS).sort());
+    for (const { name, building } of drawn) {
+      expect(BUILDING_ART[building]?.name, building).toBe(name);
+    }
+  });
+});
+
+describe('the reach ring', () => {
+  it('is as wide as a tower shoots, with its side`s upgrades, in the colour for shooting', () => {
+    expect(reachRing(noUpgrades(), 'vakttorn')).toEqual({ range: 6, style: UI_CONFIG.rangeRing });
+    expect(reachRing({ ...noUpgrades(), stoneTowers: 1 }, 'vakttorn')?.range).toBe(7);
+  });
+
+  it('is as wide as an Örtstuga heals, in the colour for healing', () => {
+    expect(reachRing(noUpgrades(), 'ortstuga')).toEqual({ range: 4, style: UI_CONFIG.healRing });
+    expect(UI_CONFIG.healRing.color).not.toBe(UI_CONFIG.rangeRing.color);
+  });
+
+  it('is not drawn for buildings that neither shoot nor heal', () => {
+    for (const type of ['storide', 'bytesbod', 'smedja', 'palissad'] as const) {
+      expect(reachRing(noUpgrades(), type), type).toBeUndefined();
     }
   });
 });

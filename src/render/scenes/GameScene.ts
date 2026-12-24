@@ -594,6 +594,17 @@ export class GameScene extends Scene implements HudSource {
       });
     }
 
+    if (action.kind === 'trade') {
+      if (info.buildingId === undefined) return { ok: false, reason: 'invalid' };
+      return this.issue({
+        type: 'trade',
+        player: this.local,
+        buildingId: info.buildingId,
+        pay: action.pay,
+        receive: action.receive,
+      });
+    }
+
     if (action.kind === 'repair') {
       const target = this.state.entities.find(
         (entity): entity is Building => entity.id === action.buildingId && isBuilding(entity),
@@ -732,6 +743,7 @@ export class GameScene extends Scene implements HudSource {
       getHudStats: () => (this.scene.get('Ui') as UiScene).getStatsDisplay(),
       getProjectiles: () => this.projectileView.describe(),
       getRangeRings: () => this.entityView.describeRangeRings(),
+      getHealed: () => this.entityView.describeHealed(),
       getPointer: () => ({
         shown: this.pointerShown,
         css: this.game.canvas.style.cursor,

@@ -16,7 +16,9 @@ export type BuildingType =
   | 'smedja'
   | 'kastbana'
   | 'palissad'
-  | 'port';
+  | 'port'
+  | 'ortstuga'
+  | 'bytesbod';
 
 /** What flies through the air: what a tower shoots, and what a unit throws. */
 export type ProjectileKind = 'arrow' | 'javelin';

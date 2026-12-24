@@ -23,6 +23,8 @@ export const STRINGS = {
     kastbana: 'Kastbana',
     palissad: 'Palissad',
     port: 'Port',
+    ortstuga: 'Örtstuga',
+    bytesbod: 'Bytesbod',
   } satisfies Record<BuildingType, string>,
   /** The maps: their names, and a few words on what each is like. */
   maps: {
@@ -50,6 +52,8 @@ export const STRINGS = {
     kastbana: 'Tränar Ramkastare',
     palissad: 'Dras ut i en linje',
     port: 'Bara egna går igenom',
+    ortstuga: 'Läker egna enheter',
+    bytesbod: 'Byter trä och mat',
   } satisfies Record<BuildingType, string>,
   /** The upgrades worked out at a Smedja: their names, and what a level of each gives. */
   upgrades: {
@@ -160,6 +164,11 @@ export const STRINGS = {
     statBonus: (bonus: string) => ` (+${bonus})`,
     /** What a building that shoots can do: the life a shot takes and how far it reaches, in tiles. */
     shoots: (damage: number, range: number) => `Skada ${damage} · Räckvidd ${range}`,
+    /** What a building that heals can do: the life a unit near it gets back each second, and how far it reaches. */
+    heals: (life: number, range: number) => `Läker ${life} liv/s · Räckvidd ${range}`,
+    /** A button that trades for a resource, and what one trade gives. */
+    tradeFor: (resource: string) => `Byt till ${resource.toLowerCase()}`,
+    tradeGives: (amount: number, resource: string) => `Ger ${amount} ${resource.toLowerCase()}`,
     surrendered: 'Har kapitulerat',
     caveCount: (inside: number, capacity: number) => `${inside}/${capacity}`,
     baseUnderAttack: 'Din bas anfalls!',

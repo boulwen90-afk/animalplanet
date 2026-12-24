@@ -130,6 +130,7 @@ test.describe('phase 6: building', () => {
       ['Bygg Ide', '30 trä', '+5 befolkning'],
       ['Bygg Odling', '60 trä', 'Oändlig mat, 1 Samlare'],
       ['Bygg Fiskehytta', '100 trä', 'Vid vatten, 3 Samlare'],
+      ['Bygg Bytesbod', '100 trä', 'Byter trä och mat'],
       // Last, the button to repair: nothing is damaged when the game starts.
       ['Laga', '', 'Inget är skadat'],
     ]);
@@ -160,6 +161,7 @@ test.describe('phase 6: building', () => {
       ['Bygg Vakttorn', '120 trä', 'Skjuter på fiender'],
       ['Bygg Palissad', '6 trä per del', 'Dras ut i en linje'],
       ['Bygg Port', '40 trä', 'Bara egna går igenom'],
+      ['Bygg Örtstuga', '110 trä', 'Läker egna enheter'],
       ['Laga', '', 'Inget är skadat'],
     ]);
     // The click on the tab was not a click on the map: the Samlare is still selected.

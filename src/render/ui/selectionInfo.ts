@@ -136,6 +136,8 @@ function describeActivity(
     const armor = BUILDING_DEFS[entity.type].armor + fortification(levels, entity.type).armor;
     const parts: string[] = [];
     if (attack) parts.push(STRINGS.hud.shoots(attack.damage, attack.range));
+    const heals = BUILDING_DEFS[entity.type].heals;
+    if (heals) parts.push(STRINGS.hud.heals(heals.hpPerSecond, heals.range));
     if (armor > 0) parts.push(STRINGS.hud.statArmor(armor));
     return parts.length > 0 ? parts.join(' · ') : undefined;
   }

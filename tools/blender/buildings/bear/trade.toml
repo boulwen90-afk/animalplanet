@@ -1,0 +1,213 @@
+# The bears' trading booth, the Bytesbod: a log booth with a lean-to roof and a
+# valance in the side's colour along its front, a counter in the open in
+# front of it, and what is traded stacked on and around the counter: crates,
+# sacks, barrels and logs. Wood is traded for food here, and food for wood.
+# Lengths are in tiles; see lib/structures.py for the frame.
+name = "trade"
+game_building = "bytesbod"
+size_class = "small"
+footprint = 2
+
+[colors]
+# The light in the hatch.
+glow = "#f6cf6a"
+
+[[part]]
+type = "base"
+box = [-0.92, -0.92, 0.92, 0.92]
+height = 0.1
+corner = 0.12
+from = "construction_1"
+
+[[part]]
+type = "frame"
+box = [-0.8, 0.14, 0.8, 0.78]
+z = [0.1, 0.9]
+spacing = 0.8
+thickness = 0.08
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "logpile"
+at = [-0.4, -0.5]
+z = 0.1
+along = "x"
+from = "construction_1"
+until = "construction_2"
+
+[[part]]
+type = "planks"
+at = [0.42, -0.55]
+z = 0.1
+along = "x"
+length = 0.5
+from = "construction_1"
+until = "construction_2"
+
+[[part]]
+type = "scaffold"
+box = [-0.8, 0.14, 0.8, 0.78]
+height = 1.05
+out = 0.1
+from = "construction_1"
+until = "construction_2"
+
+# The booth at the back, which the roof leans on.
+[[part]]
+type = "walls"
+box = [-0.8, 0.14, 0.8, 0.78]
+z = [0.1, 1.2]
+log = 0.115
+ends = 0.04
+from = "construction_2"
+
+# The posts at the front and the beam across them.
+[[part]]
+type = "beam"
+start = [-0.8, -0.16, 0.1]
+end = [-0.8, -0.16, 1.06]
+radius = 0.055
+from = "construction_2"
+
+[[part]]
+type = "beam"
+start = [0.8, -0.16, 0.1]
+end = [0.8, -0.16, 1.06]
+radius = 0.055
+from = "construction_2"
+
+[[part]]
+type = "beam"
+start = [-0.88, -0.16, 1.06]
+end = [0.88, -0.16, 1.06]
+radius = 0.05
+from = "construction_2"
+
+# Bare rafters while the roof is not yet covered.
+[[part]]
+type = "beam"
+start = [-0.5, 0.74, 1.56]
+end = [-0.5, -0.24, 1.04]
+radius = 0.035
+material = "timber_new"
+from = "construction_2"
+until = "construction_2"
+
+[[part]]
+type = "beam"
+start = [0.0, 0.74, 1.56]
+end = [0.0, -0.24, 1.04]
+radius = 0.035
+material = "timber_new"
+from = "construction_2"
+until = "construction_2"
+
+[[part]]
+type = "beam"
+start = [0.5, 0.74, 1.56]
+end = [0.5, -0.24, 1.04]
+radius = 0.035
+material = "timber_new"
+from = "construction_2"
+until = "construction_2"
+
+[[part]]
+type = "shed_roof"
+box = [-0.86, -0.2, 0.86, 0.84]
+high = 1.64
+low = 1.06
+overhang = 0.08
+courses = 5
+thickness = 0.08
+cap = "team"
+
+# A valance in the side's colour along the front of the roof.
+[[part]]
+type = "slab"
+box = [-0.86, -0.3, 0.86, -0.26]
+z = [0.88, 1.02]
+material = "team"
+
+# The counter in front of the booth, and the hatch in the booth behind it.
+[[part]]
+type = "slab"
+box = [-0.6, -0.6, 0.6, -0.4]
+z = [0.1, 0.42]
+material = "timber"
+
+[[part]]
+type = "slab"
+box = [-0.66, -0.66, 0.66, -0.34]
+z = [0.42, 0.48]
+material = "timber_new"
+
+[[part]]
+type = "window"
+face = "-y"
+wall = 0.14
+at = 0.0
+z = 0.66
+width = 0.5
+height = 0.3
+
+[[part]]
+type = "shield"
+face = "+x"
+wall = 0.8
+at = 0.46
+z = 0.72
+radius = 0.17
+
+# What is traded, on the counter and in front of it.
+[[part]]
+type = "sack"
+at = [-0.42, -0.5]
+z = 0.48
+size = 0.12
+
+[[part]]
+type = "crate"
+at = [0.36, -0.5]
+z = 0.48
+size = 0.18
+
+[[part]]
+type = "barrel"
+at = [-0.74, -0.8]
+z = 0.1
+radius = 0.11
+height = 0.28
+
+[[part]]
+type = "crate"
+at = [0.76, -0.42]
+z = 0.1
+size = 0.22
+
+[[part]]
+type = "logpile"
+at = [-0.1, -0.8]
+z = 0.1
+along = "x"
+length = 0.4
+radius = 0.055
+
+[[part]]
+type = "sack"
+at = [0.5, -0.8]
+z = 0.1
+size = 0.15
+
+[[part]]
+type = "sack"
+at = [0.74, -0.76]
+z = 0.1
+size = 0.13
+
+[[part]]
+type = "pennant"
+at = [-0.8, -0.16]
+z = 1.06
+height = 0.5
+face = "-y"

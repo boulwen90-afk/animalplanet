@@ -81,6 +81,40 @@ describe('describeCommandPanel', () => {
     }
   });
 
+  it('shows a button for each way to trade for the selected Bytesbod: what is got, what is paid and how much it gives', () => {
+    const state = openState(14, 14);
+    const booth = createBuilding(state, 'bytesbod', 0, 6, 6);
+    expect(describeCommandPanel(state.entities, new Set([booth.id]), 0)).toEqual({
+      buildingId: booth.id,
+      buttons: [
+        {
+          action: { kind: 'trade', pay: 'wood', receive: 'food' },
+          label: 'Byt till mat',
+          cost: '100 trä',
+          info: 'Ger 50 mat',
+        },
+        {
+          action: { kind: 'trade', pay: 'food', receive: 'wood' },
+          label: 'Byt till trä',
+          cost: '100 mat',
+          info: 'Ger 50 trä',
+        },
+      ],
+      progress: 0,
+    });
+  });
+
+  it('shows no panel for a Bytesbod that is being built or is the enemy`s, nor for an Örtstuga', () => {
+    const state = openState(20, 20);
+    const site = createBuilding(state, 'bytesbod', 0, 2, 2);
+    site.complete = false;
+    const theirs = createBuilding(state, 'bytesbod', 1, 8, 8);
+    const hut = createBuilding(state, 'ortstuga', 0, 14, 14);
+    expect(describeCommandPanel(state.entities, new Set([site.id]), 0)).toBeUndefined();
+    expect(describeCommandPanel(state.entities, new Set([theirs.id]), 0)).toBeUndefined();
+    expect(describeCommandPanel(state.entities, new Set([hut.id]), 0)).toBeUndefined();
+  });
+
   it('shows a button for Ramkrigare with both prices for the selected Krigshall', () => {
     const state = openState(14, 14);
     const krigshall = createBuilding(state, 'krigshall', 0, 6, 6);
@@ -140,6 +174,12 @@ describe('describeCommandPanel', () => {
           info: 'Vid vatten, 3 Samlare',
         },
         {
+          action: { kind: 'build', building: 'bytesbod' },
+          label: 'Bygg Bytesbod',
+          cost: '100 trä',
+          info: 'Byter trä och mat',
+        },
+        {
           action: { kind: 'repair' },
           label: 'Laga',
           cost: '',
@@ -176,7 +216,7 @@ describe('describeCommandPanel', () => {
     ]);
   });
 
-  it('shows the tower, the palisade and the gate under the third tab: a wall is priced by the piece', () => {
+  it('shows the tower, the palisade, the gate and the herb hut under the third tab: a wall is priced by the piece', () => {
     const { state } = setup();
     const worker = createUnit(state, 'samlare', 0, 1, 1);
     const panel = describeCommandPanel(state.entities, new Set([worker.id]), 0, 'defence')!;
@@ -184,6 +224,7 @@ describe('describeCommandPanel', () => {
       ['Bygg Vakttorn', '120 trä', 'Skjuter på fiender'],
       ['Bygg Palissad', '6 trä per del', 'Dras ut i en linje'],
       ['Bygg Port', '40 trä', 'Bara egna går igenom'],
+      ['Bygg Örtstuga', '110 trä', 'Läker egna enheter'],
       ['Laga', '', 'Inget är skadat'],
     ]);
     expect(panel.tabs).toEqual([
@@ -444,6 +485,9 @@ describe('commandPanelLayout on a phone', () => {
     [360, 640, 5, false],
     [320, 568, 2, false],
     [320, 568, 4, false],
+    // A build menu with five buildings and the repair button.
+    [390, 844, 6, false],
+    [320, 568, 6, false],
     // The Smedja: five upgrades, and a queue once one is ordered.
     [390, 844, 5, true],
     [360, 640, 5, true],

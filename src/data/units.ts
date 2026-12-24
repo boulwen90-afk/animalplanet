@@ -92,6 +92,8 @@ export const UNIT_DEFS: Record<UnitType, UnitDef> = {
       'kastbana',
       'palissad',
       'port',
+      'ortstuga',
+      'bytesbod',
     ],
     repairs: true,
     damage: 3,

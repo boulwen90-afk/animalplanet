@@ -551,6 +551,11 @@ describe('watchtowers', () => {
     }
     expect(most).toBe(AI_CONFIG.towers.max);
     expect(state.players[1]!.ai!.towersPlaced).toBe(AI_CONFIG.towers.max);
+    // Neither side has built a herb hut or a trading booth: the computer leaves those to the player.
+    for (const owner of [0, 1]) {
+      expect(buildingsOf(state, owner, 'ortstuga')).toHaveLength(0);
+      expect(buildingsOf(state, owner, 'bytesbod')).toHaveLength(0);
+    }
 
     for (const tower of towersOf(state, 1)) {
       state.entities.splice(state.entities.indexOf(tower), 1);

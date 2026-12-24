@@ -82,6 +82,14 @@ export const UI_CONFIG = {
   },
   /** The ring that shows how far a selected or about-to-be-placed building shoots: its colour and how solid it is. */
   rangeRing: { color: 0xffd166, alpha: 0.7, width: 2 },
+  /** The same ring for a building that heals: how far it reaches. */
+  healRing: { color: 0x6fdc8c, alpha: 0.75, width: 2 },
+  /**
+   * The green cross drawn over a unit that is being healed: how long its
+   * arms are from tip to tip and how thick, and how far above the unit's
+   * life bar its middle is, all in pixels.
+   */
+  healMark: { color: 0x6fdc8c, size: 9, thickness: 3, above: 8 },
   /** Touch: how far, in pixels, a finger may move and still count as a tap. */
   touchSlopPx: 10,
   /** Touch: how long a finger must rest before dragging it draws a selection box instead of moving the camera, in milliseconds. */

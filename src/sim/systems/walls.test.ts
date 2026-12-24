@@ -104,7 +104,7 @@ describe('the data', () => {
         .filter(([, def]) => def.menu === menu && def.buildTime > 0)
         .map(([type]) => type);
     expect(under('army')).toEqual(['krigshall', 'smedja', 'kastbana']);
-    expect(under('defence')).toEqual(['vakttorn', 'palissad', 'port']);
+    expect(under('defence')).toEqual(['vakttorn', 'palissad', 'port', 'ortstuga']);
   });
 
   it('only the palisade and the gate are pieces of wall', () => {

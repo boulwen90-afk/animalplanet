@@ -3,6 +3,7 @@ import type { GameState } from './state';
 import { resolveCombat } from './systems/combat';
 import { constructBuildings } from './systems/construction';
 import { gatherResources } from './systems/gathering';
+import { healUnits } from './systems/healing';
 import { moveUnits } from './systems/movement';
 import { produceUnits } from './systems/production';
 import { repairBuildings } from './systems/repair';
@@ -29,6 +30,7 @@ export function tick(state: GameState): void {
   shootFromBuildings(state);
   flyProjectiles(state);
   resolveSurrenders(state);
+  healUnits(state);
   moveUnits(state);
   separateUnits(state);
   settleUnits(state);

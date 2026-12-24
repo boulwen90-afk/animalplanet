@@ -1,0 +1,190 @@
+# The bears' herb hut, the Örtstuga: a small log hut with a chimney, beds of
+# healing herbs in bloom along two of its sides and a beehive in the corner
+# of the yard. Hurt bears that stay near it get their strength back.
+# Lengths are in tiles; see lib/structures.py for the frame.
+name = "herbhut"
+game_building = "ortstuga"
+size_class = "small"
+footprint = 2
+
+[colors]
+# The herbs: darker leaves than a field's crops, and heads in bloom.
+crop = "#4f9a4a"
+crop_top = "#c98bd6"
+# The light in the windows.
+glow = "#f6cf6a"
+# The beehive.
+straw = "#d6b65e"
+straw_dark = "#ad8c40"
+straw_light = "#f1e2b0"
+
+[[part]]
+type = "base"
+box = [-0.9, -0.9, 0.9, 0.9]
+height = 0.12
+corner = 0.13
+from = "construction_1"
+
+[[part]]
+type = "frame"
+box = [-0.72, -0.28, 0.28, 0.72]
+z = [0.12, 0.8]
+spacing = 0.5
+thickness = 0.08
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "logpile"
+at = [-0.25, -0.62]
+z = 0.12
+along = "x"
+length = 0.45
+from = "construction_1"
+until = "construction_1"
+
+[[part]]
+type = "scaffold"
+box = [-0.72, -0.28, 0.28, 0.72]
+height = 0.88
+out = 0.1
+from = "construction_1"
+until = "construction_2"
+
+[[part]]
+type = "planks"
+at = [0.62, 0.3]
+z = 0.12
+along = "y"
+length = 0.5
+from = "construction_1"
+until = "construction_2"
+
+[[part]]
+type = "walls"
+box = [-0.72, -0.28, 0.28, 0.72]
+z = [0.12, 0.8]
+log = 0.115
+ends = 0.05
+from = "construction_2"
+
+[[part]]
+type = "rafters"
+box = [-0.72, -0.28, 0.28, 0.72]
+eave = 0.76
+ridge = 1.62
+along = "y"
+overhang = 0.12
+count = 5
+from = "construction_2"
+until = "construction_2"
+
+[[part]]
+type = "door"
+face = "-y"
+wall = -0.28
+at = -0.36
+z = 0.12
+width = 0.34
+height = 0.54
+from = "construction_2"
+
+[[part]]
+type = "gable_roof"
+box = [-0.72, -0.28, 0.28, 0.72]
+eave = 0.76
+ridge = 1.62
+along = "y"
+overhang = 0.12
+courses = 4
+cap = "team"
+
+[[part]]
+type = "chimney"
+at = [-0.5, 0.4]
+z = [0.9, 1.78]
+size = 0.22
+
+[[part]]
+type = "window"
+face = "-y"
+wall = -0.28
+at = 0.04
+z = 0.42
+width = 0.2
+height = 0.2
+
+[[part]]
+type = "window"
+face = "+x"
+wall = 0.28
+at = 0.22
+z = 0.42
+width = 0.22
+height = 0.22
+
+[[part]]
+type = "shield"
+face = "-y"
+wall = -0.28
+at = -0.22
+z = 1.0
+radius = 0.17
+
+[[part]]
+type = "pennant"
+at = [-0.22, -0.36]
+z = 1.64
+height = 0.4
+face = "-y"
+
+# The herbs: one bed in front of the hut and one along its side.
+[[part]]
+type = "soil"
+box = [-0.8, -0.84, 0.3, -0.46]
+z = 0.12
+height = 0.05
+rows = 3
+along = "x"
+
+[[part]]
+type = "crops"
+box = [-0.74, -0.8, 0.24, -0.5]
+z = 0.17
+rows = 2
+per_row = 6
+height = 0.17
+along = "x"
+
+[[part]]
+type = "soil"
+box = [0.46, -0.3, 0.84, 0.76]
+z = 0.12
+height = 0.05
+rows = 3
+along = "y"
+
+[[part]]
+type = "crops"
+box = [0.5, -0.24, 0.8, 0.7]
+z = 0.17
+rows = 2
+per_row = 6
+height = 0.17
+along = "y"
+
+# A beehive in the corner of the yard, and a barrel of what has been gathered.
+[[part]]
+type = "skep"
+at = [0.64, -0.64]
+z = 0.12
+face = "-y"
+radius = 0.13
+height = 0.3
+
+[[part]]
+type = "barrel"
+at = [0.36, -0.42]
+z = 0.12
+radius = 0.1
+height = 0.24
