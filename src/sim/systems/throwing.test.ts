@@ -82,9 +82,9 @@ describe('the data', () => {
     expect(THROWER.attackCooldown).toBe(1.8);
   });
 
-  it('is the only unit that fights from a distance', () => {
+  it('is the only unit that fights from a distance, with the Gnistkastare of the tigers', () => {
     const ranged = Object.entries(UNIT_DEFS).filter(([, def]) => def.ranged !== undefined);
-    expect(ranged.map(([type]) => type)).toEqual(['ramkastare']);
+    expect(ranged.map(([type]) => type)).toEqual(['ramkastare', 'gnistkastare']);
   });
 });
 

@@ -455,7 +455,7 @@ def render_overview(game: dict, out: Path) -> None:
 
     shots = []
     for entry in load_figures():
-        race, unit = load_race(entry["race"]), load_unit(entry["unit"])
+        race, unit = load_race(entry["race"]), load_unit(entry["unit"], entry["race"])
         scratch = out / ".render.png"
         studio = Studio(race, unit, game, scratch)
         studio.figure.rig.stand()
@@ -622,7 +622,8 @@ def main() -> None:
     if args.all:
         for figure in load_figures():
             name = f"{figure['race']}_{figure['unit']}"
-            export_sprites(load_race(figure["race"]), load_unit(figure["unit"]), game, characters / name)
+            unit = load_unit(figure["unit"], figure["race"])
+            export_sprites(load_race(figure["race"]), unit, game, characters / name)
         for entry in buildings.load_buildings():
             name = f"{entry['race']}_{entry['building']}"
             building = buildings.load_building(entry["race"], entry["building"])
@@ -649,7 +650,7 @@ def main() -> None:
         return
     if not args.race or not args.unit:
         parser.error("--race and --unit are required unless --emblems, --overview or --all is given")
-    race, unit = load_race(args.race), load_unit(args.unit)
+    race, unit = load_race(args.race), load_unit(args.unit, args.race)
     out = Path(args.out) if args.out else REPO / "assets" / "previews" / f"{args.race}_{args.unit}"
     if args.sprites:
         export_sprites(race, unit, game, Path(args.out) if args.out else characters / f"{args.race}_{args.unit}")

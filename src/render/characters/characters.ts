@@ -9,6 +9,15 @@ import bearWarriorMaskUrl from '../../../assets/characters/bear_warrior/bear_war
 import bearWorkerAtlasUrl from '../../../assets/characters/bear_worker/bear_worker.json?url';
 import bearWorkerBaseUrl from '../../../assets/characters/bear_worker/bear_worker.png';
 import bearWorkerMaskUrl from '../../../assets/characters/bear_worker/bear_worker_mask.png';
+import tigerRaiderAtlasUrl from '../../../assets/characters/tiger_raider/tiger_raider.json?url';
+import tigerRaiderBaseUrl from '../../../assets/characters/tiger_raider/tiger_raider.png';
+import tigerRaiderMaskUrl from '../../../assets/characters/tiger_raider/tiger_raider_mask.png';
+import tigerThrowerAtlasUrl from '../../../assets/characters/tiger_thrower/tiger_thrower.json?url';
+import tigerThrowerBaseUrl from '../../../assets/characters/tiger_thrower/tiger_thrower.png';
+import tigerThrowerMaskUrl from '../../../assets/characters/tiger_thrower/tiger_thrower_mask.png';
+import tigerWorkerAtlasUrl from '../../../assets/characters/tiger_worker/tiger_worker.json?url';
+import tigerWorkerBaseUrl from '../../../assets/characters/tiger_worker/tiger_worker.png';
+import tigerWorkerMaskUrl from '../../../assets/characters/tiger_worker/tiger_worker_mask.png';
 
 /** The files of one character, as built by tools/blender (npm run build:characters). */
 export interface CharacterSource {
@@ -49,5 +58,29 @@ export const CHARACTERS: Partial<Record<UnitType, CharacterSource>> = {
     atlasUrl: bearThrowerAtlasUrl,
     baseUrl: bearThrowerBaseUrl,
     maskUrl: bearThrowerMaskUrl,
+  },
+  strovare: {
+    name: 'tiger_worker',
+    atlasUrl: tigerWorkerAtlasUrl,
+    baseUrl: tigerWorkerBaseUrl,
+    maskUrl: tigerWorkerMaskUrl,
+    loads: {
+      wood: 'load_wood',
+      berries: 'load_berries',
+      fish: 'load_fish',
+      grain: 'load_grain',
+    },
+  },
+  glodklo: {
+    name: 'tiger_raider',
+    atlasUrl: tigerRaiderAtlasUrl,
+    baseUrl: tigerRaiderBaseUrl,
+    maskUrl: tigerRaiderMaskUrl,
+  },
+  gnistkastare: {
+    name: 'tiger_thrower',
+    atlasUrl: tigerThrowerAtlasUrl,
+    baseUrl: tigerThrowerBaseUrl,
+    maskUrl: tigerThrowerMaskUrl,
   },
 };

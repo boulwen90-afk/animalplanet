@@ -41,6 +41,9 @@ export const UNIT_VISUALS: Record<UnitType, { shape: 'circle' | 'square'; radius
   samlare: { shape: 'circle', radius: 9 },
   ramkrigare: { shape: 'square', radius: 11 },
   ramkastare: { shape: 'square', radius: 10 },
+  strovare: { shape: 'circle', radius: 9 },
+  glodklo: { shape: 'square', radius: 11 },
+  gnistkastare: { shape: 'square', radius: 10 },
 };
 
 /**
@@ -65,6 +68,10 @@ export const CHARACTER_VISUALS: Partial<
   samlare: { height: 34, halfWidth: 11, selectionWidth: 34, shadowScale: 0.84 },
   ramkrigare: { height: 41, halfWidth: 13, selectionWidth: 40, shadowScale: 1 },
   ramkastare: { height: 40, halfWidth: 12, selectionWidth: 38, shadowScale: 0.95 },
+  // The tigers stand a tenth taller than the bears and are narrower.
+  strovare: { height: 37, halfWidth: 10, selectionWidth: 34, shadowScale: 0.84 },
+  glodklo: { height: 45, halfWidth: 12, selectionWidth: 40, shadowScale: 1 },
+  gnistkastare: { height: 44, halfWidth: 11, selectionWidth: 38, shadowScale: 0.95 },
 };
 
 /**
@@ -100,19 +107,39 @@ export const BUILDING_VISUALS: Record<BuildingType, { wallHeight: number; label:
   port: { wallHeight: 34, label: 'G' },
   ortstuga: { wallHeight: 46, label: 'Ö' },
   bytesbod: { wallHeight: 44, label: 'H' },
+  // The tigers' buildings have the shapes of the bears', and so their heights.
+  glodhov: { wallHeight: 84, label: 'S' },
+  djungelgomma: { wallHeight: 48, label: 'V' },
+  klohall: { wallHeight: 62, label: 'K' },
+  lya: { wallHeight: 46, label: 'I' },
+  fruktlund: { wallHeight: 6, label: 'O' },
+  fiskebrygga: { wallHeight: 44, label: 'F' },
+  bambutorn: { wallHeight: 96, label: 'T' },
+  glodhard: { wallHeight: 48, label: 'M' },
+  kastgard: { wallHeight: 46, label: 'B' },
+  bambuvall: { wallHeight: 26, label: 'P' },
+  bambuport: { wallHeight: 34, label: 'G' },
+  balsamhydda: { wallHeight: 46, label: 'Ö' },
+  bytestalt: { wallHeight: 44, label: 'H' },
 };
 
 /**
  * How far above the ground a building that shoots lets go of what it
  * shoots, in pixels: the platform of a watchtower.
  */
-export const MUZZLE_HEIGHT: Partial<Record<BuildingType, number>> = { vakttorn: 72 };
+export const MUZZLE_HEIGHT: Partial<Record<BuildingType, number>> = {
+  vakttorn: 72,
+  bambutorn: 72,
+};
 
 /**
  * How far above the ground a unit that throws lets go of what it throws, in
  * pixels: the hand of a javelin thrower, stretched out at the height of its head.
  */
-export const THROW_HEIGHT: Partial<Record<UnitType, number>> = { ramkastare: 34 };
+export const THROW_HEIGHT: Partial<Record<UnitType, number>> = {
+  ramkastare: 34,
+  gnistkastare: 37,
+};
 
 /**
  * A unit standing behind a building is drawn on top of it, this solid, so

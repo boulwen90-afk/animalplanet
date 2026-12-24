@@ -30,7 +30,7 @@ interface Atlas {
 const read = (name: string) =>
   JSON.parse(readFileSync(`assets/buildings/${name}/${name}.json`, 'utf8')) as Atlas;
 
-/** The buildings of the bears, and the lowest roof the size standard allows, in tile widths. */
+/** The buildings of the bears and the tigers, and the lowest roof the size standard allows, in tile widths. */
 const BUILDINGS: { name: string; building: BuildingType; sizeClass: string; tileWidths: number }[] =
   [
     // A field is ground, not a house: the standard asks no height of it.
@@ -44,6 +44,17 @@ const BUILDINGS: { name: string; building: BuildingType; sizeClass: string; tile
     { name: 'bear_trade', building: 'bytesbod', sizeClass: 'small', tileWidths: 1.0 },
     { name: 'bear_barracks', building: 'krigshall', sizeClass: 'large', tileWidths: 1.4 },
     { name: 'bear_main', building: 'storide', sizeClass: 'main', tileWidths: 1.8 },
+    // The tigers' buildings have the shapes of the bears', in the tigers' colours.
+    { name: 'tiger_field', building: 'fruktlund', sizeClass: 'plot', tileWidths: 0 },
+    { name: 'tiger_den', building: 'lya', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'tiger_fishery', building: 'fiskebrygga', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'tiger_storage', building: 'djungelgomma', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'tiger_forge', building: 'glodhard', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'tiger_range', building: 'kastgard', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'tiger_herbhut', building: 'balsamhydda', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'tiger_trade', building: 'bytestalt', sizeClass: 'small', tileWidths: 1.0 },
+    { name: 'tiger_barracks', building: 'klohall', sizeClass: 'large', tileWidths: 1.4 },
+    { name: 'tiger_main', building: 'glodhov', sizeClass: 'main', tileWidths: 1.8 },
   ];
 
 describe.each(BUILDINGS)('the $name atlas', ({ name, building, sizeClass, tileWidths }) => {
@@ -76,6 +87,8 @@ describe.each(BUILDINGS)('the $name atlas', ({ name, building, sizeClass, tileWi
 const WALLS: { name: string; building: BuildingType; variants: string[] }[] = [
   { name: 'bear_wall', building: 'palissad', variants: ['x', 'y', 'block'] },
   { name: 'bear_gate', building: 'port', variants: ['x', 'y'] },
+  { name: 'tiger_wall', building: 'bambuvall', variants: ['x', 'y', 'block'] },
+  { name: 'tiger_gate', building: 'bambuport', variants: ['x', 'y'] },
 ];
 
 describe.each(WALLS)('the $name atlas', ({ name, building, variants }) => {
@@ -175,6 +188,7 @@ describe('the pictures and the building types', () => {
       ...BUILDINGS,
       ...WALLS,
       { name: 'bear_tower', building: 'vakttorn' },
+      { name: 'tiger_tower', building: 'bambutorn' },
     ];
     expect(drawn.map((entry) => entry.building).sort()).toEqual(Object.keys(BUILDING_DEFS).sort());
     expect(Object.keys(BUILDING_ART).sort()).toEqual(Object.keys(BUILDING_DEFS).sort());

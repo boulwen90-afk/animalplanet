@@ -1,0 +1,39 @@
+# How the tigers build: the same shapes as the bears, for now, in the
+# colours of Bärnstensdjungeln: walls of pale bamboo on sandstone footings
+# under roofs the colour of amber. (Not red tile: red is a team colour, and
+# a red roof made a blue side's buildings look like the enemy's.) The team
+# colour sits where it does on the bears'.
+shapes = "bear"   # the race whose building descriptions these are built from
+
+# The building in the game that each of those descriptions is, for the tigers.
+[game_buildings]
+main = "glodhov"
+storage = "djungelgomma"
+barracks = "klohall"
+den = "lya"
+field = "fruktlund"
+fishery = "fiskebrygga"
+tower = "bambutorn"
+forge = "glodhard"
+range = "kastgard"
+wall = "bambuvall"
+gate = "bambuport"
+herbhut = "balsamhydda"
+trade = "bytestalt"
+
+# These take the place of the same colours in the bears' style; a colour not
+# named here is the bears'. A building's own colours still come last.
+[colors]
+stone = "#a89878"
+stone_light = "#c4b596"
+stone_dark = "#7d6f55"
+timber = "#cdb86e"
+timber_mid = "#b39d56"
+timber_dark = "#7f6c38"
+timber_new = "#ece0b0"
+roof = "#d07a24"
+roof_dark = "#a55c18"
+iron = "#4a3f36"
+door = "#6b3a22"
+log = "#b39d56"
+log_end = "#f0e6bc"

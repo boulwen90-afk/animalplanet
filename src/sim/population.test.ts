@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDING_DEFS, type BuildingType } from '../data/buildings';
+import { BUILDING_DEFS } from '../data/buildings';
+import { RACES } from '../data/races';
 import { POPULATION_CONFIG } from '../data/population';
 import { UNIT_DEFS, type UnitType } from '../data/units';
 import { applyCommand } from './commands';
@@ -72,7 +73,7 @@ describe('the data', () => {
     const cost = BUILDING_DEFS.ide.cost;
     expect(cost).toEqual({ wood: 30 });
     // Apart from the pieces of a wall, which are bought many at a time.
-    const others = (Object.keys(BUILDING_DEFS) as BuildingType[]).filter(
+    const others = RACES.bear.buildings.filter(
       (type) =>
         type !== 'ide' &&
         BUILDING_DEFS[type].buildTime > 0 &&

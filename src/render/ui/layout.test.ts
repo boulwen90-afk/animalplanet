@@ -4,6 +4,7 @@ import {
   hudButtonRects,
   rectContains,
   resourceBarRect,
+  START_SCREEN,
   startScreenLayout,
   loadingLayout,
 } from './layout';
@@ -93,8 +94,8 @@ describe('startScreenLayout', () => {
   });
 
   it('puts the start button beside the levels on a screen too low to stack them', () => {
-    // A phone held sideways, where the text takes 180 of the 390 pixels.
-    const layout = startScreenLayout(844, 390, 180);
+    // A phone held sideways, where the text takes 140 of the 390 pixels.
+    const layout = startScreenLayout(844, 390, 140);
     const [first, , third] = layout.levels;
     expect(layout.button.x).toBeGreaterThanOrEqual(third!.x + third!.width + 8);
     expect(layout.button.x + layout.button.width).toBeLessThanOrEqual(844 - 16);
@@ -104,7 +105,7 @@ describe('startScreenLayout', () => {
     }
     expect(layout.levelTitle.x).toBe((first!.x + third!.x + third!.width) / 2);
     expect(layout.levelTitle.y).toBeLessThan(first!.y);
-    expect(layout.levelTitle.y).toBeGreaterThan(layout.body.y + 180);
+    expect(layout.levelTitle.y).toBeGreaterThan(layout.body.y + 140);
     // The map stands first in the row, centred on it like the levels.
     expect(layout.map.x + layout.map.width + 8).toBeLessThanOrEqual(first!.x);
     expect(layout.map.y + layout.map.height / 2).toBe(layout.button.y + layout.button.height / 2);
@@ -118,7 +119,8 @@ describe('startScreenLayout', () => {
   });
 
   it('stacks them again where there is height for it', () => {
-    const layout = startScreenLayout(844, 600, 180);
+    const layout = startScreenLayout(844, 640, 180);
+    expect(layout.overflow).toBe(0);
     expect(layout.button.y).toBeGreaterThanOrEqual(layout.levels[0]!.y + 44);
     expect(layout.button.x).toBe(322);
   });
@@ -126,12 +128,13 @@ describe('startScreenLayout', () => {
   it.each([
     [1280, 720, 120],
     [390, 844, 260],
-    [320, 568, 280],
+    [320, 568, 204],
   ])(
     'puts the map between the text and the levels on a %i×%i screen',
     (width, height, bodyHeight) => {
       const layout = startScreenLayout(width, height, bodyHeight);
       const { map, mapTitle, levels } = layout;
+      expect(layout.overflow).toBe(0);
       // Centred, wide enough for the longest name and high enough for a finger.
       expect(map.x + map.width / 2).toBe(width / 2);
       expect(map.width).toBeGreaterThanOrEqual(180);
@@ -150,10 +153,60 @@ describe('startScreenLayout', () => {
     },
   );
 
+  it.each([
+    [1280, 720, 120],
+    [390, 844, 260],
+    [320, 568, 204],
+    [844, 390, 140],
+    [667, 375, 140],
+  ])(
+    'puts the two clans side by side between the text and the map on a %i×%i screen',
+    (width, height, bodyHeight) => {
+      const layout = startScreenLayout(width, height, bodyHeight);
+      const [own, enemy] = layout.clans;
+      expect(layout.overflow).toBe(0);
+      // The same size, on one row, the player's own to the left, centred together.
+      expect(enemy.y).toBe(own.y);
+      expect(enemy.width).toBe(own.width);
+      expect(enemy.x).toBe(own.x + own.width + 8);
+      // (To the nearest pixel, on a screen an odd number of pixels wide.)
+      expect(Math.abs(own.x + (2 * own.width + 8) / 2 - width / 2)).toBeLessThanOrEqual(0.5);
+      // Wide enough for the longest name and high enough for a finger, and on the screen.
+      expect(own.width).toBeGreaterThanOrEqual(140);
+      expect(own.height).toBeGreaterThanOrEqual(44);
+      expect(own.x).toBeGreaterThanOrEqual(16);
+      expect(enemy.x + enemy.width).toBeLessThanOrEqual(width - 16);
+      // Under the text, each under a heading of its own, and above the heading of the map.
+      const [ownTitle, enemyTitle] = layout.clanTitles;
+      expect(ownTitle.x).toBe(own.x + own.width / 2);
+      expect(enemyTitle.x).toBe(enemy.x + enemy.width / 2);
+      expect(enemyTitle.y).toBe(ownTitle.y);
+      expect(ownTitle.y).toBeGreaterThan(layout.body.y + bodyHeight + 8);
+      expect(ownTitle.y).toBeLessThan(own.y);
+      expect(own.y).toBeGreaterThanOrEqual(layout.body.y + bodyHeight + 8 + 24);
+      expect(layout.mapTitle.y).toBeGreaterThan(own.y + own.height);
+      expect(layout.button.y + layout.button.height).toBeLessThanOrEqual(height - 12);
+    },
+  );
+
+  it('says how much too high it all is, where the text is too long for the screen', () => {
+    // The smallest phone held upright, with the text at its usual size: 280 pixels.
+    expect(startScreenLayout(320, 568, 280).overflow).toBe(72);
+    // The same text in smaller letters fits.
+    expect(startScreenLayout(320, 568, 208).overflow).toBe(0);
+    expect(startScreenLayout(320, 568, 209).overflow).toBe(1);
+    // A phone held sideways.
+    expect(startScreenLayout(667, 375, 180).overflow).toBe(38);
+    expect(startScreenLayout(667, 375, 142).overflow).toBe(0);
+    expect(startScreenLayout(1280, 720, 120).overflow).toBe(0);
+    // The text is drawn in the largest size that fits, down to 12 pixels.
+    expect(START_SCREEN.textSizes).toEqual([16, 15, 14, 13, 12]);
+  });
+
   it('leaves less room between the parts on a screen too low for the usual 20 pixels', () => {
-    // The smallest phone held upright: the text takes 280 of the 568 pixels.
+    // The smallest phone held upright: the text takes 204 of the 568 pixels.
     const roomy = startScreenLayout(390, 844, 260);
-    const tight = startScreenLayout(320, 568, 280);
+    const tight = startScreenLayout(320, 568, 204);
     expect(roomy.button.y - (roomy.levels[0]!.y + 44)).toBe(20);
     const gap = tight.button.y - (tight.levels[0]!.y + 44);
     expect(gap).toBeGreaterThanOrEqual(8);
@@ -162,8 +215,11 @@ describe('startScreenLayout', () => {
   });
 
   it('narrows map, levels and start button to fit one row on a narrower phone held sideways', () => {
-    const layout = startScreenLayout(667, 375, 180);
+    const layout = startScreenLayout(667, 375, 140);
     const [first, , third] = layout.levels;
+    // The title is smaller on a low screen: a ninth of its height.
+    expect(layout.title.size).toBe(41);
+    expect(startScreenLayout(1280, 720, 120).title.size).toBe(48);
     expect(first!.width).toBe(90);
     expect(layout.button.width).toBe(120);
     expect(layout.map.width).toBeGreaterThanOrEqual(180);

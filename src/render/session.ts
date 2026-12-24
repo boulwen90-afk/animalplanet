@@ -1,5 +1,6 @@
 import { DIFFICULTIES, type Difficulty } from '../data/ai';
 import { toMapName, type MapName } from '../data/maps';
+import { toRaceName, type RaceName } from '../data/races';
 import { parseSeed } from '../sim/rng';
 
 /**
@@ -12,6 +13,8 @@ const RESTART_KEY = 'animalplanet.restart';
 const LEVEL_KEY = 'animalplanet.level';
 const MAP_KEY = 'animalplanet.map';
 const SEED_KEY = 'animalplanet.seed';
+const RACE_KEY = 'animalplanet.race';
+const ENEMY_KEY = 'animalplanet.enemy';
 
 /** The level with a name, or undefined if there is none with it. */
 export function toDifficulty(name: string | null): Difficulty | undefined {
@@ -57,6 +60,31 @@ export function rememberedMap(): MapName | undefined {
     return toMapName(window.sessionStorage.getItem(MAP_KEY));
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Remembers the clans the player chose, their own and the opponent's, for
+ * as long as the tab is open, so that the next match is between the same two.
+ */
+export function rememberRaces(own: RaceName, enemy: RaceName): void {
+  try {
+    window.sessionStorage.setItem(RACE_KEY, own);
+    window.sessionStorage.setItem(ENEMY_KEY, enemy);
+  } catch {
+    // Without session storage the next game is between the usual clans.
+  }
+}
+
+/** The clans the player chose last in this tab, if any. */
+export function rememberedRaces(): { own: RaceName | undefined; enemy: RaceName | undefined } {
+  try {
+    return {
+      own: toRaceName(window.sessionStorage.getItem(RACE_KEY)),
+      enemy: toRaceName(window.sessionStorage.getItem(ENEMY_KEY)),
+    };
+  } catch {
+    return { own: undefined, enemy: undefined };
   }
 }
 

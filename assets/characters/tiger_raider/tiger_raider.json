@@ -5968,7 +5968,7 @@
    "sizeClass": "warrior",
    "height": 38.72,
    "scale": 0.8171,
-   "speed": 2.8
+   "speed": 2.9
   },
   "loopsPerSecondRange": [
    1.8,
@@ -5998,7 +5998,7 @@
     "fps": 16.0,
     "loop": true,
     "distance": 1.1925,
-    "loopsPerSecond": 2.348
+    "loopsPerSecond": 2.432
    },
    "attack": {
     "frames": 10,

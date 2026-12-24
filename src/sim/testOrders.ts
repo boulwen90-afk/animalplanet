@@ -1,4 +1,5 @@
-import { BUILDING_DEFS, type BuildingType } from '../data/buildings';
+import { BUILDING_DEFS, type BuildingDef, type BuildingType } from '../data/buildings';
+import { RACE_NAMES, RACES, type RaceName } from '../data/races';
 import { RESOURCE_TYPES } from '../data/resources';
 import { UNIT_DEFS, type UnitType } from '../data/units';
 import { UPGRADE_TYPES } from '../data/upgrades';
@@ -27,23 +28,59 @@ import { canPlaceBuilding } from './systems/construction';
  * are untouched.
  */
 
-const BUILDINGS = (Object.keys(BUILDING_DEFS) as BuildingType[]).filter(
-  (type) => BUILDING_DEFS[type].buildTime > 0,
-);
-const UNITS = Object.keys(UNIT_DEFS) as UnitType[];
+/**
+ * What a scripted player of a race works with: the types of its own race,
+ * picked by what they do, so that a player of any race has a use for every
+ * kind of order.
+ */
+interface Kit {
+  /** The buildings the race's workers can build. */
+  buildings: BuildingType[];
+  units: UnitType[];
+  /** What the player has from the start besides its main building. */
+  starting: BuildingType[];
+  housing: BuildingType;
+  wall: BuildingType;
+  soldier: UnitType;
+  thrower: UnitType;
+}
 
-/** What each scripted player has from the start besides its main building, so that every kind of order has a use. */
-const STARTING_BUILDINGS: readonly BuildingType[] = [
-  'ide',
-  'ide',
-  'ide',
-  'krigshall',
-  'smedja',
-  'odling',
-  'kastbana',
-  'bytesbod',
-  'ortstuga',
-];
+function kitOf(race: RaceName): Kit {
+  const own = RACES[race];
+  const buildings = (Object.keys(BUILDING_DEFS) as BuildingType[]).filter(
+    (type) => own.buildings.includes(type) && BUILDING_DEFS[type].buildTime > 0,
+  );
+  const units = (Object.keys(UNIT_DEFS) as UnitType[]).filter((type) => own.units.includes(type));
+  const building = (fits: (def: BuildingDef) => boolean) =>
+    buildings.find((type) => fits(BUILDING_DEFS[type]))!;
+  const isSoldier = (type: UnitType) => UNIT_DEFS[type].aggroRadius > 0;
+  const isThrower = (type: UnitType) => UNIT_DEFS[type].ranged !== undefined;
+  const housing = building((def) => def.housing > 0 && def.trains.length === 0 && !def.dropoff);
+  return {
+    buildings,
+    units,
+    starting: [
+      housing,
+      housing,
+      housing,
+      building((def) => def.trains.some((unit) => isSoldier(unit) && !isThrower(unit))),
+      building((def) => def.researches !== undefined),
+      building((def) => def.work !== undefined && def.walkable),
+      building((def) => def.trains.some(isThrower)),
+      building((def) => def.trades !== undefined),
+      building((def) => def.heals !== undefined),
+    ],
+    housing,
+    wall: building((def) => def.wall === 'segment'),
+    soldier: units.find((type) => isSoldier(type) && !isThrower(type))!,
+    thrower: units.find(isThrower)!,
+  };
+}
+
+const KITS = Object.fromEntries(RACE_NAMES.map((race) => [race, kitOf(race)])) as Record<
+  RaceName,
+  Kit
+>;
 
 /** Puts a finished building on the first place near a point where it can stand, with room around it. */
 function raiseNear(state: GameState, type: BuildingType, owner: PlayerId, near: Point): void {
@@ -63,10 +100,11 @@ function raiseNear(state: GameState, type: BuildingType, owner: PlayerId, near: 
  * Gives both sides a stock, a small base and a few soldiers, so that the
  * scripted players have something to do with every kind of order.
  */
-export function prepared(seed: number): GameState {
-  const state = createGame(seed, undefined, undefined, { ai: [] });
+export function prepared(seed: number, races?: readonly RaceName[]): GameState {
+  const state = createGame(seed, undefined, undefined, { ai: [], races });
   state.map.startPositions.forEach((home, index) => {
-    for (const type of STARTING_BUILDINGS) raiseNear(state, type, index as PlayerId, home);
+    const kit = KITS[state.players[index]!.race];
+    for (const type of kit.starting) raiseNear(state, type, index as PlayerId, home);
   });
   const taken = new Set<number>();
   for (const unit of state.entities.filter(isUnit)) {
@@ -76,15 +114,10 @@ export function prepared(seed: number): GameState {
     side.resources = { food: 4000, wood: 4000 };
     const home = state.entities.find((e): e is Building => isBuilding(e) && e.owner === index)!;
     const tiles = nearestFreeTiles(buildPathGrid(state), [buildingFrontTile(home)], 9, taken);
+    const kit = KITS[state.players[index]!.race];
     tiles.forEach((tile, i) => {
       taken.add(tile.y * state.map.width + tile.x);
-      createUnit(
-        state,
-        i % 3 === 2 ? 'ramkastare' : 'ramkrigare',
-        index as PlayerId,
-        tile.x,
-        tile.y,
-      );
+      createUnit(state, i % 3 === 2 ? kit.thrower : kit.soldier, index as PlayerId, tile.x, tile.y);
     });
   });
   return state;
@@ -102,6 +135,7 @@ export function scriptedOrder(
   rng: RngState,
   player: PlayerId,
 ): Command | undefined {
+  const kit = KITS[state.players[player]!.race];
   const mine = state.entities.filter((entity) => entity.owner === player);
   const units = mine.filter(isUnit).filter((unit) => !hasSurrendered(unit));
   const buildings = mine.filter(isBuilding);
@@ -139,7 +173,8 @@ export function scriptedOrder(
     case 4: {
       const building = fitting((b) => b.complete && BUILDING_DEFS[b.type].trains.length > 0);
       const trains = BUILDING_DEFS[building.type].trains;
-      const unit = trains.length > 0 && nextFloat(rng) < 0.8 ? pick(rng, trains) : pick(rng, UNITS);
+      const unit =
+        trains.length > 0 && nextFloat(rng) < 0.8 ? pick(rng, trains) : pick(rng, kit.units);
       return { type: 'train', player, buildingId: building.id, unit };
     }
     case 5: {
@@ -162,7 +197,7 @@ export function scriptedOrder(
         player,
         unitIds: ids(workers, 0.3),
         // Housing often: without room nothing can be trained.
-        building: nextFloat(rng) < 0.3 ? 'ide' : pick(rng, BUILDINGS),
+        building: nextFloat(rng) < 0.3 ? kit.housing : pick(rng, kit.buildings),
         ...near(home, 9),
       };
     case 10: {
@@ -172,7 +207,7 @@ export function scriptedOrder(
         type: 'buildLine',
         player,
         unitIds: ids(workers, 0.3),
-        building: 'palissad',
+        building: kit.wall,
         fromX: from.x,
         fromY: from.y,
         toX: to.x,

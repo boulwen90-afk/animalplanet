@@ -47,9 +47,10 @@ describe('the data', () => {
     expect(TOWER.sight).toBeGreaterThan(ATTACK.range);
   });
 
-  it('is the only building that shoots', () => {
+  it('is the only building that shoots, with the Bambutorn of the tigers, which shoots the same', () => {
     const shooters = Object.entries(BUILDING_DEFS).filter(([, def]) => def.attack !== undefined);
-    expect(shooters.map(([type]) => type)).toEqual(['vakttorn']);
+    expect(shooters.map(([type]) => type)).toEqual(['vakttorn', 'bambutorn']);
+    expect(BUILDING_DEFS.bambutorn.attack).toEqual(ATTACK);
   });
 });
 

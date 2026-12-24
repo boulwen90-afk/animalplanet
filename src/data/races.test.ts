@@ -8,8 +8,8 @@ const ALL_UNITS = Object.keys(UNIT_DEFS) as UnitType[];
 const ALL_BUILDINGS = Object.keys(BUILDING_DEFS) as BuildingType[];
 
 describe('the races', () => {
-  it('are the bears alone so far, with the start the game has always had', () => {
-    expect(RACE_NAMES).toEqual(['bear']);
+  it('are the bears and the tigers; the bears have the start the game has always had', () => {
+    expect(RACE_NAMES).toEqual(['bear', 'tiger']);
     expect(Object.keys(RACES)).toEqual([...RACE_NAMES]);
     expect(DEFAULT_RACE).toBe('bear');
     expect(RACES.bear.start).toBe(START_CONFIG);

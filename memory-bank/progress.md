@@ -20,13 +20,20 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   uppgraderingarna Stenmur och Stentorn i Smedjan. Palissad och Port får
   dubbelt liv och 2 i rustning, Vakttornet 800 liv, 12 i skada och 7 i
   räckvidd, och alla tre ritas i sten. Mergad (pull request 32)
-- **Senaste ändring (2026-12-24):** fas F2, försvarsfasens andra del:
+- **Ändring 2026-12-24:** fas F2, försvarsfasens andra del:
   byggnaderna Örtstuga (läker egna enheter inom 4 rutor med 2 liv per
   sekund) och Bytesbod (byter 100 trä mot 50 mat och tvärtom).
-  Försvarsfasen är därmed klar. Se "Efter MVP:n". Om den är mergad står
-  i GitHub
-- **Nästa fas är R1, tigrarna.** Den är inte påbörjad och börjar med ett
-  namnförslag som användaren godkänner
+  Försvarsfasen är därmed klar. Mergad (pull request 33)
+- **Senaste ändring (2026-12-24):** fas R1a, tigrarna går att spela:
+  klanen Glödklorna med tre enheter (Strövare, Glödklo, Gnistkastare)
+  och tretton byggnader, och val av egen klan och motståndare på
+  startskärmen. Se "Efter MVP:n". Om den är mergad står i GitHub
+- **Godkänt av användaren 2026-12-24** ("Kör som rekommenderas"):
+  tigrarnas namn; motsvarigheter till Örtstuga och Bytesbod med samma
+  värden; samma fem uppgraderingar; björnarnas former i tigrarnas
+  färger; och uppdelningen av R1 i R1a (går att spela) och R1b (balans)
+- **Nästa fas är R1b, balansen mellan tigrar och björnar.** Inte
+  påbörjad. En första mätning står under fas R1a
 - **Godkänt av användaren 2026-12-24** ("Ja på allt, merga och kör
   försvarsfasen"): Stenmur och Stentorn som uppgraderingar i Smedjan
   utan ny resurs, med tabellens värden; de nya byggnaderna Örtstuga
@@ -54,10 +61,8 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   antingen–eller, och "ja" läser jag som min rekommendation, björnarnas
   former i tigrarnas färger och med tigrarnas sigill till att börja
   med. Frågan vad "etc" avser besvarades senare samma dag, se ovan
-- **Nästa fas:** F2, Örtstuga och Bytesbod. Inte påbörjad. Pris, liv,
-  storlek och byggtid för de två byggnaderna är inte föreslagna än och
-  behöver godkännas först. Därefter R1, tigrarna, som börjar med ett
-  förslag på namn för tigrarnas enheter och byggnader
+- **Ordningen därefter**, som godkänd: R1b (balans), R2 (tigrarnas
+  bakhåll), R3, R4 och B2, alla före fas M3
 - **Mergat 2026-11-18:** prestandafasen (pull request 29), med CI i
   Playwrights avbild
 - **Multiplayer:** planen sist i `implementation-plan.md` är godkänd av
@@ -913,6 +918,223 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas R1a: tigrarna går att spela (2026-12-24)
+
+Fas R1 började med ett namnförslag för tigrarnas enheter och byggnader
+och fyra punkter till. Användaren svarade **"Kör som rekommenderas"**,
+och det godkände: namnen; att tigrarna får motsvarigheter till Örtstuga
+och Bytesbod med samma värden; samma fem uppgraderingar med samma namn
+och värden; björnarnas former i tigrarnas färger med tigrarnas sigill
+och lagfärgen kvar på detaljerna; och uppdelningen i **R1a** (tigrarna
+går att spela) och **R1b** (balansen mot björnarna). Det här är R1a.
+Enheternas värden var godkända sedan förut (tabellen "Tigrarna,
+startvärden" i `implementation-plan.md`).
+
+**Skärmdumpar** (frö 3): `docs/screenshots/tigrar-r1a-startskarm.png`
+(1280×720: startskärmen med "Din klan: tigrar" över knappen "Glödklorna
+›" och "Motståndare: björnar" över "Järnramarna ›", och texten "bygg en
+Klohall och träna Glödklor"), `tigrar-r1a-bas.png` (en tigerbas med
+Klohall, Kastgård, Glödhärd, Lya, Djungelgömma, Balsamhydda, Bytestält,
+Fruktlund, Bambutorn, Bambuvall med Bambuport, fyra Glödklor och tre
+Gnistkastare), `tigrar-r1a-klohall.png` (Klohallen markerad: "Liv
+525/525" och knappen "Träna Glödklo") och `tigrar-r1a-byggmeny.png` (en
+Strövares byggmeny). Startskärmen på telefon:
+`tigrar-r1a-mobil-startskarm.png` (390×844),
+`tigrar-r1a-liten-startskarm.png` (320×568, texten i mindre bokstäver)
+och `tigrar-r1a-liggande-startskarm.png` (667×375).
+
+**Vad som är gjort**
+
+- **Tre enheter:** Strövare, Glödklo och Gnistkastare, med de godkända
+  värdena. Pris, träningstid, synfält och allt annat är björnarnas.
+- **Tretton byggnader**, en för var och en av björnarnas, med samma
+  pris, byggtid, storlek och funktion och 75 % av livet.
+- **Bilder:** två nya figurer (tigerarbetaren och tigerkastaren, samma
+  rigg och animationer som björnarnas på tigerns kropp) och den
+  tigerkrigare som fanns sedan förut, nu med gången anpassad till 2,9
+  rutor/s. Tretton byggnadsatlaser i tigrarnas färger: ljus bambu,
+  sandsten och bärnstensfärgade tak, med tigersigill. Mur, port och torn
+  har också sina stenbilder för Stenmur och Stentorn.
+- **Val av klan och motståndare på startskärmen:** två knappar som
+  bläddrar, med en rubrik över var och en som säger vilket djur klanen
+  är. Texten överst nämner den valda klanens kasern och soldat och
+  motståndarens huvudbyggnad. Valet ligger kvar i fliken.
+- **Datorspelaren spelar tigrar** utan ändring: den väljer byggnader
+  efter vad de gör, bland sin egen ras.
+- **Adressparametrar:** `?race=tiger` och `?enemy=tiger`.
+- **Långa namn på knappar ritas mindre**, så att de stannar på knappen
+  (se punkt 14 nedan).
+
+**Avstämning mot det godkända, punkt för punkt**
+
+| Godkänt | Utfall |
+|---|---|
+| Namn: Strövare, Glödklo, Gnistkastare | Gjort |
+| Namn på de tretton byggnaderna (Glödhov, Djungelgömma, Klohall, Lya, Fruktlund, Fiskebrygga, Bambutorn, Glödhärd, Kastgård, Bambuvall, Bambuport, Balsamhydda, Bytestält) | Gjort |
+| Strövare: 30 liv, 3,0 rutor/s, 3 i skada, samma pris | Gjort |
+| Glödklo: 70 liv, 2,9 rutor/s, 13 i skada, ingen rustning, ett slag per 1,0 s | Gjort |
+| Gnistkastare: 45 liv, 2,6 rutor/s, 9 per kast, räckvidd 6 | Gjort |
+| Byggnader: 75 % av björnarnas liv, samma priser | Gjort. Halva poäng avrundas uppåt: Fiskebrygga, Balsamhydda och Bytestält 263 (262,5), Bambuvall 188 (187,5) |
+| Motsvarigheter till Örtstuga och Bytesbod med samma värden | Gjort: Balsamhyddan läker 2 liv/s inom 4 rutor, Bytestältet byter 100 mot 50. **Min tolkning:** "samma värden" gäller det de gör och kostar; livet följer regeln 75 % som för alla tigrarnas byggnader (263 mot 350) |
+| Samma fem uppgraderingar, samma namn och värden | Gjort: Glödhärden har Smedjans fem knappar, och uppgraderingarna gäller tigrarnas enheter och byggnader |
+| Björnarnas former i tigrarnas färger | Gjort |
+| Bambugula väggar | Gjort |
+| Tegelröda tak | **Avviker:** taken är bärnstensfärgade (orange). Se punkt 1 nedan |
+| Tigrarnas sigill | Gjort |
+| Lagfärgen kvar på detaljerna | Gjort: nock, vimplar, baner och sköldar |
+| R1a: data | Gjort |
+| R1a: två nya figurer (Strövare, Gnistkastare) | Gjort |
+| R1a: byggnaderna | Gjort, alla tretton |
+| R1a: val av klan på startskärmen | Gjort |
+| R1a: val av motståndare på startskärmen | Gjort |
+| R1b: balansen, 40–60 % vinst för vardera på varje bana | **Inte gjort, det är nästa fas.** En första mätning står nedan |
+
+**Saknas eller är inte gjort**
+
+- **Balansen är inte inställd** (R1b). Första mätningen, två
+  datorspelare på Medel, sex frön och båda sidbyten per bana: tigrarna
+  vann 6 av 12 matcher på Granheden och 4 av 12 på Vindstäppen.
+  Bärnstensdjungeln och Dimsjöarna är inte mätta, och målet gäller
+  tolv frön.
+- **Tigrarnas särdrag bakhåll finns inte** (fas R2).
+- **Tigrarna har inga egna byggnadsformer**, som godkänt.
+- **Ledarens namn och hemvisten syns inte i spelet**, bara klanens och
+  djurets namn. Slutskärmen nämner inte klanerna.
+- **Datorspelaren har ingen egen taktik som tiger.** Den spelar som
+  björn med tigrarnas saker.
+- **Matchen bakom startskärmen** visar de klaner som var valda när
+  sidan laddades. Byter man klan syns det först när man tryckt Starta
+  och sidan laddats om (som för banan).
+- **Hur tigrarna känns att spela mot datorn är inte prövat av en
+  människa.** Testerna visar att allt går att bygga, träna och välja.
+
+**Sådant som det godkända inte sade, som jag har bestämt**
+
+1. **Taken är bärnstensfärgade, inte tegelröda.** Rött är fiendens
+   lagfärg, och med tegelröda tak såg den blå sidans tigerbyggnader ut
+   att vara fiendens (prövat på huvudbyggnaden, förhandsbilden
+   kastades). Säg till om du hellre vill ha en annan färg.
+2. **Djuret står i en rubrik över knappen** ("Din klan: tigrar"), och
+   klanens namn på knappen ("Glödklorna ›"). Bara "Glödklorna" säger
+   inte att det är tigrar.
+3. **Knapparna bläddrar** i stället för att visa alla klaner, som
+   banans knapp. Med fyra raser får en rad knappar inte plats på en
+   telefon.
+4. **Startskärmens text krymper på små skärmar.** Klanraden tar 76 px
+   till. På 320×568 och 667×375 ritas texten därför i 12–15 px i
+   stället för 16, och titeln är högst en niondel av skärmens höjd. På
+   1280×720, 390×844 och 844×390 är texten 16 px som förut.
+5. **Valet laddar om sidan** när det skiljer sig från matchen som
+   väntar, som valet av bana. Start, bilder och datorspelare byggs
+   kring matchens raser.
+6. **Tigrarna är egna typer i datan** (`glodklo`), skrivna som en kopia
+   av björnens typ med skillnaderna utskrivna. Ändras till exempel
+   priset på Ramkrigaren följer Glödklon med tills någon bestämmer
+   annat.
+7. **Texten "Ingen plats – bygg en Lya"** har rätt artikel ("en Lya",
+   "ett Ide").
+8. **"Glödklor" i flertal** på startskärmen och i Klohallens
+   beskrivning.
+9. **En match mellan björnar laddar inga tigerbilder.** En match med
+   tigrar laddar 7,6 MB till (figurerna 6,0 MB, byggnaderna 1,6 MB).
+10. **Tigrarnas figurer är en tiondel högre än björnarnas** (som
+    tigerkrigaren redan var) och har egna mått för klick, livstapel och
+    skugga.
+11. **De skriptade testspelarna väljer nu bland sin egen ras typer.**
+    Med björnar ger det samma matcher som förut, steg för steg (se
+    testerna).
+12. **Figurpipelinen:** en enhet som två raser delar har rasens
+    skillnader (namn i spelet, fart) under `[race.tiger]` i enhetens
+    fil, och en ras kan bygga en annan ras byggnadsbeskrivningar i egna
+    färger (`shapes = "bear"` i `buildings/tiger/style.toml`). Björnarnas
+    atlaser är inte ombyggda och är oförändrade.
+13. **Sjutton gamla enhetstester och ett gammalt webbläsartest är
+    ändrade**, alla för att de räknade med en enda ras eller med
+    startskärmen utan klanknappar ("den enda byggnaden som skjuter",
+    byggmenyns innehåll, startskärmens mått, och testet som klickar på
+    enheter bakom startskärmen och ska undvika dess knappar). Inget test
+    är borttaget eller avstängt.
+14. **Ett långt namn på en kommandoknapp ritas mindre**, som sämst 75 %
+    av storleken, på samma sätt som knappens beskrivningsrad redan
+    gjorde. Jag såg på skärmdumpen att "Bygg Djungelgömma" stack ut 16
+    px över knappens kant: namnet är 151 px brett och knappen har rum
+    för 135 på en dator och 120 på en 320 px bred telefon. Björnarnas
+    namn fick plats, så namnraden hade ingen sådan regel. Ett nytt
+    webbläsartest mäter varje byggknapp för båda klanerna på tre
+    skärmstorlekar.
+
+**Ett fel som testerna fångade under arbetet**
+
+Startskärmen visade björnarna som valda fast matchen bakom var mellan
+tigrar, när sidan öppnades med tigrarna ihågkomna. **Grundorsak:**
+startskärmen frågade spelets tillstånd efter raserna, men den skapas
+innan matchen finns, och fick då standardrasen. Ett tryck på Starta
+hade då sparat björnarna och laddat om till fel match. Nu svarar
+`getRace()` och `getEnemyRace()` ur de raser matchen sattes upp med.
+Två webbläsartester håller det (omladdad sida, och `?race=tiger` med
+startskärm).
+
+**Två tester som tog för lång tid med strypt processor**
+
+I den första körningen med processorn strypt 8 gånger gick 227 av 229
+tester igenom; två överskred tidsgränsen på 30 s. **Grundorsaker:**
+mitt nya test för `?race=` och `?enemy=` öppnar spelet fyra gånger
+(31 s strypt), och det gamla testet för Stenmur bygger först en Smedja,
+en mur och en port för hand. Det senare tar 25–26 s strypt både på den
+här grenen och på `main` (mätt två gånger på vardera), så det låg redan
+4 s från gränsen och gick över den när hela sviten kördes; den här
+fasen har inte gjort det långsammare. De två, och de två andra testerna
+i `fortify.spec.ts` som bygger samma bas (22–24 s strypt), har fått
+`test.slow()`, som tredubblar gränsen, på samma sätt som svitens
+övriga långa tester. Inget test är avstängt.
+
+**Mätt**
+
+- En mot en på öppen mark vinner björnen varje spegelduell: Ramkrigare
+  mot Glödklo på 7,3 s med 4 liv kvar, Ramkastare mot Gnistkastare på
+  8,3 s med 15 liv kvar, Samlare mot Strövare på 13,6 s med 10 liv
+  kvar. En Glödklo hinner fram till en Ramkastare och vinner på 6,7 s
+  med 48 liv kvar. Tigrarnas fördel är farten, inte duellen.
+- Fem matcher mellan två datorspelare som björnar (Granheden frö 1 och
+  5, Dimsjöarna 2, Vindstäppen 3, Bärnstensdjungeln 4), en
+  stresskörning och två skriptade matcher slutar på samma steg, med
+  samma vinnare och samma kontrollsumma som på `main` före fasen.
+
+**Tester**
+
+- Lint utan anmärkning. Enhetstester: 1249 av 1249, varav 113 nya
+  (`tigers.test.ts` 34: enheternas värden, byggnadernas motsvarigheter
+  och 75 % liv, namnen, uppgraderingarna, starten, att en sida bara
+  bygger och tränar sin egen ras saker, förlust av Glödhovet,
+  duellerna, datorspelaren som tiger, samma match två gånger för tre
+  par av raser, de skriptade spelarna som tigrar, och att björnarnas
+  skriptade match är den gamla; resten för rasernas data, valet av klan
+  och startskärmens text, startskärmens mått med klanraden på fem
+  skärmstorlekar, de nya figurernas och byggnadernas atlaser, och de
+  gamla testerna för läkning, byte, torn, murar och uppgraderingar, som
+  nu går igenom båda raserna)
+- Webbläsartester (Chromium): 229 av 229, varav 18 nya i
+  `tests/e2e/tigers.spec.ts` (klanknapparna bläddrar och texten följer
+  med; Starta med björnar startar direkt; val av tigrar laddar om till
+  en tigermatch med tigrarnas bilder och ligger kvar efter omladdning;
+  en datorspelare som tiger bygger tigrarnas byggnader; `?race=` och
+  `?enemy=`, också med startskärm och med en okänd ras; byggmenyns tre
+  flikar; en Klohall byggd och en Glödklo tränad med klick; "Ingen
+  plats – bygg en Lya"; valet med finger på en telefon; startskärmen
+  får plats på 320×568, 667×375 och 844×390; och varje byggknapps
+  texter håller sig på knappen för båda klanerna på 1280×720, 390×844
+  och 320×568). Med processorn strypt 8 gånger: 227 av 229 i den första
+  körningen, och efter ändringen ovan går de två berörda filerna
+  igenom, 22 av 22. Firefox och WebKit körs bara i CI.
+- Bygget går igenom, och spelet startar utan konsolfel (även på
+  skärmdumparnas sidor).
+- Kontrollen att testerna fångar fel: med Glödklons skada ändrad till
+  10, Glödhovet ändrat till att träna Samlare, startskärmens text
+  ändrad till att nämna den egna huvudbyggnaden och klanknapparna
+  flyttade upp över sin rubrik faller 13 av de nya enhetstesterna. Med
+  regeln för långa knappnamn borttagen faller tre av de nya
+  webbläsartesterna. Ändringarna är återställda.
 
 ### Fas F2: Örtstuga och Bytesbod (2026-12-24)
 

@@ -3,7 +3,8 @@
 Realtidsstrategispel (RTS) för webbläsaren med isometrisk 2D-vy. Fraktionerna
 är djurraser: talande, upprättgående djur i rustning med sköldar och vapen, i
 en heroisk fantasyvärld (Klomark). MVP:n har en ras (björnar, "Järnramarna")
-mot en enkel AI av samma ras.
+mot en enkel AI av samma ras. Efter MVP:n har tigrarna ("Glödklorna")
+tillkommit; spelaren väljer sin klan och motståndarens på startskärmen.
 
 Allt innehåll ska vara originellt. Använd inga namn, figurer, platser eller
 grafik från andra verk (t.ex. Narnia eller Age of Empires).

@@ -1,13 +1,14 @@
 # The light warrior: a leather harness and wraps instead of plate, a long
 # glaive and a small buckler. Fast and lightly armoured.
-# Built for the tigers. No unit in the game uses it yet.
+# Built for the tigers. In the game: "glodklo".
 name = "raider"
+game_unit = "glodklo"
 size_class = "warrior"   # which height the size standard gives it; see game.toml
 
-# How fast it moves, in tiles a second; the gait is fitted to it. There is no
-# such unit in the game yet, so this is the speed it is meant to have.
+# How fast it moves in the game, in tiles a second: the same number as in
+# src/data/units.ts (a test compares them). The gait is fitted to it.
 [movement]
-speed = 2.8
+speed = 2.9
 
 # The animations this unit is drawn with, from the shared library in animations/.
 [animations]

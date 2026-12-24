@@ -63,6 +63,8 @@ export const GATHER_ACTIVITY: Record<ResourceType, Activity> = { wood: 'chop', f
 export const SITE_ACTIVITY: Partial<Record<BuildingType, Activity>> = {
   odling: 'till',
   fiskehytta: 'fish',
+  fruktlund: 'till',
+  fiskebrygga: 'fish',
 };
 
 /** How a unit raises a building, and how it mends one. */

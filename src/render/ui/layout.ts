@@ -84,16 +84,23 @@ export function alertTop(viewWidth: number): number {
   return fitsBeside ? resourceBarRect(viewWidth).height + 10 : leftmost.y + leftmost.height + 8;
 }
 
-const START_SCREEN = {
+export const START_SCREEN = {
   /** Between the parts of the screen; less, down to `minGap`, where the screen is too low. */
   gap: 20,
   minGap: 8,
   button: { width: 200, minWidth: 120, height: 52 },
   maxTextWidth: 520,
+  /**
+   * The sizes of the text, in pixels, from the usual one down: on a screen
+   * too low for it all, the text is drawn in the largest that fits.
+   */
+  textSizes: [16, 15, 14, 13, 12],
   /** The buttons for the levels, side by side, under a heading `titleHeight` high. */
   level: { width: 112, minWidth: 90, height: 44, gap: 8, titleHeight: 24 },
   /** The button that chooses the map, under a heading as high as that of the levels. */
   map: { width: 200, minWidth: 180, height: 44 },
+  /** The two buttons that choose the clans, side by side: the player's own and the opponent's. */
+  clan: { width: 216, minWidth: 140, height: 44, gap: 8 },
 };
 
 /** Where the start screen puts its title, its text, its map, its levels and its button. */
@@ -102,6 +109,14 @@ export interface StartScreenLayout {
   title: { x: number; y: number; size: number };
   /** Top centre of the text, and the width it wraps at. */
   body: { x: number; y: number; width: number };
+  /** Centres of the headings above the two buttons that choose the clans. */
+  clanTitles: [{ x: number; y: number }, { x: number; y: number }];
+  /**
+   * The two buttons that choose the clans, under the text: the player's
+   * own to the left and the opponent's to the right. A press goes on to
+   * the next clan.
+   */
+  clans: [ScreenRect, ScreenRect];
   /** Centre of the heading above the button that chooses the map. */
   mapTitle: { x: number; y: number };
   /** The button that shows the chosen map; a press goes on to the next one. */
@@ -111,17 +126,25 @@ export interface StartScreenLayout {
   /** One button for each level, from left to right. */
   levels: ScreenRect[];
   button: ScreenRect;
+  /**
+   * How many pixels too high it all is for the screen, with the least room
+   * between the parts: 0 where it fits. The text is the part that can be
+   * made smaller.
+   */
+  overflow: number;
 }
 
 /**
  * The start screen is centred; `bodyHeight` is the height of the wrapped
- * text. Under the text come the button that chooses the map, a row of
+ * text. Under the text come the two buttons that choose the clans, side by
+ * side, then the button that chooses the map, a row of
  * `levelCount` buttons for the levels, and the start button, each under the
  * one before. The levels are narrower on a screen too narrow for their full
  * width. On a screen too low for all of it, such as a phone held sideways,
- * the map, the levels and the start button stand in one row instead, as
- * narrow as they need to be to fit. Where neither fits, the parts are
- * stacked with less room between them.
+ * the map, the levels and the start button stand in one row instead, under
+ * the clans, as narrow as they need to be to fit. Where neither fits, the
+ * parts are stacked with less room between them, and `overflow` says how
+ * much too high they are still.
  */
 export function startScreenLayout(
   viewWidth: number,
@@ -129,9 +152,10 @@ export function startScreenLayout(
   bodyHeight: number,
   levelCount = 3,
 ): StartScreenLayout {
-  const { button, maxTextWidth, level, map } = START_SCREEN;
-  // The title shrinks on narrow screens so it never runs off the sides.
-  const size = Math.min(48, Math.floor(viewWidth / 8));
+  const { button, maxTextWidth, level, map, clan } = START_SCREEN;
+  // The title shrinks on narrow screens so it never runs off the sides, and
+  // on low ones to leave room for the rest.
+  const size = Math.min(48, Math.floor(viewWidth / 8), Math.floor(viewHeight / 9));
   const room = viewWidth - 32;
   const height = viewHeight - 2 * MARGIN;
   const levelGaps = (levelCount - 1) * level.gap;
@@ -141,8 +165,10 @@ export function startScreenLayout(
   const gapFor = (fixed: number, gaps: number) =>
     Math.max(START_SCREEN.minGap, Math.min(START_SCREEN.gap, Math.floor((height - fixed) / gaps)));
 
-  const stackedFixed = size + bodyHeight + 2 * chooser + button.height;
-  const stackedFits = stackedFixed + 4 * START_SCREEN.gap <= height;
+  // The clans have a heading of their own, as high as the others.
+  const clanChooser = level.titleHeight + clan.height;
+  const stackedFixed = size + bodyHeight + clanChooser + 2 * chooser + button.height;
+  const stackedFits = stackedFixed + 5 * START_SCREEN.gap <= height;
   // In one row everything keeps its full width if there is room for it, and
   // otherwise the levels and the start button are as narrow as they may be.
   const rowGaps = 2 * START_SCREEN.gap + levelGaps;
@@ -161,16 +187,26 @@ export function startScreenLayout(
     ? Math.min(map.width, room - rowGaps + levelGaps - levelsWidth - buttonWidth)
     : Math.min(map.width, room);
 
-  const gap = beside
-    ? gapFor(size + bodyHeight + level.titleHeight + button.height, 2)
-    : gapFor(stackedFixed, 4);
-  const total = beside
-    ? size + bodyHeight + level.titleHeight + button.height + 2 * gap
-    : stackedFixed + 4 * gap;
+  const besideFixed = size + bodyHeight + clanChooser + level.titleHeight + button.height;
+  const gap = beside ? gapFor(besideFixed, 3) : gapFor(stackedFixed, 5);
+  const total = beside ? besideFixed + 3 * gap : stackedFixed + 5 * gap;
   const top = Math.max(MARGIN, (viewHeight - total) / 2);
   const bodyTop = top + size + gap;
+  // The clans: two buttons side by side, as wide as there is room for.
+  const clanTop = bodyTop + bodyHeight + gap;
+  const clanWidth = Math.max(
+    clan.minWidth,
+    Math.min(clan.width, Math.floor((room - clan.gap) / 2)),
+  );
+  const clanLeft = Math.round((viewWidth - (2 * clanWidth + clan.gap)) / 2);
+  const clanRect = (index: number): ScreenRect => ({
+    x: clanLeft + index * (clanWidth + clan.gap),
+    y: clanTop + level.titleHeight,
+    width: clanWidth,
+    height: clan.height,
+  });
   // The heading of the map, and under it the row its button stands on.
-  const mapTop = bodyTop + bodyHeight + gap;
+  const mapTop = clanTop + clanChooser + gap;
   // The heading of the levels and their row: beside the map, or under it.
   const levelsTop = beside ? mapTop : mapTop + chooser + gap;
   const rowTop = levelsTop + level.titleHeight;
@@ -192,9 +228,15 @@ export function startScreenLayout(
     });
   }
   const headingY = (rowTopOf: number) => rowTopOf + level.titleHeight / 2 - 2;
+  const clanTitle = (index: number) => ({
+    x: clanRect(index).x + clanWidth / 2,
+    y: headingY(clanTop),
+  });
   return {
     title: { x: viewWidth / 2, y: top + size / 2, size },
     body: { x: viewWidth / 2, y: bodyTop, width: Math.min(maxTextWidth, room) },
+    clanTitles: [clanTitle(0), clanTitle(1)],
+    clans: [clanRect(0), clanRect(1)],
     mapTitle: { x: mapLeft + mapWidth / 2, y: headingY(mapTop) },
     map: {
       x: mapLeft,
@@ -210,6 +252,7 @@ export function startScreenLayout(
       width: buttonWidth,
       height: button.height,
     },
+    overflow: Math.max(0, total - height),
   };
 }
 

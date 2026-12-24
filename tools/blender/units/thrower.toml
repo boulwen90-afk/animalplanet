@@ -63,3 +63,10 @@ thigh_l = [0.26, -0.26, -1.0]     # the left foot leads, as when it throws
 shin_l = [0.02, 0.18, -1.0]
 thigh_r = [-0.28, 0.16, -1.0]
 shin_r = [-0.03, 0.12, -1.0]
+
+# What differs for the tigers, who have this unit too: "gnistkastare" in the game.
+[race.tiger]
+game_unit = "gnistkastare"
+
+[race.tiger.movement]
+speed = 2.6

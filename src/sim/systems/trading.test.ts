@@ -40,9 +40,10 @@ describe('the data', () => {
     expect(RACES.bear.buildings).toContain('bytesbod');
   });
 
-  it('no other building trades, and a trade always gives less than it takes', () => {
+  it('no other building trades but the Bytestält of the tigers, and a trade always gives less than it takes', () => {
     const trading = Object.entries(BUILDING_DEFS).filter(([, def]) => def.trades);
-    expect(trading.map(([type]) => type)).toEqual(['bytesbod']);
+    expect(trading.map(([type]) => type)).toEqual(['bytesbod', 'bytestalt']);
+    expect(BUILDING_DEFS.bytestalt.trades).toEqual(BOOTH.trades);
     expect(BOOTH.trades!.receive).toBeLessThan(BOOTH.trades!.pay);
   });
 });

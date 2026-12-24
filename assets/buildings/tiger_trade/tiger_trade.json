@@ -1,0 +1,128 @@
+{
+ "frames": {
+  "construction_1": {
+   "frame": {
+    "x": 266,
+    "y": 2,
+    "w": 130,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 63,
+    "y": 83,
+    "w": 130,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5799
+   }
+  },
+  "construction_2": {
+   "frame": {
+    "x": 134,
+    "y": 2,
+    "w": 130,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 63,
+    "y": 65,
+    "w": 130,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5799
+   }
+  },
+  "complete": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 130,
+    "h": 134
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 63,
+    "y": 47,
+    "w": 130,
+    "h": 134
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5799
+   }
+  },
+  "shadow": {
+   "frame": {
+    "x": 2,
+    "y": 138,
+    "w": 161,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 97,
+    "w": 161,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5799
+   }
+  }
+ },
+ "meta": {
+  "app": "animalplanet tools/blender",
+  "image": "tiger_trade.png",
+  "mask": "tiger_trade_mask.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 235
+  },
+  "scale": 1,
+  "pixelsPerUnit": 24.0,
+  "building": {
+   "gameBuilding": "bytestalt",
+   "sizeClass": "small",
+   "footprint": 2,
+   "roofHeight": 72.9,
+   "minRoofHeight": 64.0,
+   "height": 72.9
+  },
+  "neutral": "#bcbcbc",
+  "stages": [
+   "construction_1",
+   "construction_2",
+   "complete"
+  ],
+  "variants": [],
+  "looks": []
+ }
+}

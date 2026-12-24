@@ -39,10 +39,22 @@ def _load(path: Path) -> dict:
 
 
 def load_building(race: str, name: str) -> dict:
-    """A building's config, with the colours of its race's building style filled in."""
-    building = _load(ROOT / "buildings" / race / f"{name}.toml")
+    """A building's config, with the colours of its race's building style filled in.
+
+    A race whose style names another race under `shapes` builds that race's
+    descriptions: in that race's colours where its own style names none, and
+    as the buildings of the game that its style lists under `game_buildings`.
+    """
     style = _load(ROOT / "buildings" / race / "style.toml")
-    building["colors"] = {**style["colors"], **building.get("colors", {})}
+    shapes = style.get("shapes", race)
+    building = _load(ROOT / "buildings" / shapes / f"{name}.toml")
+    colors = dict(style["colors"])
+    if shapes != race:
+        colors = {**_load(ROOT / "buildings" / shapes / "style.toml")["colors"], **colors}
+        if name not in style.get("game_buildings", {}):
+            raise SystemExit(f"buildings/{race}/style.toml names no game building for '{name}'")
+        building["game_building"] = style["game_buildings"][name]
+    building["colors"] = {**colors, **building.get("colors", {})}
     building["race"] = race
     return building
 

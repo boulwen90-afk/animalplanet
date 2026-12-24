@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BUILDING_DEFS, BUILD_MENUS, CONSTRUCTION_CONFIG } from '../../data/buildings';
+import { RACES, type RaceName } from '../../data/races';
 import { SIM_CONFIG } from '../../data/sim';
 import { UNIT_DEFS } from '../../data/units';
 import { applyCommand } from '../commands';
@@ -84,6 +85,10 @@ function walk(state: GameState, unit: Unit, most = 60 * SECOND) {
   return { visited, everInside, steps };
 }
 
+/** Whether a building type is one of a race's. */
+const isOf = (race: RaceName, type: string) =>
+  (RACES[race].buildings as readonly string[]).includes(type);
+
 describe('the data', () => {
   it('a piece of palisade stands on one tile, costs wood and is built by Samlare', () => {
     expect(WALL).toMatchObject({ size: 1, cost: { wood: 6 }, wall: 'segment', walkable: false });
@@ -99,17 +104,28 @@ describe('the data', () => {
 
   it('has three tabs in the build menu: walls and towers under defence, what trains soldiers under army', () => {
     expect(BUILD_MENUS).toEqual(['economy', 'army', 'defence']);
-    const under = (menu: string) =>
+    const under = (menu: string, race: RaceName) =>
       Object.entries(BUILDING_DEFS)
-        .filter(([, def]) => def.menu === menu && def.buildTime > 0)
+        .filter(([type, def]) => def.menu === menu && def.buildTime > 0 && isOf(race, type))
         .map(([type]) => type);
-    expect(under('army')).toEqual(['krigshall', 'smedja', 'kastbana']);
-    expect(under('defence')).toEqual(['vakttorn', 'palissad', 'port', 'ortstuga']);
+    expect(under('army', 'bear')).toEqual(['krigshall', 'smedja', 'kastbana']);
+    expect(under('defence', 'bear')).toEqual(['vakttorn', 'palissad', 'port', 'ortstuga']);
+    // The tigers have the same under each tab, by their own names.
+    expect(under('army', 'tiger')).toEqual(['klohall', 'glodhard', 'kastgard']);
+    expect(under('defence', 'tiger')).toEqual([
+      'bambutorn',
+      'bambuvall',
+      'bambuport',
+      'balsamhydda',
+    ]);
   });
 
-  it('only the palisade and the gate are pieces of wall', () => {
+  it('only the palisade and the gate are pieces of wall, and what the tigers have for them', () => {
     const walls = Object.entries(BUILDING_DEFS).filter(([, def]) => def.wall !== undefined);
-    expect(walls.map(([type]) => type)).toEqual(['palissad', 'port']);
+    expect(walls.map(([type]) => type)).toEqual(['palissad', 'port', 'bambuvall', 'bambuport']);
+    expect(BUILDING_DEFS.bambuvall.wall).toBe('segment');
+    expect(BUILDING_DEFS.bambuport.wall).toBe('gate');
+    expect(BUILDING_DEFS.bambuport.replaces).toEqual(['bambuvall']);
   });
 });
 

@@ -768,7 +768,8 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | R0 (genomförd 2026-12-24) | Rasbegreppet: `src/data/races.ts` säger vilka enheter, byggnader och vilken start en ras har; varje sida har en ras; byggmeny, datorspelare och bilder går efter den. Bara björnar finns | Nej | Ett arbetspass |
 | F1 (genomförd 2026-12-24) | Försvarsfasen, del 1: uppgraderingarna Stenmur (palissad och port: dubbelt liv, 2 i rustning) och Stentorn (vakttorn: 800 liv, 12 i skada, 7 i räckvidd) i Smedjan, med bilder i sten | Ja | Ett arbetspass |
 | F2 (genomförd 2026-12-24) | Försvarsfasen, del 2: byggnaderna Örtstuga (110 trä, 350 liv, 2×2, 25 s, fliken Försvar; läker egna enheter inom 4 rutor med 2 liv per sekund) och Bytesbod (100 trä, 350 liv, 2×2, 25 s, fliken Ekonomi; byter 100 trä mot 50 mat och 100 mat mot 50 trä) | Ja | Ett arbetspass |
-| R1 | Tigrarna: enheter och byggnader som data, två nya figurer (arbetare, kastare), byggnader, val av klan och motståndare på startskärmen, balans mot björnarna | Ja | Två till tre arbetspass |
+| R1a (genomförd 2026-12-24) | Tigrarna går att spela: enheter och byggnader som data med de godkända namnen, två nya figurer (Strövare, Gnistkastare), tretton byggnader i tigrarnas färger, val av klan och motståndare på startskärmen | Ja | Ett arbetspass |
+| R1b | Balansen mellan tigrar och björnar: två datorspelare på Medel, en av varje ras, ska vinna mellan 40 och 60 % var över tolv frön på varje bana | Ja | Ett arbetspass |
 | R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
 | R4 | Aporna, billiga och många, med slungor | Ja | Som R3 |
@@ -827,6 +828,35 @@ fem hela matcher mellan två datorspelare ger samma kontrollsumma som
 före fasen. Försvarsfasen är därmed klar. Hela avstämningen står i
 `progress.md`.
 
+**Fas R1, tigrarna (namn och uppdelning godkända 2026-12-24).** Fasen
+började med ett namnförslag, som användaren godkände med "Kör som
+rekommenderas" tillsammans med fyra punkter: tigrarna får motsvarigheter
+till Örtstuga och Bytesbod med samma värden; samma fem uppgraderingar
+med samma namn och värden; björnarnas former i tigrarnas färger med
+tigrarnas sigill och lagfärgen kvar på detaljerna; och uppdelningen i
+R1a (går att spela) och R1b (balans).
+
+| Björnarna | Tigrarna |
+|---|---|
+| Samlare, Ramkrigare, Ramkastare | Strövare, Glödklo, Gnistkastare |
+| Storide, Visthus, Krigshall, Ide | Glödhov, Djungelgömma, Klohall, Lya |
+| Odling, Fiskehytta, Vakttorn, Smedja | Fruktlund, Fiskebrygga, Bambutorn, Glödhärd |
+| Kastbana, Palissad, Port | Kastgård, Bambuvall, Bambuport |
+| Örtstuga, Bytesbod | Balsamhydda, Bytestält |
+
+**Utfall i fas R1a (2026-12-24).** Tigrarna är egna typer i
+`UNIT_DEFS` och `BUILDING_DEFS` med startvärdena ur tabellen ovan
+("Tigrarna, startvärden"), och `RACES.tiger` räknar upp dem. Ingen logik
+i simuleringen ändrades: den gick redan efter typ och ras. Startskärmen
+har två knappar för den egna klanen och motståndarens, och valet laddar
+om sidan som valet av bana. Tre figurer och tretton byggnader är byggda
+med Blender. Två saker blev annorlunda än förslaget: taken är
+bärnstensfärgade i stället för tegelröda, eftersom rött är fiendens
+lagfärg, och startskärmens text krymper på de minsta skärmarna för att
+klanraden ska få plats. Matcher mellan björnar är oförändrade, steg för
+steg. Balansen mellan raserna är mätt men inte inställd; det är fas
+R1b. Hela avstämningen står i `progress.md`.
+
 ### Hur det hänger ihop med multiplayer
 
 Bana och ras blir en del av det två spelare måste vara överens om innan
@@ -837,7 +867,8 @@ förslaget är B1, R0 och R1 före M3.
 
 - Om tigrarnas byggnader ska vara björnarnas former i tigrarnas färger
   och med tigrarnas sigill (litet arbete), eller egna former (stort).
-  *Tolkat 2026-12-24 som det första, se överst.*
+  *Tolkat 2026-12-24 som det första, se överst. Bekräftat samma dag
+  ("Kör som rekommenderas") och byggt så i fas R1a.*
 - Vad "etc" avser utöver banor och raser. *Besvarat 2026-12-24: "Fler
   byggnader, uppgradera pallisad till sten etc. Bättre vakttorn osv".
   Det är ett nytt önskemål och inte en del av det godkända förslaget

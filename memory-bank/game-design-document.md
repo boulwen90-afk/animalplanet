@@ -96,8 +96,10 @@ En match ska ta ungefär 10–20 minuter.
 - **Spelidentitet (blir relevant först när fler raser finns):** mest liv,
   lägst fart, dyrare enheter, starkast byggnader.
 
-I MVP:n spelar både spelaren och AI:n Järnramarna. Lagen skiljs åt med färg
-(spelare blå, fiende röd).
+I MVP:n spelade både spelaren och AI:n Järnramarna. Sedan fas R1a väljer
+spelaren klan för sig själv och för motståndaren på startskärmen
+(Järnramarna eller Glödklorna, se "Val av klan" nedan). Lagen skiljs åt
+med färg (spelare blå, fiende röd), också när båda spelar samma klan.
 
 ### Vad en ras är i spelet (fas R0, 2026-12-24)
 
@@ -112,13 +114,50 @@ Varje sida i en match har en ras.
 - Vad en enhet eller byggnad kan och kostar hör till enheten eller
   byggnaden, inte till rasen.
 
-Än så länge finns bara björnarna, och båda sidor spelar dem. Rasen går
-inte att välja och syns inte på skärmen; det kommer med tigrarna (fas R1).
+Sedan fas R1a (2026-12-24) finns två raser, björnarna och tigrarna, och
+spelaren väljer på startskärmen både sin egen klan och motståndarens.
+
+### Tigrarna – Glödklorna (fas R1a, 2026-12-24)
+
+- **Hemvist:** Bärnstensdjungeln. **Ledare:** Kejsarinnan Zharra Glödöga.
+- **Karaktär:** snabba, slår hårt, tål lite. Ingen rustning. Byggnader av
+  ljus bambu på sandstensgrund under bärnstensfärgade tak.
+- **Spelidentitet:** mer fart och skada än björnarna, mindre liv, och
+  byggnader med tre fjärdedelar av björnarnas liv. Priser, träningstider
+  och byggtider är björnarnas.
+
+Namnen godkändes av användaren 2026-12-24 ("Kör som rekommenderas").
+Enheternas värden står i avsnitt 7 och byggnadernas i avsnitt 8.
+
+**Det som inte finns än:** tigrarnas särdrag bakhåll (fas R2), och
+balansen mot björnarna är inte inställd (fas R1b). Tigrarnas byggnader
+har björnarnas former i tigrarnas färger och med tigrarnas sigill; egna
+former kan komma senare.
+
+### Val av klan (fas R1a)
+
+På startskärmen står två knappar bredvid varandra under texten, var och
+en under en rubrik som säger vems klanen är och vilket djur den är:
+"Din klan: björnar" över "Järnramarna ›" och "Motståndare: björnar" över
+"Järnramarna ›". Ett tryck på en knapp byter till nästa klan
+(Järnramarna, Glödklorna och runt igen). Texten överst
+följer valet: den nämner den egna klanens kasern och soldat och
+motståndarens huvudbyggnad ("bygg en Klohall och träna Glödklor. Förstör
+fiendens Storide"). Valet ligger kvar i fliken till nästa match, som
+bana och svårighetsgrad. Om den valda matchen inte är den som väntar
+bakom startskärmen laddas sidan om rakt in i matchen, som vid val av
+bana. Knapparna är 216×44 px, och minst 140 px breda på en smal skärm;
+rubrikerna är 14 px höga bokstäver på en rad om 24 px.
+
+På en skärm som är för låg för allt (till exempel 320×568) ritas
+startskärmens text mindre, i den största av storlekarna 16, 15, 14, 13
+och 12 px som får plats. Titeln är högst en niondel av skärmens höjd
+(41 px på en 375 px hög skärm, annars 48).
 
 ### Efter MVP (endast riktning, inget implementeras nu)
 | Ras | Klan | Ledare | Hemvist | Spelidentitet |
 |---|---|---|---|---|
-| Tigrar | Glödklorna | Kejsarinnan Zharra Glödöga | Bärnstensdjungeln | Snabba, hög skada, sköra. Bakhåll: svårupptäckta i skog. |
+| Tigrar (i spelet sedan fas R1a) | Glödklorna | Kejsarinnan Zharra Glödöga | Bärnstensdjungeln | Snabba, hög skada, sköra. Bakhåll: svårupptäckta i skog (fas R2). |
 | Apor | Lianbrödraskapet | Mäster Okobo Silverhand | Trädstaden Tusengren | Billiga och många, distansvapen (slungor), bygger snabbt. |
 | Vargar | Månflocken | Flockmoder Ylva Frostnos | Vindstäppen | Flockbonus: starkare nära varandra. Rörliga räder, svaga byggnader. |
 
@@ -191,6 +230,26 @@ inte att välja och syns inte på skärmen; det kommer med tigrarna (fas R1).
 | Synfält | 6 rutor | 7 rutor | 8 rutor |
 | Kan | Samla, bygga, slåss på order | Slåss | Kasta spjut på enheter och byggnader, slå på nära håll |
 | Befolkningskostnad | 1 | 1 | 1 |
+
+**Tigrarnas enheter** (fas R1a, 2026-12-24; värdena godkändes med
+förslaget för raserna, namnen med "Kör som rekommenderas"). Det som inte
+står i tabellen är som hos björnarnas motsvarighet: pris, träningstid,
+synfält, vad enheten kan och befolkningskostnad. Värdena ligger i
+`TIGER_UNITS` i `src/data/units.ts`.
+
+| | Strövare (arbetare) | Glödklo (soldat) | Gnistkastare (spjutkastare) |
+|---|---|---|---|
+| Motsvarar | Samlare | Ramkrigare | Ramkastare |
+| Tränas i | Glödhov | Klohall | Kastgård |
+| Liv | 30 (björnens 40) | 70 (100) | 45 (60) |
+| Skada / träff | 3 (3) | 13 (10) | Kast 9 (8), slag på nära håll 3 (3) |
+| Rustning | 0 (0) | 0 (1) | 0 (0) |
+| Tid mellan slag | 1,5 s (1,5) | 1,0 s (1,2) | 1,4 s mellan kast (1,4) |
+| Räckvidd | Närstrid | Närstrid | 6 rutor (7) |
+| Fart | 3,0 rutor/s (2,5) | 2,9 rutor/s (2,2) | 2,6 rutor/s (2,0) |
+
+Uppgraderingarna Vapen, Rustning och Verktyg gäller tigrarnas enheter
+på samma sätt som björnarnas.
 
 Stridsregler:
 - Skada = anfallarens skada − målets rustning, minst 1.
@@ -279,7 +338,10 @@ hus:
   bärsnår.
 - Kommandopanelens knappar visar tre rader: vad knappen gör, kostnaden och
   en kort beskrivning (t.ex. "Bygg Odling / 60 trä / Oändlig mat, 1
-  Samlare"). Knappar som inte ryms på en rad fortsätter på nästa.
+  Samlare"). Knappar som inte ryms på en rad fortsätter på nästa. En
+  rad som är bredare än knappen (med 8 px luft på var sida) ritas
+  mindre, som sämst 75 % av storleken; det gäller namnet sedan fas R1a
+  ("Bygg Djungelgömma") och beskrivningen sedan förut.
 
 **Fiskehyttan** (tillagt 2026-11-14) byggs av Samlare:
 - Den **får bara stå intill vatten**: minst en ruta av fotavtrycket ska ha
@@ -403,6 +465,33 @@ kostar mat och trä som de andra; sten är ingen egen resurs.
 - **Datorspelaren köper dem inte.** Dess lista över uppgraderingar är
   oförändrad, och därmed balansen mot den. Se öppen fråga i
   `progress.md`.
+
+**Tigrarnas byggnader** (fas R1a, 2026-12-24). Varje byggnad hos
+björnarna har en motsvarighet hos tigrarna med samma pris, byggtid,
+storlek, synfält, flik i byggmenyn och funktion, och med 75 % av livet
+(avrundat till heltal). Värdena ligger i `TIGER_BUILDINGS` i
+`src/data/buildings.ts`.
+
+| Björnarnas | Tigrarnas | Liv | Funktion |
+|---|---|---|---|
+| Storide | **Glödhov** | 1125 | Huvudbyggnad, tränar Strövare |
+| Visthus | **Djungelgömma** | 300 | Avlämningsplats |
+| Krigshall | **Klohall** | 525 | Tränar Glödklor |
+| Ide | **Lya** | 225 | +5 befolkning |
+| Odling | **Fruktlund** | 150 | Mat utan slut, 1 Strövare |
+| Fiskehytta | **Fiskebrygga** | 263 | Fiske vid vatten, 3 Strövare |
+| Vakttorn | **Bambutorn** | 375 | Skjuter på fiender |
+| Smedja | **Glödhärd** | 450 | Uppgraderingar |
+| Kastbana | **Kastgård** | 375 | Tränar Gnistkastare |
+| Palissad | **Bambuvall** | 188 | Stänger vägen |
+| Port | **Bambuport** | 300 | Släpper igenom egna enheter |
+| Örtstuga | **Balsamhydda** | 263 | Läker egna enheter |
+| Bytesbod | **Bytestält** | 263 | Byter trä och mat |
+
+Stenmur och Stentorn gäller tigrarnas Bambuvall, Bambuport och Bambutorn
+med samma faktorer: Bambuvall 376 liv, Bambuport 600, Bambutorn 600
+liv, 12 i skada och 7 i räckvidd. Meddelandet när platsen är full
+nämner klanens egen bostad: "Ingen plats – bygg en Lya".
 
 **Örtstugan och Bytesboden** (fas F2, 2026-12-24; användaren godkände
 värdena med "Ja på allt, merga och kör F2"; de ligger i
