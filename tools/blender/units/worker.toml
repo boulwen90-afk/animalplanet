@@ -115,3 +115,10 @@ thigh_l = [0.24, -0.16, -1.0]
 shin_l = [0.02, 0.14, -1.0]
 thigh_r = [-0.24, 0.10, -1.0]
 shin_r = [-0.02, 0.10, -1.0]
+
+# What differs for the tigers, who have this unit too: "strovare" in the game.
+[race.tiger]
+game_unit = "strovare"
+
+[race.tiger.movement]
+speed = 3.0

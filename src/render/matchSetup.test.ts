@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_CHOICE } from '../data/maps';
-import { chooseMap, chooseSeed } from './matchSetup';
+import { STRINGS } from '../data/strings';
+import { chooseMap, chooseRace, chooseSeed, goalText } from './matchSetup';
 
 const base = {
   asked: undefined,
@@ -81,5 +82,51 @@ describe('chooseMap', () => {
     expect(chooseMap({ restarted: true, inAddress: 'dimsjoarna', remembered: undefined })).toBe(
       'dimsjoarna',
     );
+  });
+});
+
+describe('chooseRace', () => {
+  const none = { restarted: false, inAddress: null, remembered: undefined };
+
+  it('is the bears when nothing else is said', () => {
+    expect(chooseRace(none)).toBe('bear');
+    expect(chooseRace({ ...none, inAddress: 'dragon' })).toBe('bear');
+    expect(chooseRace({ ...none, restarted: true })).toBe('bear');
+  });
+
+  it('is the clan named in the address, or else the one the player chose last', () => {
+    expect(chooseRace({ ...none, inAddress: 'tiger' })).toBe('tiger');
+    expect(chooseRace({ ...none, remembered: 'tiger' })).toBe('tiger');
+    expect(chooseRace({ ...none, inAddress: 'dragon', remembered: 'tiger' })).toBe('tiger');
+  });
+
+  it("follows the address on a page opened anew, and the player's choice after a restart", () => {
+    const both = { inAddress: 'tiger', remembered: 'bear' as const };
+    expect(chooseRace({ ...both, restarted: false })).toBe('tiger');
+    expect(chooseRace({ ...both, restarted: true })).toBe('bear');
+  });
+});
+
+describe('goalText', () => {
+  it('names the barracks and the soldiers of the player`s clan and the enemy`s main building', () => {
+    expect(goalText('bear', 'bear')).toBe(
+      'Samla mat och trä, bygg en Krigshall och träna Ramkrigare. Förstör fiendens Storide för att vinna.',
+    );
+    expect(goalText('tiger', 'bear')).toBe(
+      'Samla mat och trä, bygg en Klohall och träna Glödklor. Förstör fiendens Storide för att vinna.',
+    );
+    expect(goalText('bear', 'tiger')).toBe(
+      'Samla mat och trä, bygg en Krigshall och träna Ramkrigare. Förstör fiendens Glödhov för att vinna.',
+    );
+  });
+
+  it('is the first part of the text of the start screen, before how to steer', () => {
+    const text = STRINGS.start.help(goalText('tiger', 'tiger'));
+    const parts = text.split('\n\n');
+    expect(parts).toHaveLength(3);
+    expect(parts[0]).toContain('Klohall');
+    expect(parts[0]).toContain('Glödhov');
+    expect(parts[1]).toMatch(/^Mus:/);
+    expect(parts[2]).toMatch(/^Pekskärm:/);
   });
 });

@@ -1,5 +1,5 @@
 import type { Cost } from './resources';
-import type { BuildingType, ProjectileKind, UnitType } from './types';
+import type { BearUnitType, BuildingType, ProjectileKind, TigerUnitType, UnitType } from './types';
 
 export type { UnitType } from './types';
 
@@ -69,8 +69,8 @@ export interface UnitDef {
   radius: number;
 }
 
-/** Unit types. See GDD section 7. */
-export const UNIT_DEFS: Record<UnitType, UnitDef> = {
+/** The bears' units. See GDD section 7. */
+const BEAR_UNITS: Record<BearUnitType, UnitDef> = {
   /** Worker: gathers resources and constructs buildings. */
   samlare: {
     cost: { food: 50 },
@@ -146,6 +146,53 @@ export const UNIT_DEFS: Record<UnitType, UnitDef> = {
     radius: 0.4,
   },
 };
+
+/**
+ * The tigers' units: each is the bears' unit of the same kind with what
+ * differs written out. Tigers are fast and strike hard, and have little
+ * life and no armour. They cost what the bears' do. See GDD section 5.
+ */
+const TIGER_UNITS: Record<TigerUnitType, UnitDef> = {
+  /** Worker. */
+  strovare: {
+    ...BEAR_UNITS.samlare,
+    hp: 30,
+    speed: 3.0,
+    builds: [
+      'djungelgomma',
+      'klohall',
+      'lya',
+      'fruktlund',
+      'fiskebrygga',
+      'bambutorn',
+      'glodhard',
+      'kastgard',
+      'bambuvall',
+      'bambuport',
+      'balsamhydda',
+      'bytestalt',
+    ],
+  },
+  /** Soldier: no armour, a harder strike and a quicker one. */
+  glodklo: {
+    ...BEAR_UNITS.ramkrigare,
+    hp: 70,
+    speed: 2.9,
+    damage: 13,
+    armor: 0,
+    attackCooldown: 1.0,
+  },
+  /** Thrower: a harder throw from one tile nearer. */
+  gnistkastare: {
+    ...BEAR_UNITS.ramkastare,
+    hp: 45,
+    speed: 2.6,
+    ranged: { ...BEAR_UNITS.ramkastare.ranged!, damage: 9, range: 6 },
+  },
+};
+
+/** Unit types. */
+export const UNIT_DEFS: Record<UnitType, UnitDef> = { ...BEAR_UNITS, ...TIGER_UNITS };
 
 export const COMBAT_CONFIG = {
   /** A unit chasing a moving target looks for a new path this often, in seconds. */

@@ -207,6 +207,9 @@ test.describe('the upgrade Stenmur', () => {
   test('is worked out in the Smedja: the palisade and its gate turn to stone, with twice the life and armour', async ({
     page,
   }) => {
+    // The base is built by hand first, which takes some 25 seconds with the
+    // processor slowed eight times: too near the 30 a test otherwise has.
+    test.slow();
     const errors = trackConsoleErrors(page);
     await openGame(page, '&ai=0&fog=0');
     const at = (await settle(
@@ -302,6 +305,9 @@ test.describe('the upgrade Stenmur', () => {
   });
 
   test('shows a wall that is being placed in stone too', async ({ page }) => {
+    // The base is built by hand first, which takes some 25 seconds with the
+    // processor slowed eight times: too near the 30 a test otherwise has.
+    test.slow();
     await openGame(page, '&ai=0&fog=0');
     await settle(page, FORGE.cost.wood! + STONE_WALLS.cost.wood! + 2 * WALL.cost.wood!, {});
     const preview = () => page.evaluate(() => window.__TEST__!.getPlacementPreview());
@@ -337,6 +343,9 @@ test.describe('the upgrade Stentorn', () => {
   test('is worked out in the Smedja: the watchtower turns to stone, with 800 life, and shoots harder and further', async ({
     page,
   }) => {
+    // The base is built by hand first, which takes some 25 seconds with the
+    // processor slowed eight times: too near the 30 a test otherwise has.
+    test.slow();
     const errors = trackConsoleErrors(page);
     await openGame(page, '&ai=0&fog=0');
     await settle(page, FORGE.cost.wood! + TOWER.cost.wood! + STONE_TOWERS.cost.wood!, {

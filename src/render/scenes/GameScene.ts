@@ -68,7 +68,7 @@ import { PLAYER_COLORS } from '../views/visuals';
 import { PlacementView } from '../views/PlacementView';
 import { ProjectileView, landHeight } from '../views/ProjectileView';
 import { SelectionView } from '../views/SelectionView';
-import { rememberLevel, rememberMap, restartGame } from '../session';
+import { rememberLevel, rememberMap, rememberRaces, restartGame } from '../session';
 import type { HudButton, HudButtonId, HudSource, ResourceBarInfo, UiScene } from './UiScene';
 
 export interface GameSceneOptions {
@@ -445,8 +445,14 @@ export class GameScene extends Scene implements HudSource {
     return this.options.map;
   }
 
+  // The races are those the match is set up with: the start screen asks
+  // for them before the match itself is there to ask.
   getRace(): RaceName {
-    return this.state?.players[this.local]?.race ?? DEFAULT_RACE;
+    return this.options.races[this.local] ?? DEFAULT_RACE;
+  }
+
+  getEnemyRace(): RaceName {
+    return this.options.races[this.opponent] ?? DEFAULT_RACE;
   }
 
   getSeed(): number {
@@ -484,13 +490,20 @@ export class GameScene extends Scene implements HudSource {
     return this.state?.players[this.opponent]?.ai?.level ?? this.options.difficulty;
   }
 
-  start(difficulty: Difficulty, map: MapName = this.options.map): void {
+  start(
+    difficulty: Difficulty,
+    map: MapName = this.options.map,
+    race: RaceName = this.getRace(),
+    enemy: RaceName = this.getEnemyRace(),
+  ): void {
     if (this.started) return;
     rememberLevel(difficulty);
     rememberMap(map);
-    if (map !== this.options.map) {
-      // The match that waits behind the start screen is on another map: the
-      // page is loaded again, straight into a match on the chosen one.
+    rememberRaces(race, enemy);
+    if (map !== this.options.map || race !== this.getRace() || enemy !== this.getEnemyRace()) {
+      // The match that waits behind the start screen is on another map or
+      // between other clans: the page is loaded again, straight into a
+      // match as chosen.
       restartGame();
       return;
     }

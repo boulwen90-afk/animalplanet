@@ -33,7 +33,7 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | Fil | Ansvar | Fas |
 |---|---|---|
 | `index.html` | Sida med `#game`-behållare i helskärm | 1 |
-| `src/main.ts` | Läser URL-parametrarna, avgör om startskärmen ska visas, väljer frö och bana (`chooseSeed`, `chooseMap`) och startar Phaser med `GameScene` och `UiScene` | 1, 2, 10, B1 |
+| `src/main.ts` | Läser URL-parametrarna, avgör om startskärmen ska visas, väljer frö, bana och klaner (`chooseSeed`, `chooseMap`, `chooseRace`) och startar Phaser med `GameScene` och `UiScene` | 1, 2, 10, B1, R1a |
 | `src/data/map.ts` | `MAP_CONFIG` (kartstorlek, rutstorlek), `MAP_GEN_CONFIG` (kartgenerering, standardfrö, grottornas placering) och `CAVE_CONFIG` (platser per grotta, byggförbud) | 1, 2, 7 |
 | `src/data/maps.ts` | Banorna: `MAP_NAMES`, `MAPS` (en uppsättning värden för kartgeneratorn per bana), `DEFAULT_MAP`, `toMapName` och `MAP_CHOICE` (största frö som lottas) | B1 |
 | `src/data/camera.ts` | `CAMERA_CONFIG`: panoreringsfart, kantmarginal, längsta bildrutetid | 1 |
@@ -104,7 +104,7 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `src/sim/map/mapgen.ts` | `generateMap`: kartgenerering, inklusive grottor och startdammen; `fishingSites` och `hasFishingSite` | 2, 7 |
 | `src/render/scenes/GameScene.ts` | Skapar spelet, vyerna och styrningen, driver simuleringen, registrerar testgränssnittet | 1, 2, 3 |
 | `src/render/scenes/UiScene.ts` | Gränssnittet ovanpå spelet: resursraden, markeringspanelen, kommandopanelen, knapparna "Bas" och "Avmarkera", varningstext, startskärm och slutskärm | 3, 4, 5, 7, 10 |
-| `src/render/session.ts` | "Spela igen": laddar om sidan och låter den nya sidan hoppa över startskärmen, och kan be den om ett bestämt frö (`restartGame(seed)`, `takeSeedRequest`). Minns den valda svårighetsgraden och den valda banan så länge fliken är öppen (`rememberLevel`, `rememberedLevel`, `rememberMap`, `rememberedMap`) | 10, B1 |
+| `src/render/session.ts` | "Spela igen": laddar om sidan och låter den nya sidan hoppa över startskärmen, och kan be den om ett bestämt frö (`restartGame(seed)`, `takeSeedRequest`). Minns den valda svårighetsgraden, den valda banan och de valda klanerna så länge fliken är öppen (`rememberLevel`, `rememberedLevel`, `rememberMap`, `rememberedMap`, `rememberRaces`, `rememberedRaces`) | 10, B1, R1a |
 | `src/render/matchSetup.ts` | Vilket frö och vilken bana matchen får: `chooseSeed` (begärt frö, adressens, testlägets fasta eller ett lottat) och `chooseMap` (adressens bana eller den spelaren valde senast). Rena funktioner; slumpen ges som argument | B1 |
 | `src/render/views/MapView.ts` | Ritar mark, vatten och strand, träd, bärsnår och klippor, det tömda källor lämnar kvar, och fiskeplatsernas märken | 1, 2, 4 |
 | `src/render/scenery/scenery.ts` | Miljöns regler som rena funktioner: vilken bild en ruta får, bärsnårets lägen, vad en tömd källa lämnar, vattenrutans strandbitar | – |
@@ -139,6 +139,8 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `tests/e2e/phase10-touch-start.spec.ts` | Webbläsartester för fas 10: startskärm, hela flödet, basknapp, pekstyrning, telefonskärm | 10 |
 | `tests/e2e/races.spec.ts` | Webbläsartester för rasbegreppet: båda sidor är björnar med rasens start, allt ritas från rasens bilder, och byggmenyn har rasens byggnader | R0 |
 | `tests/e2e/maps.spec.ts` | Webbläsartester för banorna: valet på startskärmen, `?map=`, slutskärmens rad och "Samma karta", telefon stående och liggande | B1 |
+| `tests/e2e/tigers.spec.ts` | Webbläsartester för tigrarna: valet av klan och motståndare på startskärmen, `?race=` och `?enemy=`, byggmenyn, Klohall och Glödklo med tigrarnas bilder, "bygg en Lya", och att startskärmen får plats på fem skärmstorlekar | R1a |
+| `src/sim/tigers.test.ts` | Tigrarnas värden mot de godkända, byggnadernas 75 % av livet, uppgraderingarna, start, vinstregel, dueller, datorspelaren som tigrar och skriptade spelare som tigrar | R1a |
 | `src/sim/balance.test.ts` | Balansmålen som enhetstester: matchlängd AI mot AI, försvar mot första vågen | 10 |
 | `src/data/population.ts` | Det hårda befolkningstaket | Efter MVP |
 | `src/sim/population.test.ts` | Enhetstester för befolkningsreglerna: plats, träning mot platsen, förlorad bostad | Efter MVP |
@@ -738,7 +740,7 @@ En ras är data: `RACES[namn] = { units, buildings, start }` i
 `src/data/races.ts`. `units` och `buildings` räknar upp vilka typer ur
 `UNIT_DEFS` och `BUILDING_DEFS` som är rasens; `start` är en `StartDef`
 (huvudbyggnad, enheter, resurser). Björnarnas start är `START_CONFIG`,
-samma objekt som förut. Bara `bear` finns.
+samma objekt som förut. Sedan fas R1a finns `bear` och `tiger`.
 
 - **Varje sida har en ras.** `PlayerState.race` sätts när spelet skapas:
   `createGame` tar `options.races`, en ras per sida i sidornas ordning,
@@ -773,11 +775,80 @@ samma objekt som förut. Bara `bear` finns.
 - **Meddelandet "bygg fler Iden"** slår upp vilken byggnad som ger
   husrum i spelarens ras (`GameSource.getRace()`).
 
-`toRaceName` finns för den dag rasen kommer ur adressen eller en lobby;
-ingenting anropar den än. Testerna i `src/sim/races.test.ts` lägger in
-två påhittade raser i `RACES` under testet, satta samman av björnarnas
-enheter och byggnader, eftersom det inte finns någon andra ras att pröva
-med.
+Testerna i `src/sim/races.test.ts` lägger in två påhittade raser i
+`RACES` under testet, satta samman av björnarnas enheter och byggnader.
+De skrevs när björnarna var ensamma och prövar begreppet utan att bero
+på tigrarnas värden.
+
+### Tigrarna och val av klan (fas R1a)
+
+**Data.** Tigrarna är egna typer, inte björnarnas med andra värden:
+`UnitType` är `BearUnitType | TigerUnitType` och `BuildingType` är
+`BearBuildingType | TigerBuildingType` (`src/data/types.ts`).
+`UNIT_DEFS` och `BUILDING_DEFS` sätts ihop av en tabell per ras
+(`BEAR_UNITS` + `TIGER_UNITS`, `BEAR_BUILDINGS` + `TIGER_BUILDINGS`).
+Varje tigertyp är en kopia av björnarnas motsvarighet med de värden som
+skiljer utskrivna, till exempel
+`glodklo: { ...BEAR_UNITS.ramkrigare, hp: 70, speed: 2.9, damage: 13, armor: 0, attackCooldown: 1.0 }`.
+Det som inte nämns är alltså lika, och `tigers.test.ts` kontrollerar
+det fält för fält. Byggnadernas liv är 75 % av björnarnas, utskrivet
+som tal. `RACES.tiger` räknar upp typerna och har en egen start
+(Glödhov, tre Strövare, samma resurser).
+
+**Ingen logik i `src/sim/` känner till tigrarna.** Allt går efter
+typernas egenskaper och sidans ras, som sedan fas R0. Det enda som
+ändrades utanför datatabellerna är `UPGRADE_DEFS` (tigrarnas typer står
+med i de fem uppgraderingarnas listor) och `testOrders.ts`, där de
+skriptade spelarna nu väljer bland sin egen ras typer (`kitOf(ras)`
+letar upp bostad, kasern, smedja, åker, kastbana, bytesbod, örtstuga,
+mur, soldat och kastare efter egenskap). Fem matcher mellan två
+datorspelare som björnar, en stresskörning och två skriptade matcher
+ger samma slutsteg och kontrollsumma som före fasen.
+
+**Ritning.** Tabellerna per typ i `src/render/` har fått tigrarnas
+rader: `UNIT_VISUALS`, `CHARACTER_VISUALS` (tigrarna är en tiondel
+högre), `BUILDING_VISUALS`, `MUZZLE_HEIGHT` (Bambutorn), `THROW_HEIGHT`
+(Gnistkastare), `SITE_ACTIVITY` (Fruktlund, Fiskebrygga), `CHARACTERS`
+och `BUILDING_ART`. Bara matchens rasers bilder laddas: en match mellan
+björnar laddar inga tigerbilder.
+
+**Val av klan.** Det följer banans väg:
+
+- `main.ts` väljer en ras per sida med `chooseRace` (`matchSetup.ts`):
+  `?race=` för spelarens egen och `?enemy=` för motståndarens (`bear`
+  eller `tiger`; fungerar utan `?test=1`), annars det spelaren valde
+  senast i fliken (`rememberedRaces`), annars björnar. Efter en omstart
+  går spelarens val före adressen, som för banan.
+- Startskärmen (`UiScene`) har två knappar, `startRace` och
+  `startEnemy`, som bläddrar genom `RACE_NAMES`. Texten överst byggs av
+  `goalText(egen, fiende)` (`matchSetup.ts`), som slår upp klanens
+  kasern och soldat och fiendens huvudbyggnad efter egenskap, och
+  `STRINGS.start.help(mål)`.
+- `GameScene.start(nivå, bana, egen, fiende)` sparar valen
+  (`rememberRaces`). Är banan och klanerna de som redan är laddade
+  börjar matchen direkt; annars laddas sidan om rakt in i den valda
+  matchen (`restartGame`). Raser går inte att byta i ett skapat spel:
+  starten och bilderna hör till dem.
+- `GameSource.getRace()` och `getEnemyRace()` svarar ur
+  `options.races`, inte ur tillståndet. Startskärmen frågar innan
+  matchen är skapad, och med tillståndet som källa visade den björnar
+  fast matchen bakom var mellan tigrar (ett webbläsartest fångade det).
+
+**Startskärmens layout** (`startScreenLayout`): klanernas rad ligger
+mellan texten och banan, två knappar om 216×44 px (minst 140 px breda)
+under var sin rubrik (`clanTitles`, 24 px som banans och nivåernas), i
+både den staplade och den liggande uppställningen. Titeln är högst en
+niondel av skärmens höjd. Funktionen
+returnerar `overflow`, hur många pixlar allt är för högt för skärmen med
+minsta mellanrum. `UiScene.layoutStartScreen` ritar texten i den största
+av `START_SCREEN.textSizes` (16, 15, 14, 13, 12 px) som ger `overflow`
+0. De två klannamnen ritas alltid i samma skala.
+
+**Texter.** `STRINGS.races` (klanens och djurets namn),
+`STRINGS.commonGender` (byggnader som heter "en", för "bygg en Lya" mot
+"bygg ett Ide"), `STRINGS.unitsPlural` (Glödklo → Glödklor) och
+`STRINGS.start.ownClanTitle`, `enemyClanTitle`, `clanButton`, `goal`
+och `help`.
 
 ### Datormotståndaren
 
@@ -1866,7 +1937,7 @@ alla figurer från konfigfilerna. En figurs atlas tar cirka 1,5 minut.
 | `build.sh` | Det `npm run build:characters` kör: sätter upp Blender vid behov och bygger alla figurer |
 | `figures.toml` | Listan över figurer och byggnader som spelet använder |
 | `buildings.py` | Bygger och renderar byggnader: läser konfig, ställer upp scenen, kontrollerar storleksstandarden, renderar stadierna och skriver atlas och förhandsbilder |
-| `buildings/<ras>/style.toml` | Rasens byggnadsstil: färgerna som alla dess byggnader delar |
+| `buildings/<ras>/style.toml` | Rasens byggnadsstil: färgerna som alla dess byggnader delar. Med `shapes = "<annan ras>"` bygger rasen den andra rasens beskrivningar i sina egna färger (tigrarna, fas R1a), och `[game_buildings]` säger vilken byggnad i spelet var och en då är |
 | `buildings/<ras>/<namn>.toml` | En byggnad: storleksklass, fotavtryck och listan av delar med mått och stadier |
 | `lib/structures.py` | Byggnadsdelarna: stengrund, timmerväggar, stomme, sadeltak, takstolar, tornspira, dörr, sköld, baner, vimpel, palissad, tunna, låda, säck, vedtrave, brädhög, vapenställ, träningsdocka, byggnadsställning, skorsten, åkerjord, gröda, gärdsgård, fågelskrämma, utstakning, torkställning med fisk, nät, fönster, bikupa |
 | `animations/` | Det gemensamma animationsbiblioteket: `base.py` (byggstenar), `idle.py`, `walk.py`, `attack.py`, `throw.py`, `jab.py`, `chop.py`, `pick.py`, `till.py`, `fish.py`, `hammer.py`, `defeat.py` |
@@ -1874,7 +1945,7 @@ alla figurer från konfigfilerna. En figurs atlas tar cirka 1,5 minut.
 | `lib/scale.py` | Storleksstandarden: räknar ut hur mycket en figur skalas, och kontrollerar bredden |
 | `game.toml` | Gemensamt för alla figurer: rutstorlek, kameravinkel, skala, bildruta, kontur, skugga, kantmjukhet per delgrupp, ljus, lagfärger och sigillens färg |
 | `races/<ras>.toml` | En ras: proportioner, drag (nos, kinder, ögonbryn, huggtänder, öron, puckel, svans), pälsfärger och vilket sigill den bär |
-| `units/<enhet>.toml` | En enhetstyp: fart, animationer, rustningsdelar, vapen, övriga verktyg, sköld, lager, färger och pose |
+| `units/<enhet>.toml` | En enhetstyp: fart, animationer, rustningsdelar, vapen, övriga verktyg, sköld, lager, färger och pose. En ras som delar enheten med en annan har sina skillnader (spelets enhetstyp, fart) under `[race.<ras>]`, som läggs över resten när den rasen byggs |
 | `emblems/<namn>.toml` | Ett sigill som platta former i lager |
 | `lib/config.py` | Läser konfigfilerna |
 | `scenery.py` | Miljön: bygger varje föremål, renderar det med byggnadernas kamera och ljus, ritar vatten och strand, packar atlasen och gör förhandsbilderna |
@@ -2447,6 +2518,10 @@ URL-parametrar:
   – banan, och den bana startskärmen visar som vald. Fungerar utan
   `?test=1`. Ett okänt namn ger den bana som är sparad i fliken, annars
   Granheden.
+- `?race=bear` eller `tiger`, och `?enemy=` på samma sätt – spelarens
+  klan och motståndarens, och de klaner startskärmen visar som valda.
+  Fungerar utan `?test=1`. Ett okänt namn ger det som är sparat i
+  fliken, annars björnarna.
 - `?fog=0` – stänger av krigsdimman. Fungerar bara tillsammans med
   `?test=1`.
 - `?ai=0` – ingen datormotståndare; den andra sidan står still. Fungerar
@@ -2505,7 +2580,7 @@ innan spelet är byggt: vad laddningsstapeln visar (`visible`, `percent`,
 | `spawnUnit(type, owner, x, y)` | Skapar en enhet på en ruta och ger dess id. Genväg för tester; spelet gör aldrig så |
 | `getAlert()` | Varningstexten överst; tom när ingen visas |
 | `getOutcome()` | Slutskärmen: `visible`, `title`, `detail` (banan och kartans nummer), `button` och `sameMap` (`label`, mittpunkt `x`/`y`) |
-| `getStartScreen()` | Startskärmen: `visible`, `title`, `help`, `button` (`label`, mittpunkt `x`/`y`), `levelTitle`, `levels` (`id`, `label`, `chosen`, mittpunkt `x`/`y`) och `map` (`id`, `title`, `label`, mittpunkt `x`/`y`, `width`) |
+| `getStartScreen()` | Startskärmen: `visible`, `title`, `help`, `button` (`label`, mittpunkt `x`/`y`), `levelTitle`, `levels` (`id`, `label`, `chosen`, mittpunkt `x`/`y`), `map` (`id`, `title`, `label`, mittpunkt `x`/`y`, `width`) och `clans` (`own` och `enemy`, var och en med `id`, `title`, `label`, mittpunkt `x`/`y`, `width`) |
 | `getMatch()` | Matchens bana och frö: `map`, `seed`. Sidornas raser står i `getState().players[i].race` |
 | `getHudButtons()` | Knapparna under resursraden: `id` (`base` eller `deselect`), `label`, mittpunkt `x`/`y`, `width`, `height`. Tom medan startskärmen visas |
 | `getTouchMode()` | Vad fingret på kartan gör: `pending`, `held`, `pan`, `box`, eller `none` utan finger |
@@ -2530,7 +2605,7 @@ innan spelet är byggt: vad laddningsstapeln visar (`visible`, `percent`,
 | `getHud()` | Vad markeringspanelen visar: `visible`, `title`, `detail` |
 | `getResourceBar()` | Texterna i resursraden: `food`, `wood`, `population` |
 | `getFlashing()` | Vilka av resursradens texter som blinkar rött just nu |
-| `getCommandPanel()` | Kommandopanelen: `visible`, `buttons` (`label`, `cost`, `info`, mittpunkt `x`/`y`, och `disabled` för en knapp som inget kan göra just nu), `tabs` (byggmenyns flikar: `label`, `active`, mittpunkt `x`/`y`; tom för paneler utan flikar), `queue` (`label`, mittpunkt `x`/`y`), `progress` |
+| `getCommandPanel()` | Kommandopanelen: `visible`, `buttons` (`label`, `cost`, `info`, mittpunkt `x`/`y`, knappens bredd `width`, bredden på den bredaste av de tre raderna som den ritas `textWidth`, och `disabled` för en knapp som inget kan göra just nu), `tabs` (byggmenyns flikar: `label`, `active`, mittpunkt `x`/`y`; tom för paneler utan flikar), `queue` (`label`, mittpunkt `x`/`y`), `progress` |
 | `getPlacement()` | Byggnaden som placeras: `building`, `x`, `y`, `valid`, och när de finns `problem` (varför platsen inte går), `note` (texten under fotavtrycket), `places` (arbetsplatserna runt byggnaden), `variant` (portens utseende) och `line` (för en mur: varje ruta i linjen med `state` `place`, `blocked` eller `standing` och delens `variant`; `x` och `y` är då linjens slut); `null` när ingen placering pågår |
 | `getPlacementPreview()` | Bilden av byggnaden som placeras: `texture`, `red` (sant när den visas röd), `frame` (bildens namn i atlasen) och `pieces` (för en mur: hur många delar som visas); `null` utan placering eller utan bild |
 | `getOrderMarkerCount()` | Antal synliga orderringar |
@@ -2707,3 +2782,15 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | F2 | Ringen för räckvidd väljs i `reachRing` (`visuals.ts`): skjuter eller läker | Markering och placering ritade samma ring på två ställen med var sin kopia av villkoret; nu frågar båda samma funktion, och färgen följer vad ringen betyder |
 | F2 | Datorspelaren bygger varken Örtstuga eller Bytesbod | Ingen av dess sökningar efter byggnader träffar dem, och ett test i `ai.test.ts` håller det så. Att lära den läka och byta ändrar balansen på alla banor och nivåer och är en egen fas |
 | F1 | Datorspelaren köper inte Stenmur och Stentorn | Den bygger inga murar, och med torn av sten hade balansen mot den behövt mätas om på alla fyra banor och tre nivåer. Att den inte köper dem gör att fem hela matcher mellan två datorspelare slutar på samma steg med samma kontrollsumma som före fasen |
+| R1a | Tigrarna är egna typer (`glodklo`), inte björnarnas typer med en rasfaktor | Logiken läser värden per typ och behöver då inte veta något om raser. Namn, bilder, menyer och uppgraderingar hänger redan på typen. En faktor per ras hade behövt läsas på varje ställe som i dag läser `UNIT_DEFS` |
+| R1a | En tigertyp skrivs som en kopia av björnens med skillnaderna utskrivna | Då syns det i datan vad som skiljer, och en ändring av till exempel priset på björnarnas soldat följer med till tigrarna tills någon bestämmer annat. Ett test jämför fält för fält |
+| R1a | Samma fem uppgraderingar, med tigrarnas typer tillagda i listorna | Godkänt av användaren. Inga nya uppgraderingstyper, ingen ny kod i forskningen, och Glödhärden får samma knappar som Smedjan |
+| R1a | Klanvalet laddar om sidan, som valet av bana | Start, bilder och datorspelare byggs kring matchens raser. Samma väg som redan finns och är prövad |
+| R1a | Två knappar som bläddrar, inte en rad knappar per klan | Samma mönster som banan. Fyra klaner ska få plats på en telefon utan ny layout |
+| R1a | Ett långt namn på en kommandoknapp ritas mindre (som sämst 75 %), som beskrivningsraden redan gjorde | "Bygg Djungelgömma" är 151 px brett och knappen har rum för 135 på en dator och 120 på den minsta telefonen. Björnarnas namn fick plats, så raden hade ingen sådan regel |
+| R1a | Djuret står i en rubrik över knappen ("Din klan: tigrar"), klanens namn på knappen | "Glödklorna" säger inte att det är tigrar. Båda på knappen fick inte plats på en telefon; rubriken är samma mönster som banans ("Bana: skog och sjöar") |
+| R1a | Startskärmen frågar `options.races`, inte tillståndet, efter klanerna | Den skapas före matchen. Med tillståndet som källa visade den fel klan (se ovan) |
+| R1a | Startskärmens text krymper där den inte får plats, i stället för att något tas bort | Klanraden tog 52 px till. På 320×568 och 667×375 fick allt inte plats i 16 px; i 13–15 px gör det det. Knapparna behåller 44 px höjd |
+| R1a | Tigrarnas byggnader byggs ur björnarnas beskrivningar (`shapes = "bear"` i stilen) | Godkänt: björnarnas former i tigrarnas färger. En egen fil per byggnad läggs till den dag tigrarna får egna former; `load_building` behöver då inte ändras |
+| R1a | Taken är bärnstensfärgade, inte tegelröda som i förslaget | Rött är fiendens lagfärg. Med röda tak såg den blå sidans byggnader ut att vara fiendens (prövat på huvudbyggnaden) |
+| R1a | En enhet som två raser delar figurbeskrivning för har rasens skillnader under `[race.<namn>]` i enhetens fil | Arbetaren och kastaren är samma rigg och animationer för tigrarna; bara namnet i spelet och farten skiljer. Atlastestet kräver att atlasens fart är enhetens fart i spelet |

@@ -1,13 +1,13 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { DEFAULT_DIFFICULTY } from './data/ai';
 import { MAP_GEN_CONFIG } from './data/map';
-import { DEFAULT_RACE } from './data/races';
-import { chooseMap, chooseSeed } from './render/matchSetup';
+import { chooseMap, chooseRace, chooseSeed } from './render/matchSetup';
 import { GameScene } from './render/scenes/GameScene';
 import { UiScene } from './render/scenes/UiScene';
 import {
   rememberedLevel,
   rememberedMap,
+  rememberedRaces,
   takeRestartRequest,
   takeSeedRequest,
   toDifficulty,
@@ -77,12 +77,21 @@ const delayTurns = testMode
   ? Math.min(MAX_DELAY_TURNS, Math.max(0, Math.floor(Number(params.get('lockstep')) || 0)))
   : 0;
 
+// The clans: the player's own and the opponent's, as chosen on the start
+// screen last, or as ?race= and ?enemy= say (bear or tiger).
+const chosen = rememberedRaces();
+const ownRace = chooseRace({ restarted, inAddress: params.get('race'), remembered: chosen.own });
+const enemyRace = chooseRace({
+  restarted,
+  inAddress: params.get('enemy'),
+  remembered: chosen.enemy,
+});
+
 const gameScene = new GameScene({
   testMode,
   seed,
   map,
-  // Both sides are bears: there is no other race to choose yet.
-  races: [DEFAULT_RACE, DEFAULT_RACE],
+  races: side === 0 ? [ownRace, enemyRace] : [enemyRace, ownRace],
   fog,
   ai: ai && stress === 0,
   difficulty,

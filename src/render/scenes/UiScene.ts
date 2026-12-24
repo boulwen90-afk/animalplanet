@@ -2,13 +2,14 @@ import { Scene, type GameObjects, type Input } from 'phaser';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES, type Difficulty } from '../../data/ai';
 import { DEFAULT_MAP, MAP_NAMES, type MapName } from '../../data/maps';
 import { PRODUCTION_CONFIG } from '../../data/production';
-import { RACES, type RaceName } from '../../data/races';
+import { DEFAULT_RACE, RACE_NAMES, RACES, type RaceName } from '../../data/races';
 import { BUILDING_DEFS } from '../../data/buildings';
 import { POPULATION_CONFIG } from '../../data/population';
 import { STRINGS } from '../../data/strings';
 import { UI_CONFIG } from '../../data/ui';
 import type { StepTime } from '../../sim/clock';
 import type { CommandResult } from '../../sim/commands';
+import { goalText } from '../matchSetup';
 import {
   commandPanelHit,
   commandPanelLayout,
@@ -24,6 +25,7 @@ import {
   resourceBarRect,
   selectionPanelRect,
   loadingLayout,
+  START_SCREEN,
   startScreenLayout,
   type ScreenRect,
 } from '../ui/layout';
@@ -73,6 +75,8 @@ export interface HudSource {
   getMap(): MapName;
   /** The race the player plays. */
   getRace(): RaceName;
+  /** The race the opponent plays. */
+  getEnemyRace(): RaceName;
   /** The number of the map: with the kind of map, it gives the same map again. */
   getSeed(): number;
   /** False while the match waits behind the start screen. */
@@ -83,7 +87,7 @@ export interface HudSource {
    * Leaves the start screen and begins the match against a computer that
    * plays this hard, on this kind of map.
    */
-  start(difficulty: Difficulty, map: MapName): void;
+  start(difficulty: Difficulty, map: MapName, race: RaceName, enemy: RaceName): void;
   /** The buttons to show under the resource bar; the first is drawn rightmost. */
   getHudButtons(): HudButton[];
   /** Presses one of those buttons. */
@@ -115,6 +119,16 @@ export interface DebugDisplay {
   fps: number;
 }
 
+/** One of the start screen's two buttons that choose a clan, for tests. */
+export interface ClanChoiceDisplay {
+  id: RaceName;
+  title: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+}
+
 /** What the start screen shows, with the screen position of the button's centre. */
 export interface StartScreenDisplay {
   visible: boolean;
@@ -130,6 +144,12 @@ export interface StartScreenDisplay {
    * is like, the button's text, and the centre and size of the button.
    */
   map: { id: MapName; title: string; label: string; x: number; y: number; width: number };
+  /**
+   * The two buttons that choose the clans: the player's own and the
+   * opponent's, each with the chosen race, the heading above it, its text
+   * and its centre and width.
+   */
+  clans: { own: ClanChoiceDisplay; enemy: ClanChoiceDisplay };
 }
 
 /** A button under the resource bar as it is drawn: its centre and its size. */
@@ -173,7 +193,17 @@ const BAR_KEYS: readonly BarKey[] = ['food', 'wood', 'population'];
 /** What the command panel currently shows, with the screen position of each part's centre. */
 export interface CommandPanelDisplay {
   visible: boolean;
-  buttons: { label: string; cost: string; info: string; x: number; y: number; disabled?: true }[];
+  buttons: {
+    label: string;
+    cost: string;
+    info: string;
+    x: number;
+    y: number;
+    /** How wide the button is, and how wide the widest of its three lines is drawn. */
+    width: number;
+    textWidth: number;
+    disabled?: true;
+  }[];
   /** The tabs of a build menu, with the one whose buttons show marked; empty for panels without tabs. */
   tabs: { label: string; active: boolean; x: number; y: number }[];
   queue: { label: string; x: number; y: number }[];
@@ -183,12 +213,18 @@ export interface CommandPanelDisplay {
 /** How far below the warning text the notice is written, in pixels. */
 const NOTICE_BELOW_ALERT = 30;
 
-/** The name of the building a side of a race builds to get room for more units. */
-function housingName(race: RaceName): string {
+/**
+ * The building a side of a race builds to get room for more units: its
+ * name, and the article the name takes.
+ */
+function housingOf(race: RaceName): { name: string; article: string } {
   const type = RACES[race].buildings.find(
     (name) => BUILDING_DEFS[name].housing > 0 && BUILDING_DEFS[name].buildTime > 0,
   );
-  return type ? STRINGS.buildings[type] : '';
+  return {
+    name: type ? STRINGS.buildings[type] : '',
+    article: type && STRINGS.commonGender.includes(type) ? 'en' : 'ett',
+  };
 }
 
 const PANEL_COLOR = 0x10141a;
@@ -298,6 +334,12 @@ export class UiScene extends Scene {
   private startMapTitle!: GameObjects.Text;
   private startMapText!: GameObjects.Text;
   private startMapRect: ScreenRect = { x: 0, y: 0, width: 0, height: 0 };
+  /** The clans chosen on the start screen: the player's own and the opponent's. */
+  private startRace: RaceName = DEFAULT_RACE;
+  private startEnemy: RaceName = DEFAULT_RACE;
+  private startClanTexts: GameObjects.Text[] = [];
+  private startClanTitles: GameObjects.Text[] = [];
+  private startClanRects: ScreenRect[] = [];
   /** The map chosen on the start screen. */
   private startMap: MapName = DEFAULT_MAP;
 
@@ -418,7 +460,7 @@ export class UiScene extends Scene {
       .setDepth(101)
       .setVisible(this.startShown);
     this.startHelp = this.add
-      .text(0, 0, STRINGS.start.help, {
+      .text(0, 0, STRINGS.start.help(goalText(this.startRace, this.startEnemy)), {
         fontFamily: 'sans-serif',
         fontSize: '16px',
         color: '#e2e8f0',
@@ -455,6 +497,31 @@ export class UiScene extends Scene {
           fontSize: '16px',
           fontStyle: 'bold',
           color: TEXT_COLOR,
+        })
+        .setOrigin(0.5)
+        .setDepth(101)
+        .setVisible(this.startShown),
+    );
+    this.startRace = this.source.getRace();
+    this.startEnemy = this.source.getEnemyRace();
+    this.startClanTexts = [0, 1].map(() =>
+      this.add
+        .text(0, 0, '', {
+          fontFamily: 'sans-serif',
+          fontSize: '16px',
+          fontStyle: 'bold',
+          color: TEXT_COLOR,
+        })
+        .setOrigin(0.5)
+        .setDepth(101)
+        .setVisible(this.startShown),
+    );
+    this.startClanTitles = [0, 1].map(() =>
+      this.add
+        .text(0, 0, '', {
+          fontFamily: 'sans-serif',
+          fontSize: '14px',
+          color: '#a0aec0',
         })
         .setOrigin(0.5)
         .setDepth(101)
@@ -605,6 +672,8 @@ export class UiScene extends Scene {
         cost: button.cost,
         info: button.info,
         ...centre(layout.buttons[i]!),
+        width: layout.buttons[i]!.width,
+        textWidth: this.buttonTextWidth(i),
         ...(button.disabled ? { disabled: true as const } : {}),
       })),
       tabs: (info.tabs ?? []).map((tab, i) => ({
@@ -618,6 +687,13 @@ export class UiScene extends Scene {
       })),
       progress: info.progress,
     };
+  }
+
+  /** How wide the widest of a command button's three lines is drawn, in pixels. */
+  private buttonTextWidth(index: number): number {
+    const texts = this.buttonTexts[index];
+    if (!texts) return 0;
+    return Math.max(texts.label.displayWidth, texts.cost.displayWidth, texts.info.displayWidth);
   }
 
   /** What the warning at the top of the screen says right now; empty when there is none. */
@@ -672,10 +748,21 @@ export class UiScene extends Scene {
   /** What the start screen shows right now. */
   getStartScreenDisplay(): StartScreenDisplay {
     const button = this.startButtonRect;
+    const clan = (index: number, id: RaceName) => {
+      const rect = this.startClanRects[index] ?? { x: 0, y: 0, width: 0, height: 0 };
+      return {
+        id,
+        title: this.startClanTitles[index]?.text ?? '',
+        label: this.startClanTexts[index]?.text ?? '',
+        x: rect.x + rect.width / 2,
+        y: rect.y + rect.height / 2,
+        width: rect.width,
+      };
+    };
     return {
       visible: this.startShown && this.loadingShown === undefined,
       title: STRINGS.start.title,
-      help: STRINGS.start.help,
+      help: STRINGS.start.help(goalText(this.startRace, this.startEnemy)),
       button: {
         label: STRINGS.start.button,
         x: button.x + button.width / 2,
@@ -700,6 +787,7 @@ export class UiScene extends Scene {
         y: this.startMapRect.y + this.startMapRect.height / 2,
         width: this.startMapRect.width,
       },
+      clans: { own: clan(0, this.startRace), enemy: clan(1, this.startEnemy) },
     };
   }
 
@@ -826,6 +914,7 @@ export class UiScene extends Scene {
     for (const text of this.startLevelTexts) text.setVisible(false);
     this.startMapTitle.setVisible(false);
     this.startMapText.setVisible(false);
+    for (const text of [...this.startClanTexts, ...this.startClanTitles]) text.setVisible(false);
   }
 
   private updateAlert(): void {
@@ -859,6 +948,9 @@ export class UiScene extends Scene {
       const level = this.startLevelRects.findIndex((rect) =>
         rectContains(rect, pointer.x, pointer.y),
       );
+      const clan = this.startClanRects.findIndex((rect) =>
+        rectContains(rect, pointer.x, pointer.y),
+      );
       if (pressed && DIFFICULTIES[level] !== undefined) {
         this.claimPress();
         this.startLevel = DIFFICULTIES[level];
@@ -869,10 +961,18 @@ export class UiScene extends Scene {
         const next = (MAP_NAMES.indexOf(this.startMap) + 1) % MAP_NAMES.length;
         this.startMap = MAP_NAMES[next] ?? DEFAULT_MAP;
         this.layoutStartScreen();
+      } else if (pressed && clan !== -1) {
+        // A press on a clan goes on to the next one, and round to the first.
+        this.claimPress();
+        const next = (race: RaceName) =>
+          RACE_NAMES[(RACE_NAMES.indexOf(race) + 1) % RACE_NAMES.length] ?? DEFAULT_RACE;
+        if (clan === 0) this.startRace = next(this.startRace);
+        else this.startEnemy = next(this.startEnemy);
+        this.layoutStartScreen();
       } else if (pressed && rectContains(this.startButtonRect, pointer.x, pointer.y)) {
         this.claimPress();
         this.hideStartScreen();
-        this.source.start(this.startLevel, this.startMap);
+        this.source.start(this.startLevel, this.startMap, this.startRace, this.startEnemy);
       }
       return;
     }
@@ -936,7 +1036,10 @@ export class UiScene extends Scene {
       this.flashPending.population = UI_CONFIG.noticeMs;
       this.showNotice(
         result.reason === 'housingFull'
-          ? STRINGS.hud.housingFull(housingName(this.source.getRace()))
+          ? STRINGS.hud.housingFull(
+              housingOf(this.source.getRace()).name,
+              housingOf(this.source.getRace()).article,
+            )
           : STRINGS.hud.populationCap(POPULATION_CONFIG.hardCap),
       );
     }
@@ -1054,6 +1157,7 @@ export class UiScene extends Scene {
         .setVisible(true)
         .setAlpha(alpha)
         .setText(button.label)
+        .setScale(1)
         .setPosition(rect.x + BUTTON_TEXT_INSET, rect.y + 6);
       texts.cost
         .setVisible(true)
@@ -1066,8 +1170,11 @@ export class UiScene extends Scene {
         .setText(button.info)
         .setScale(1)
         .setPosition(rect.x + BUTTON_TEXT_INSET, rect.y + 44);
-      // A long line, such as all that Stentorn gives, is drawn a little smaller so that it stays on its button.
-      texts.info.setScale(fitScale(texts.info.width, rect.width - 2 * BUTTON_TEXT_INSET));
+      // A long line, such as all that Stentorn gives or the name Djungelgömma,
+      // is drawn a little smaller so that it stays on its button.
+      const room = rect.width - 2 * BUTTON_TEXT_INSET;
+      texts.label.setScale(fitScale(texts.label.width, room));
+      texts.info.setScale(fitScale(texts.info.width, room));
     });
     this.buttonTexts.slice(info.buttons.length).forEach(hideButtonTexts);
 
@@ -1224,13 +1331,51 @@ export class UiScene extends Scene {
 
   private layoutStartScreen(): void {
     const { width, height } = this.scale;
-    // The text is wrapped first, because the button goes below however many lines that gives.
+    // The text is wrapped first, because the button goes below however many
+    // lines that gives. On a screen too low for it all, the text is drawn
+    // smaller: in the largest of its sizes that fits.
     const wrapWidth = startScreenLayout(width, height, 0).body.width;
-    this.startHelp.setWordWrapWidth(wrapWidth);
+    this.startHelp
+      .setText(STRINGS.start.help(goalText(this.startRace, this.startEnemy)))
+      .setWordWrapWidth(wrapWidth);
+    for (const size of START_SCREEN.textSizes) {
+      this.startHelp.setFontSize(size);
+      if (startScreenLayout(width, height, this.startHelp.height).overflow === 0) break;
+    }
     const layout = startScreenLayout(width, height, this.startHelp.height);
     this.startButtonRect = layout.button;
     this.startLevelRects = layout.levels;
     this.startMapRect = layout.map;
+    this.startClanRects = layout.clans;
+    const clanLabels = [
+      STRINGS.start.clanButton(STRINGS.races[this.startRace].clan),
+      STRINGS.start.clanButton(STRINGS.races[this.startEnemy].clan),
+    ];
+    const clanTitles = [
+      STRINGS.start.ownClanTitle(STRINGS.races[this.startRace].animal),
+      STRINGS.start.enemyClanTitle(STRINGS.races[this.startEnemy].animal),
+    ];
+    layout.clanTitles.forEach((at, i) => {
+      const text = this.startClanTitles[i];
+      if (!text) return;
+      // A heading wider than its button is drawn smaller, to keep the two apart.
+      text.setScale(1).setText(clanTitles[i] ?? '');
+      const room = layout.clans[i]?.width ?? text.width;
+      text.setScale(fitScale(text.width, room)).setPosition(at.x, at.y);
+    });
+    // Names too long for narrow buttons are drawn smaller, to fit: both as
+    // small as the longer of them needs, so that the two look alike.
+    this.startClanTexts.forEach((text, i) => text.setScale(1).setText(clanLabels[i] ?? ''));
+    const clanScale = Math.min(
+      ...layout.clans.map((rect, i) =>
+        fitScale(this.startClanTexts[i]?.width ?? 0, rect.width - 16),
+      ),
+    );
+    layout.clans.forEach((rect, i) => {
+      this.startClanTexts[i]
+        ?.setScale(clanScale)
+        .setPosition(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    });
 
     this.startTitle.setFontSize(layout.title.size).setPosition(layout.title.x, layout.title.y);
     this.startHelp.setPosition(layout.body.x, layout.body.y);
@@ -1253,6 +1398,13 @@ export class UiScene extends Scene {
     g.fillRoundedRect(button.x, button.y, button.width, button.height, 6);
     g.lineStyle(2, PANEL_EDGE, 1);
     g.strokeRoundedRect(button.x, button.y, button.width, button.height, 6);
+
+    // The clans: one button each for the player's own and the opponent's.
+    g.fillStyle(SLOT_COLOR, 1);
+    for (const rect of layout.clans) {
+      g.fillRoundedRect(rect.x, rect.y, rect.width, rect.height, 6);
+      g.strokeRoundedRect(rect.x, rect.y, rect.width, rect.height, 6);
+    }
 
     // The map: one button that shows the chosen map.
     g.fillStyle(SLOT_COLOR, 1);

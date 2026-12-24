@@ -1,5 +1,11 @@
 import type { Cost, LoadKind, ResourceType } from './resources';
-import type { BuildingType, ProjectileKind, UnitType } from './types';
+import type {
+  BearBuildingType,
+  BuildingType,
+  ProjectileKind,
+  TigerBuildingType,
+  UnitType,
+} from './types';
 import type { UpgradeType } from './upgrades';
 
 export type { BuildingType } from './types';
@@ -125,8 +131,8 @@ export interface BuildingDef {
   replaces?: readonly BuildingType[];
 }
 
-/** Building types. See GDD section 8. */
-export const BUILDING_DEFS: Record<BuildingType, BuildingDef> = {
+/** The bears' buildings. See GDD section 8. */
+const BEAR_BUILDINGS: Record<BearBuildingType, BuildingDef> = {
   /** Main building. Each side starts with one; it cannot be built. */
   storide: {
     menu: 'economy',
@@ -364,6 +370,47 @@ export const BUILDING_DEFS: Record<BuildingType, BuildingDef> = {
     walkable: false,
     trades: { pay: 100, receive: 50 },
   },
+};
+
+/**
+ * The tigers' buildings: each is the bears' building of the same kind with
+ * what differs written out. They cost the same and do the same, train the
+ * tigers' units, and have three quarters of the life (rounded to a whole
+ * point). See GDD section 5.
+ */
+const TIGER_BUILDINGS: Record<TigerBuildingType, BuildingDef> = {
+  /** Main building. */
+  glodhov: { ...BEAR_BUILDINGS.storide, trains: ['strovare'], hp: 1125 },
+  /** Storehouse. */
+  djungelgomma: { ...BEAR_BUILDINGS.visthus, hp: 300 },
+  /** Barracks. */
+  klohall: { ...BEAR_BUILDINGS.krigshall, trains: ['glodklo'], hp: 525 },
+  /** Housing. */
+  lya: { ...BEAR_BUILDINGS.ide, hp: 225 },
+  /** Field: a grove of fruit trees. */
+  fruktlund: { ...BEAR_BUILDINGS.odling, hp: 150 },
+  /** Fishing pier. */
+  fiskebrygga: { ...BEAR_BUILDINGS.fiskehytta, hp: 263 },
+  /** Watchtower. */
+  bambutorn: { ...BEAR_BUILDINGS.vakttorn, hp: 375 },
+  /** Where upgrades are worked out. */
+  glodhard: { ...BEAR_BUILDINGS.smedja, hp: 450 },
+  /** Throwing yard. */
+  kastgard: { ...BEAR_BUILDINGS.kastbana, trains: ['gnistkastare'], hp: 375 },
+  /** A piece of wall. */
+  bambuvall: { ...BEAR_BUILDINGS.palissad, hp: 188 },
+  /** A gate, put into a wall of the tigers' own. */
+  bambuport: { ...BEAR_BUILDINGS.port, hp: 300, replaces: ['bambuvall'] },
+  /** Heals. */
+  balsamhydda: { ...BEAR_BUILDINGS.ortstuga, hp: 263 },
+  /** Trades. */
+  bytestalt: { ...BEAR_BUILDINGS.bytesbod, hp: 263 },
+};
+
+/** Building types. */
+export const BUILDING_DEFS: Record<BuildingType, BuildingDef> = {
+  ...BEAR_BUILDINGS,
+  ...TIGER_BUILDINGS,
 };
 
 export const CONSTRUCTION_CONFIG = {

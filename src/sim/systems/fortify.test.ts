@@ -61,7 +61,7 @@ function run(state: GameState, steps: number): SimEvent[] {
 
 describe('the data', () => {
   it('Stenmur: 150 food and 200 wood, 60 s; twice the life and 2 armour for palisades and gates', () => {
-    expect(STONE_WALLS.buildings).toEqual(['palissad', 'port']);
+    expect(STONE_WALLS.buildings).toEqual(['palissad', 'port', 'bambuvall', 'bambuport']);
     expect(STONE_WALLS.levels).toEqual([
       { cost: { food: 150, wood: 200 }, time: 60, hpFactor: 2, armor: 2, damage: 0, range: 0 },
     ]);
@@ -70,7 +70,7 @@ describe('the data', () => {
   });
 
   it('Stentorn: 100 food and 150 wood, 50 s; a watchtower of 800 life that takes 12 at 7 tiles', () => {
-    expect(STONE_TOWERS.buildings).toEqual(['vakttorn']);
+    expect(STONE_TOWERS.buildings).toEqual(['vakttorn', 'bambutorn']);
     expect(STONE_TOWERS.levels[0]!.cost).toEqual({ food: 100, wood: 150 });
     expect(STONE_TOWERS.levels[0]!.time).toBe(50);
     const levels = { ...noUpgrades(), stoneTowers: 1 };
@@ -89,7 +89,7 @@ describe('the data', () => {
       for (const building of def.buildings) expect(TYPES, type).toContain(building);
       named.push(...def.buildings);
     }
-    expect(named).toEqual(['palissad', 'port', 'vakttorn']);
+    expect(named).toEqual(['palissad', 'port', 'bambuvall', 'bambuport', 'vakttorn', 'bambutorn']);
     expect(new Set(named).size).toBe(named.length);
   });
 
@@ -114,7 +114,8 @@ describe('fortification', () => {
       });
       expect(buildingMaxHp(none, type), type).toBe(BUILDING_DEFS[type].hp);
       expect(attackOf(none, type), type).toBe(BUILDING_DEFS[type].attack);
-      if (!['palissad', 'port', 'vakttorn'].includes(type)) {
+      const fortified = [...STONE_WALLS.buildings, ...STONE_TOWERS.buildings];
+      if (!fortified.includes(type)) {
         expect(fortification(all, type), type).toEqual(fortification(none, type));
       }
     }

@@ -1,5 +1,6 @@
 import type { BuildMenu, BuildingType } from './buildings';
 import type { MapName } from './maps';
+import type { RaceName } from './races';
 import type { ResourceType } from './resources';
 import type { UnitType } from './units';
 import type { UnitUpgradeType, UpgradeType } from './upgrades';
@@ -10,7 +11,17 @@ export const STRINGS = {
     samlare: 'Samlare',
     ramkrigare: 'Ramkrigare',
     ramkastare: 'Ramkastare',
+    strovare: 'Strövare',
+    glodklo: 'Glödklo',
+    gnistkastare: 'Gnistkastare',
   } satisfies Record<UnitType, string>,
+  /** The units whose names are not the same when there are several of them. */
+  unitsPlural: { glodklo: 'Glödklor' } as Partial<Record<UnitType, string>>,
+  /** The races: the name of the clan the player picks, and of the kind of animal. */
+  races: {
+    bear: { clan: 'Järnramarna', animal: 'Björnar' },
+    tiger: { clan: 'Glödklorna', animal: 'Tigrar' },
+  } satisfies Record<RaceName, { clan: string; animal: string }>,
   buildings: {
     storide: 'Storide',
     visthus: 'Visthus',
@@ -25,7 +36,25 @@ export const STRINGS = {
     port: 'Port',
     ortstuga: 'Örtstuga',
     bytesbod: 'Bytesbod',
+    glodhov: 'Glödhov',
+    djungelgomma: 'Djungelgömma',
+    klohall: 'Klohall',
+    lya: 'Lya',
+    fruktlund: 'Fruktlund',
+    fiskebrygga: 'Fiskebrygga',
+    bambutorn: 'Bambutorn',
+    glodhard: 'Glödhärd',
+    kastgard: 'Kastgård',
+    bambuvall: 'Bambuvall',
+    bambuport: 'Bambuport',
+    balsamhydda: 'Balsamhydda',
+    bytestalt: 'Bytestält',
   } satisfies Record<BuildingType, string>,
+  /**
+   * The buildings whose names take "en" where a sentence names one: the
+   * others take "ett".
+   */
+  commonGender: ['lya'] as readonly BuildingType[],
   /** The maps: their names, and a few words on what each is like. */
   maps: {
     granheden: { name: 'Granheden', description: 'skog och sjöar' },
@@ -54,6 +83,19 @@ export const STRINGS = {
     port: 'Bara egna går igenom',
     ortstuga: 'Läker egna enheter',
     bytesbod: 'Byter trä och mat',
+    glodhov: 'Huvudbyggnad',
+    djungelgomma: 'Lämna mat och trä',
+    klohall: 'Tränar Glödklor',
+    lya: '+5 befolkning',
+    fruktlund: 'Oändlig mat, 1 Strövare',
+    fiskebrygga: 'Vid vatten, 3 Strövare',
+    bambutorn: 'Skjuter på fiender',
+    glodhard: 'Uppgraderar enheter',
+    kastgard: 'Tränar Gnistkastare',
+    bambuvall: 'Dras ut i en linje',
+    bambuport: 'Bara egna går igenom',
+    balsamhydda: 'Läker egna enheter',
+    bytestalt: 'Byter trä och mat',
   } satisfies Record<BuildingType, string>,
   /** The upgrades worked out at a Smedja: their names, and what a level of each gives. */
   upgrades: {
@@ -95,6 +137,9 @@ export const STRINGS = {
     samlare: 'Samlar och bygger',
     ramkrigare: 'Slåss i närstrid',
     ramkastare: 'Kastar spjut på avstånd',
+    strovare: 'Samlar och bygger',
+    glodklo: 'Slåss i närstrid',
+    gnistkastare: 'Kastar spjut på avstånd',
   } satisfies Record<UnitType, string>,
   resources: {
     food: 'Mat',
@@ -126,7 +171,7 @@ export const STRINGS = {
     population: 'Befolkning',
     populationCount: (current: number, room: number) => `${current}/${room}`,
     /** Shown when a unit cannot be trained for lack of room. */
-    housingFull: (housing: string) => `Ingen plats – bygg ett ${housing}`,
+    housingFull: (housing: string, article: string) => `Ingen plats – bygg ${article} ${housing}`,
     populationCap: (cap: number) => `Befolkningstaket ${cap} är nått`,
     /** Shown by the outline of a building where it cannot be placed: why not. */
     placement: {
@@ -207,10 +252,26 @@ export const STRINGS = {
      */
     mapTitle: (description: string) => `Bana: ${description}`,
     mapButton: (name: string) => `${name} ›`,
-    help: [
-      'Samla mat och trä, bygg en Krigshall och träna Ramkrigare. Förstör fiendens Storide för att vinna.',
-      'Mus: vänsterklick markerar, högerklick ger order. Piltangenter eller WASD flyttar kameran, H hoppar till basen.',
-      'Pekskärm: tryck för att markera och ge order, dra för att flytta kameran, håll kvar och dra för att markera flera.',
-    ].join('\n\n'),
+    /**
+     * Above the buttons that choose the player's own clan and the one the
+     * opponent plays: whose it is, and what kind of animal the clan is.
+     */
+    ownClanTitle: (animal: string) => `Din klan: ${animal.toLowerCase()}`,
+    enemyClanTitle: (animal: string) => `Motståndare: ${animal.toLowerCase()}`,
+    /** A button that shows the chosen clan. A press on it goes on to the next clan. */
+    clanButton: (clan: string) => `${clan} ›`,
+    /**
+     * What to do, with the names of the player's own barracks and soldier
+     * and of the enemy's main building.
+     */
+    goal: (barracks: string, soldier: string, enemyMain: string) =>
+      `Samla mat och trä, bygg en ${barracks} och träna ${soldier}. Förstör fiendens ${enemyMain} för att vinna.`,
+    /** The whole text of the start screen: what to do, and how to steer. */
+    help: (goal: string) =>
+      [
+        goal,
+        'Mus: vänsterklick markerar, högerklick ger order. Piltangenter eller WASD flyttar kameran, H hoppar till basen.',
+        'Pekskärm: tryck för att markera och ge order, dra för att flytta kameran, håll kvar och dra för att markera flera.',
+      ].join('\n\n'),
   },
 } as const;

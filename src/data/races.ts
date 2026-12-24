@@ -8,7 +8,7 @@ import type { BuildingType, UnitType } from './types';
  * buildings.ts; a race only says which of them are its own. See GDD
  * section 5.
  */
-export const RACE_NAMES = ['bear'] as const;
+export const RACE_NAMES = ['bear', 'tiger'] as const;
 
 export type RaceName = (typeof RACE_NAMES)[number];
 
@@ -50,6 +50,30 @@ export const RACES: Record<RaceName, RaceDef> = {
       'bytesbod',
     ],
     start: START_CONFIG,
+  },
+  /** The tigers of Bärnstensdjungeln: Glödklorna. */
+  tiger: {
+    units: ['strovare', 'glodklo', 'gnistkastare'],
+    buildings: [
+      'glodhov',
+      'djungelgomma',
+      'klohall',
+      'lya',
+      'fruktlund',
+      'fiskebrygga',
+      'bambutorn',
+      'glodhard',
+      'kastgard',
+      'bambuvall',
+      'bambuport',
+      'balsamhydda',
+      'bytestalt',
+    ],
+    start: {
+      building: 'glodhov',
+      units: [{ type: 'strovare', count: 3 }],
+      resources: { ...START_CONFIG.resources },
+    },
   },
 };
 

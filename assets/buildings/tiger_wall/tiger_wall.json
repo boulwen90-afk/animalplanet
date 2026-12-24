@@ -1,0 +1,614 @@
+{
+ "frames": {
+  "x_construction_1": {
+   "frame": {
+    "x": 273,
+    "y": 80,
+    "w": 42,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 77,
+    "w": 42,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "x_construction_2": {
+   "frame": {
+    "x": 461,
+    "y": 2,
+    "w": 42,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 66,
+    "w": 42,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "x_complete": {
+   "frame": {
+    "x": 2,
+    "y": 80,
+    "w": 42,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 66,
+    "w": 42,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "x_shadow": {
+   "frame": {
+    "x": 256,
+    "y": 138,
+    "w": 58,
+    "h": 33
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 76,
+    "y": 91,
+    "w": 58,
+    "h": 33
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "y_construction_1": {
+   "frame": {
+    "x": 46,
+    "y": 80,
+    "w": 42,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 74,
+    "w": 42,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "y_construction_2": {
+   "frame": {
+    "x": 309,
+    "y": 2,
+    "w": 42,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 64,
+    "w": 42,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "y_complete": {
+   "frame": {
+    "x": 353,
+    "y": 2,
+    "w": 42,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 64,
+    "w": 42,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "y_shadow": {
+   "frame": {
+    "x": 194,
+    "y": 138,
+    "w": 60,
+    "h": 33
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 90,
+    "w": 60,
+    "h": 33
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "block_construction_1": {
+   "frame": {
+    "x": 401,
+    "y": 80,
+    "w": 60,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 66,
+    "y": 83,
+    "w": 60,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "block_construction_2": {
+   "frame": {
+    "x": 76,
+    "y": 2,
+    "w": 66,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 63,
+    "y": 55,
+    "w": 66,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "block_complete": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 72,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 60,
+    "y": 52,
+    "w": 72,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "block_shadow": {
+   "frame": {
+    "x": 90,
+    "y": 80,
+    "w": 89,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 59,
+    "y": 83,
+    "w": 89,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_x_construction_1": {
+   "frame": {
+    "x": 316,
+    "y": 138,
+    "w": 44,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 90,
+    "w": 44,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_x_construction_2": {
+   "frame": {
+    "x": 181,
+    "y": 80,
+    "w": 44,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 44,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_x_complete": {
+   "frame": {
+    "x": 214,
+    "y": 2,
+    "w": 46,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 72,
+    "y": 62,
+    "w": 46,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_x_shadow": {
+   "frame": {
+    "x": 131,
+    "y": 138,
+    "w": 61,
+    "h": 33
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 76,
+    "y": 89,
+    "w": 61,
+    "h": 33
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_construction_1": {
+   "frame": {
+    "x": 362,
+    "y": 138,
+    "w": 44,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 90,
+    "w": 44,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_construction_2": {
+   "frame": {
+    "x": 227,
+    "y": 80,
+    "w": 44,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 44,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_complete": {
+   "frame": {
+    "x": 262,
+    "y": 2,
+    "w": 45,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 62,
+    "w": 45,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_y_shadow": {
+   "frame": {
+    "x": 66,
+    "y": 138,
+    "w": 63,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 88,
+    "w": 63,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_construction_1": {
+   "frame": {
+    "x": 2,
+    "y": 138,
+    "w": 62,
+    "h": 41
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 86,
+    "w": 62,
+    "h": 41
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_construction_2": {
+   "frame": {
+    "x": 397,
+    "y": 2,
+    "w": 62,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 71,
+    "w": 62,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_complete": {
+   "frame": {
+    "x": 144,
+    "y": 2,
+    "w": 68,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 62,
+    "y": 55,
+    "w": 68,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  },
+  "stone_block_shadow": {
+   "frame": {
+    "x": 317,
+    "y": 80,
+    "w": 82,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 66,
+    "y": 83,
+    "w": 82,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5755
+   }
+  }
+ },
+ "meta": {
+  "app": "animalplanet tools/blender",
+  "image": "tiger_wall.png",
+  "mask": "tiger_wall_mask.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 181
+  },
+  "scale": 1,
+  "pixelsPerUnit": 24.0,
+  "building": {
+   "gameBuilding": "bambuvall",
+   "sizeClass": "wall",
+   "footprint": 1,
+   "roofHeight": 45.0,
+   "minRoofHeight": 28.8,
+   "height": 45.0
+  },
+  "neutral": "#bcbcbc",
+  "stages": [
+   "construction_1",
+   "construction_2",
+   "complete"
+  ],
+  "variants": [
+   "x",
+   "y",
+   "block"
+  ],
+  "looks": [
+   "stone"
+  ]
+ }
+}

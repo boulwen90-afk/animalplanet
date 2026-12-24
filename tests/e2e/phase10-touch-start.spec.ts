@@ -81,20 +81,26 @@ test.describe('phase 10: start screen', () => {
     await page.waitForFunction((t) => window.__TEST__!.elapsedMs >= t + 300, 0);
     expect((await getState(page)).tick).toBe(0);
     // A press on a unit selects nothing, unless the unit lies under one of
-    // the start screen's own buttons: the start button, the map or a level,
-    // each at most 200 pixels wide and 52 high.
-    const controls = [screen.button, screen.map, ...screen.levels];
+    // the start screen's own buttons: the start button, the map, a level or
+    // a clan, each at most 216 pixels wide and 52 high.
+    const controls = [
+      screen.button,
+      screen.map,
+      ...screen.levels,
+      screen.clans.own,
+      screen.clans.enemy,
+    ];
     const units = playerUnits(await getState(page));
     const points = await Promise.all(units.map((unit) => unitScreen(page, unit)));
     for (const at of points) {
-      if (controls.some((c) => Math.abs(at.x - c.x) <= 104 && Math.abs(at.y - c.y) <= 30)) continue;
+      if (controls.some((c) => Math.abs(at.x - c.x) <= 112 && Math.abs(at.y - c.y) <= 30)) continue;
       await page.mouse.click(at.x, at.y);
       expect(await getSelection(page)).toEqual([]);
     }
     // Nor does a box dragged over all of them, from a place where no button is.
     const from = { x: Math.min(...points.map((p) => p.x)) - 220, y: 120 };
     const to = { x: Math.max(...points.map((p) => p.x)) + 220, y: 700 };
-    expect(controls.every((c) => Math.abs(from.x - c.x) > 104 && Math.abs(to.x - c.x) > 104)).toBe(
+    expect(controls.every((c) => Math.abs(from.x - c.x) > 112 && Math.abs(to.x - c.x) > 112)).toBe(
       true,
     );
     await page.mouse.move(from.x, from.y);
@@ -103,7 +109,9 @@ test.describe('phase 10: start screen', () => {
     await page.mouse.move(to.x, to.y, { steps: 4 });
     await page.mouse.up();
     expect(await getSelection(page)).toEqual([]);
-    expect((await startScreen(page)).map.id).toBe('granheden');
+    const untouched = await startScreen(page);
+    expect(untouched.map.id).toBe('granheden');
+    expect([untouched.clans.own.id, untouched.clans.enemy.id]).toEqual(['bear', 'bear']);
     expect(await hudButtons(page)).toEqual([]);
     const before = await getCamera(page);
     await page.keyboard.down('ArrowRight');

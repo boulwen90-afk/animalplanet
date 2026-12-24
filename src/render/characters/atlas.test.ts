@@ -61,6 +61,36 @@ const FIGURES: {
     animations: ['idle', 'walk', 'throw', 'jab', 'defeat'],
     layers: {},
   },
+  // The tigers: a tenth taller than a bear of the same kind.
+  {
+    name: 'tiger_raider',
+    unit: 'glodklo',
+    sizeClass: 'warrior',
+    tileWidths: 0.605,
+    animations: ['idle', 'walk', 'attack', 'defeat'],
+    layers: {},
+  },
+  {
+    name: 'tiger_worker',
+    unit: 'strovare',
+    sizeClass: 'worker',
+    tileWidths: 0.506,
+    animations: ['idle', 'walk', 'chop', 'pick', 'till', 'fish', 'hammer', 'defeat'],
+    layers: {
+      load_wood: ['idle', 'walk', 'chop'],
+      load_berries: ['idle', 'walk', 'pick'],
+      load_fish: ['idle', 'walk', 'fish'],
+      load_grain: ['idle', 'walk', 'till'],
+    },
+  },
+  {
+    name: 'tiger_thrower',
+    unit: 'gnistkastare',
+    sizeClass: 'warrior',
+    tileWidths: 0.605,
+    animations: ['idle', 'walk', 'throw', 'jab', 'defeat'],
+    layers: {},
+  },
 ];
 
 describe.each(FIGURES)('the $name atlas', (figure) => {
@@ -151,8 +181,19 @@ describe('the figures against each other', () => {
     expect(read('bear_thrower').meta.figure.height).toBe(read('bear_warrior').meta.figure.height);
   });
 
+  it.each([
+    ['tiger_worker', 'bear_worker'],
+    ['tiger_thrower', 'bear_thrower'],
+  ])('%s is a tenth taller than %s, with the same animations and layers', (tiger, bear) => {
+    const mine = read(tiger).meta;
+    const theirs = read(bear).meta;
+    expect(mine.figure.sizeClass).toBe(theirs.figure.sizeClass);
+    expect(mine.figure.height / theirs.figure.height).toBeCloseTo(1.1, 2);
+    expect(Object.keys(mine.animations)).toEqual(Object.keys(theirs.animations));
+    expect(mine.layers).toEqual(theirs.layers);
+  });
+
   it('a tiger warrior is a tenth taller than a bear warrior: the same class, another stature', () => {
-    // The tigers are not in the game yet; their first figure is built to prepare for them.
     const tiger = read('tiger_raider').meta;
     const bear = read('bear_warrior').meta;
     expect(tiger.figure.sizeClass).toBe('warrior');

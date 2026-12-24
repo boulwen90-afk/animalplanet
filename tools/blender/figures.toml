@@ -12,10 +12,19 @@ unit = "worker"
 race = "bear"
 unit = "thrower"
 
-# The first figure of the next race. No unit in the game uses it yet.
+# The tigers: their soldier has a figure of its own, and their worker and
+# thrower are the bears' units built on a tiger (see [race.tiger] in the unit files).
 [[figure]]
 race = "tiger"
 unit = "raider"
+
+[[figure]]
+race = "tiger"
+unit = "worker"
+
+[[figure]]
+race = "tiger"
+unit = "thrower"
 
 # Buildings: `build.py --all` builds them too. Their configs are in buildings/<race>/.
 [[building]]
@@ -68,4 +77,57 @@ building = "herbhut"
 
 [[building]]
 race = "bear"
+building = "trade"
+
+# The tigers' buildings: the bears' descriptions in the tigers' style (buildings/tiger/style.toml).
+[[building]]
+race = "tiger"
+building = "field"
+
+[[building]]
+race = "tiger"
+building = "den"
+
+[[building]]
+race = "tiger"
+building = "fishery"
+
+[[building]]
+race = "tiger"
+building = "storage"
+
+[[building]]
+race = "tiger"
+building = "barracks"
+
+[[building]]
+race = "tiger"
+building = "main"
+
+[[building]]
+race = "tiger"
+building = "tower"
+
+[[building]]
+race = "tiger"
+building = "forge"
+
+[[building]]
+race = "tiger"
+building = "range"
+
+[[building]]
+race = "tiger"
+building = "wall"
+
+[[building]]
+race = "tiger"
+building = "gate"
+
+[[building]]
+race = "tiger"
+building = "herbhut"
+
+[[building]]
+race = "tiger"
 building = "trade"
