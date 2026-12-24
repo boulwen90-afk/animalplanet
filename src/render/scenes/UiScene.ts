@@ -1,5 +1,6 @@
 import { Scene, type GameObjects, type Input } from 'phaser';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES, type Difficulty } from '../../data/ai';
+import { DEFAULT_MAP, MAP_NAMES, type MapName } from '../../data/maps';
 import { PRODUCTION_CONFIG } from '../../data/production';
 import { BUILDING_DEFS, type BuildingType } from '../../data/buildings';
 import { POPULATION_CONFIG } from '../../data/population';
@@ -64,14 +65,21 @@ export interface HudSource {
   getAlert(): string | undefined;
   /** How the game ended for the player, or undefined while it is still going. */
   getOutcome(): 'victory' | 'defeat' | undefined;
-  /** Starts a new game. */
-  restart(): void;
+  /** Starts a new game: on a new map, or on the very map that was just played. */
+  restart(sameMap?: boolean): void;
+  /** The kind of map the match is on: what the start screen shows as chosen at first. */
+  getMap(): MapName;
+  /** The number of the map: with the kind of map, it gives the same map again. */
+  getSeed(): number;
   /** False while the match waits behind the start screen. */
   isStarted(): boolean;
   /** How hard the computer plays: what the start screen shows as chosen at first. */
   getDifficulty(): Difficulty;
-  /** Leaves the start screen and begins the match against a computer that plays this hard. */
-  start(difficulty: Difficulty): void;
+  /**
+   * Leaves the start screen and begins the match against a computer that
+   * plays this hard, on this kind of map.
+   */
+  start(difficulty: Difficulty, map: MapName): void;
   /** The buttons to show under the resource bar; the first is drawn rightmost. */
   getHudButtons(): HudButton[];
   /** Presses one of those buttons. */
@@ -113,6 +121,11 @@ export interface StartScreenDisplay {
   levelTitle: string;
   /** The levels to choose from, in order, with the centre of each one's button. */
   levels: { id: Difficulty; label: string; chosen: boolean; x: number; y: number }[];
+  /**
+   * The chosen map: the heading above its button, which says what the map
+   * is like, the button's text, and the centre and size of the button.
+   */
+  map: { id: MapName; title: string; label: string; x: number; y: number; width: number };
 }
 
 /** A button under the resource bar as it is drawn: its centre and its size. */
@@ -129,7 +142,11 @@ export interface HudButtonDisplay {
 export interface OutcomeDisplay {
   visible: boolean;
   title: string;
+  /** The line under the title: the map that was played, and its number. */
+  detail: string;
   button: { label: string; x: number; y: number };
+  /** The button that starts a new match on the same map. */
+  sameMap: { label: string; x: number; y: number };
 }
 
 /** What the selection panel currently shows. */
@@ -254,7 +271,9 @@ export class UiScene extends Scene {
 
   private outcome!: GameObjects.Graphics;
   private outcomeTitle!: GameObjects.Text;
+  private outcomeDetail!: GameObjects.Text;
   private outcomeButton!: GameObjects.Text;
+  private outcomeSameMap!: GameObjects.Text;
   private outcomeShown: 'victory' | 'defeat' | undefined;
 
   private hudButtons!: GameObjects.Graphics;
@@ -272,6 +291,11 @@ export class UiScene extends Scene {
   private startLevelRects: ScreenRect[] = [];
   /** The level chosen on the start screen. */
   private startLevel: Difficulty = DEFAULT_DIFFICULTY;
+  private startMapTitle!: GameObjects.Text;
+  private startMapText!: GameObjects.Text;
+  private startMapRect: ScreenRect = { x: 0, y: 0, width: 0, height: 0 };
+  /** The map chosen on the start screen. */
+  private startMap: MapName = DEFAULT_MAP;
 
   private loading!: GameObjects.Graphics;
   private loadingText!: GameObjects.Text;
@@ -432,6 +456,26 @@ export class UiScene extends Scene {
         .setDepth(101)
         .setVisible(this.startShown),
     );
+    this.startMap = this.source.getMap();
+    this.startMapTitle = this.add
+      .text(0, 0, '', {
+        fontFamily: 'sans-serif',
+        fontSize: '14px',
+        color: '#a0aec0',
+      })
+      .setOrigin(0.5)
+      .setDepth(101)
+      .setVisible(this.startShown);
+    this.startMapText = this.add
+      .text(0, 0, '', {
+        fontFamily: 'sans-serif',
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: TEXT_COLOR,
+      })
+      .setOrigin(0.5)
+      .setDepth(101)
+      .setVisible(this.startShown);
 
     // The end-of-game screen lies on top of everything else.
     this.outcome = this.add.graphics().setDepth(100).setVisible(false);
@@ -445,10 +489,29 @@ export class UiScene extends Scene {
       .setOrigin(0.5)
       .setDepth(101)
       .setVisible(false);
+    this.outcomeDetail = this.add
+      .text(0, 0, this.outcomeDetailText(), {
+        fontFamily: 'sans-serif',
+        fontSize: '16px',
+        color: '#e2e8f0',
+      })
+      .setOrigin(0.5)
+      .setDepth(101)
+      .setVisible(false);
     this.outcomeButton = this.add
       .text(0, 0, STRINGS.hud.playAgain, {
         fontFamily: 'sans-serif',
         fontSize: '22px',
+        fontStyle: 'bold',
+        color: TEXT_COLOR,
+      })
+      .setOrigin(0.5)
+      .setDepth(101)
+      .setVisible(false);
+    this.outcomeSameMap = this.add
+      .text(0, 0, STRINGS.hud.sameMap, {
+        fontFamily: 'sans-serif',
+        fontSize: '18px',
         fontStyle: 'bold',
         color: TEXT_COLOR,
       })
@@ -560,16 +623,27 @@ export class UiScene extends Scene {
 
   /** What the end-of-game screen shows right now. */
   getOutcomeDisplay(): OutcomeDisplay {
-    const { button } = outcomeLayout(this.scale.width, this.scale.height);
+    const { button, sameMap } = outcomeLayout(this.scale.width, this.scale.height);
     return {
       visible: this.outcomeShown !== undefined,
       title: this.outcomeShown ? STRINGS.hud[this.outcomeShown] : '',
+      detail: this.outcomeShown ? this.outcomeDetailText() : '',
       button: {
         label: STRINGS.hud.playAgain,
         x: button.x + button.width / 2,
         y: button.y + button.height / 2,
       },
+      sameMap: {
+        label: STRINGS.hud.sameMap,
+        x: sameMap.x + sameMap.width / 2,
+        y: sameMap.y + sameMap.height / 2,
+      },
     };
+  }
+
+  /** The map that is played and its number, as the end-of-game screen says it. */
+  private outcomeDetailText(): string {
+    return STRINGS.hud.mapPlayed(STRINGS.maps[this.source.getMap()].name, this.source.getSeed());
   }
 
   /** What the loading bar shows right now. */
@@ -614,6 +688,14 @@ export class UiScene extends Scene {
           y: rect.y + rect.height / 2,
         };
       }),
+      map: {
+        id: this.startMap,
+        title: STRINGS.start.mapTitle(STRINGS.maps[this.startMap].description),
+        label: STRINGS.start.mapButton(STRINGS.maps[this.startMap].name),
+        x: this.startMapRect.x + this.startMapRect.width / 2,
+        y: this.startMapRect.y + this.startMapRect.height / 2,
+        width: this.startMapRect.width,
+      },
     };
   }
 
@@ -738,6 +820,8 @@ export class UiScene extends Scene {
     this.startButton.setVisible(false);
     this.startLevelTitle.setVisible(false);
     for (const text of this.startLevelTexts) text.setVisible(false);
+    this.startMapTitle.setVisible(false);
+    this.startMapText.setVisible(false);
   }
 
   private updateAlert(): void {
@@ -754,7 +838,9 @@ export class UiScene extends Scene {
     const visible = next !== undefined;
     this.outcome.setVisible(visible);
     this.outcomeTitle.setVisible(visible).setText(next ? STRINGS.hud[next] : '');
+    this.outcomeDetail.setVisible(visible);
     this.outcomeButton.setVisible(visible);
+    this.outcomeSameMap.setVisible(visible);
     this.layout();
   }
 
@@ -764,7 +850,7 @@ export class UiScene extends Scene {
     // Nothing responds while the game is loading.
     if (this.loadingShown !== undefined) return;
 
-    // On the start screen only the levels and the "start" button respond.
+    // On the start screen only the map, the levels and the "start" button respond.
     if (this.startShown) {
       const level = this.startLevelRects.findIndex((rect) =>
         rectContains(rect, pointer.x, pointer.y),
@@ -773,18 +859,25 @@ export class UiScene extends Scene {
         this.claimPress();
         this.startLevel = DIFFICULTIES[level];
         this.layoutStartScreen();
+      } else if (pressed && rectContains(this.startMapRect, pointer.x, pointer.y)) {
+        // A press on the map goes on to the next one, and round to the first.
+        this.claimPress();
+        const next = (MAP_NAMES.indexOf(this.startMap) + 1) % MAP_NAMES.length;
+        this.startMap = MAP_NAMES[next] ?? DEFAULT_MAP;
+        this.layoutStartScreen();
       } else if (pressed && rectContains(this.startButtonRect, pointer.x, pointer.y)) {
         this.claimPress();
         this.hideStartScreen();
-        this.source.start(this.startLevel);
+        this.source.start(this.startLevel, this.startMap);
       }
       return;
     }
 
-    // Once the game is over only the "play again" button responds.
+    // Once the game is over only "play again" and "the same map" respond.
     if (this.outcomeShown !== undefined) {
-      const { button } = outcomeLayout(this.scale.width, this.scale.height);
+      const { button, sameMap } = outcomeLayout(this.scale.width, this.scale.height);
       if (pressed && rectContains(button, pointer.x, pointer.y)) this.source.restart();
+      else if (pressed && rectContains(sameMap, pointer.x, pointer.y)) this.source.restart(true);
       return;
     }
 
@@ -1094,6 +1187,27 @@ export class UiScene extends Scene {
       end.button.height,
       6,
     );
+    // "The same map" is the lesser of the two buttons: drawn like a slot.
+    this.outcome.fillStyle(SLOT_COLOR, 1);
+    this.outcome.fillRoundedRect(
+      end.sameMap.x,
+      end.sameMap.y,
+      end.sameMap.width,
+      end.sameMap.height,
+      6,
+    );
+    this.outcome.strokeRoundedRect(
+      end.sameMap.x,
+      end.sameMap.y,
+      end.sameMap.width,
+      end.sameMap.height,
+      6,
+    );
+    this.outcomeDetail.setPosition(end.detail.x, end.detail.y);
+    this.outcomeSameMap.setPosition(
+      end.sameMap.x + end.sameMap.width / 2,
+      end.sameMap.y + end.sameMap.height / 2,
+    );
     this.outcomeTitle.setPosition(end.title.x, end.title.y);
     this.outcomeButton.setPosition(
       end.button.x + end.button.width / 2,
@@ -1109,10 +1223,18 @@ export class UiScene extends Scene {
     const layout = startScreenLayout(width, height, this.startHelp.height);
     this.startButtonRect = layout.button;
     this.startLevelRects = layout.levels;
+    this.startMapRect = layout.map;
 
     this.startTitle.setFontSize(layout.title.size).setPosition(layout.title.x, layout.title.y);
     this.startHelp.setPosition(layout.body.x, layout.body.y);
     this.startLevelTitle.setPosition(layout.levelTitle.x, layout.levelTitle.y);
+    const chosenMap = STRINGS.maps[this.startMap];
+    this.startMapTitle
+      .setText(STRINGS.start.mapTitle(chosenMap.description))
+      .setPosition(layout.mapTitle.x, layout.mapTitle.y);
+    this.startMapText
+      .setText(STRINGS.start.mapButton(chosenMap.name))
+      .setPosition(layout.map.x + layout.map.width / 2, layout.map.y + layout.map.height / 2);
     const { button } = layout;
     this.startButton.setPosition(button.x + button.width / 2, button.y + button.height / 2);
 
@@ -1124,6 +1246,11 @@ export class UiScene extends Scene {
     g.fillRoundedRect(button.x, button.y, button.width, button.height, 6);
     g.lineStyle(2, PANEL_EDGE, 1);
     g.strokeRoundedRect(button.x, button.y, button.width, button.height, 6);
+
+    // The map: one button that shows the chosen map.
+    g.fillStyle(SLOT_COLOR, 1);
+    g.fillRoundedRect(layout.map.x, layout.map.y, layout.map.width, layout.map.height, 6);
+    g.strokeRoundedRect(layout.map.x, layout.map.y, layout.map.width, layout.map.height, 6);
 
     // The levels: the chosen one is lit like the open tab of the build menu.
     layout.levels.forEach((rect, i) => {

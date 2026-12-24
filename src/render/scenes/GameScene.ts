@@ -1,7 +1,8 @@
 import { Scene } from 'phaser';
 import type { Difficulty } from '../../data/ai';
 import { CAMERA_CONFIG } from '../../data/camera';
-import { MAP_CONFIG, MAP_GEN_CONFIG } from '../../data/map';
+import { MAP_CONFIG } from '../../data/map';
+import { MAPS, type MapName } from '../../data/maps';
 import { STRINGS } from '../../data/strings';
 import { UI_CONFIG } from '../../data/ui';
 import { SIM_CONFIG, TICK_MS } from '../../data/sim';
@@ -64,7 +65,7 @@ import { PLAYER_COLORS } from '../views/visuals';
 import { PlacementView } from '../views/PlacementView';
 import { ProjectileView, landHeight } from '../views/ProjectileView';
 import { SelectionView } from '../views/SelectionView';
-import { rememberLevel, restartGame } from '../session';
+import { rememberLevel, rememberMap, restartGame } from '../session';
 import type { HudButton, HudButtonId, HudSource, ResourceBarInfo, UiScene } from './UiScene';
 
 export interface GameSceneOptions {
@@ -72,6 +73,8 @@ export interface GameSceneOptions {
   testMode: boolean;
   /** Seed for all randomness in the game (set with ?seed=N). */
   seed: number;
+  /** The kind of map the match is played on (set with ?map=, or on the start screen). */
+  map: MapName;
   /** Whether the fog of war is on. Off only with ?fog=0 in test mode. */
   fog: boolean;
   /** Whether the computer plays the opponent. Off only with ?ai=0 in test mode. */
@@ -168,7 +171,7 @@ export class GameScene extends Scene implements HudSource {
 
   create(): void {
     const stress = this.options.stress;
-    const state = createGame(this.options.seed, MAP_CONFIG, MAP_GEN_CONFIG, {
+    const state = createGame(this.options.seed, MAP_CONFIG, MAPS[this.options.map], {
       fog: this.options.fog,
       ai: this.options.ai ? [this.opponent] : [],
       difficulty: this.options.difficulty,
@@ -421,8 +424,16 @@ export class GameScene extends Scene implements HudSource {
     return winner === this.local ? 'victory' : 'defeat';
   }
 
-  restart(): void {
-    restartGame();
+  restart(sameMap = false): void {
+    restartGame(sameMap ? this.options.seed : undefined);
+  }
+
+  getMap(): MapName {
+    return this.options.map;
+  }
+
+  getSeed(): number {
+    return this.options.seed;
   }
 
   isStarted(): boolean {
@@ -456,10 +467,17 @@ export class GameScene extends Scene implements HudSource {
     return this.state?.players[this.opponent]?.ai?.level ?? this.options.difficulty;
   }
 
-  start(difficulty: Difficulty): void {
+  start(difficulty: Difficulty, map: MapName = this.options.map): void {
     if (this.started) return;
-    if (this.state) setDifficulty(this.state, difficulty);
     rememberLevel(difficulty);
+    rememberMap(map);
+    if (map !== this.options.map) {
+      // The match that waits behind the start screen is on another map: the
+      // page is loaded again, straight into a match on the chosen one.
+      restartGame();
+      return;
+    }
+    if (this.state) setDifficulty(this.state, difficulty);
     this.started = true;
   }
 
@@ -679,6 +697,7 @@ export class GameScene extends Scene implements HudSource {
       getNotice: () => (this.scene.get('Ui') as UiScene).getNoticeDisplay(),
       getOutcome: () => (this.scene.get('Ui') as UiScene).getOutcomeDisplay(),
       getStartScreen: () => (this.scene.get('Ui') as UiScene).getStartScreenDisplay(),
+      getMatch: () => ({ map: this.options.map, seed: this.options.seed }),
       getDebug: () => (this.scene.get('Ui') as UiScene).getDebugDisplay(),
       getHudButtons: () => (this.scene.get('Ui') as UiScene).getHudButtonsDisplay(),
       getTouchMode: () => this.touchController.mode,

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AI_CONFIG, AI_LEVELS, type AiConfig } from '../data/ai';
 import { BUILDING_DEFS } from '../data/buildings';
+import { DEFAULT_MAP, MAP_NAMES, MAPS } from '../data/maps';
 import { SIM_CONFIG } from '../data/sim';
 import { buildingFrontTile, createUnit, hasSurrendered } from './entities';
 import { createGame } from './game';
@@ -46,6 +47,24 @@ describe('balance', () => {
       expect(state.tick, `seed ${seed}`).toBeLessThan(25 * MINUTE);
     }
   });
+
+  it.each(MAP_NAMES.filter((map) => map !== DEFAULT_MAP))(
+    'on %s too, a match between two computer players takes 10 to 25 minutes',
+    (map) => {
+      // Measured 2026-12-24 over twelve seeds a map: 13 to 25 minutes on
+      // Vindstäppen, 11 to 17 on Bärnstensdjungeln and 14 to 21 on
+      // Dimsjöarna. The three played here take 13 to 21. The computer player
+      // has no way of its own to play a map: it gets by on the steppe's
+      // little wood and finds its way through the jungle and round the lakes.
+      for (const seed of SEEDS) {
+        const state = createGame(seed, undefined, MAPS[map], { ai: [0, 1] });
+        advance(state, 25 * MINUTE);
+        expect(state.winner, `seed ${seed}`).not.toBeNull();
+        expect(state.tick, `seed ${seed}`).toBeGreaterThan(10 * MINUTE);
+        expect(state.tick, `seed ${seed}`).toBeLessThan(25 * MINUTE);
+      }
+    },
+  );
 
   it('six Ramkrigare at the base beat back the first wave of four', () => {
     const [first, second] = AI_CONFIG.waves;

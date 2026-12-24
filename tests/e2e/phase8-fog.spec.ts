@@ -231,7 +231,9 @@ test.describe('phase 8: fog of war', () => {
     };
 
     const withoutFog = await greenShare('./?test=1&fog=0');
-    const ignored = await greenShare('./?fog=0');
+    // Outside test mode the map is drawn by lot, so the seed is given: the
+    // pictures are of the same map, and differ only in the fog.
+    const ignored = await greenShare('./?fog=0&seed=1');
     expect(await page.evaluate(() => window.__TEST__)).toBeUndefined();
     const withFog = await greenShare('./?test=1');
 

@@ -1,10 +1,16 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { DEFAULT_DIFFICULTY } from './data/ai';
 import { MAP_GEN_CONFIG } from './data/map';
+import { chooseMap, chooseSeed } from './render/matchSetup';
 import { GameScene } from './render/scenes/GameScene';
 import { UiScene } from './render/scenes/UiScene';
-import { rememberedLevel, takeRestartRequest, toDifficulty } from './render/session';
-import { parseSeed } from './sim/rng';
+import {
+  rememberedLevel,
+  rememberedMap,
+  takeRestartRequest,
+  takeSeedRequest,
+  toDifficulty,
+} from './render/session';
 import { DEFAULT_STRESS_MODE, STRESS_MODES } from './sim/stress';
 import { installLoadingProbe } from './testing/testHooks';
 
@@ -16,7 +22,26 @@ const STRESS_MAX = 500;
 
 const params = new URLSearchParams(window.location.search);
 const testMode = params.get('test') === '1';
-const seed = parseSeed(params.get('seed'), MAP_GEN_CONFIG.defaultSeed);
+
+// The start screen is skipped after "play again", and with ?start=0 in test mode.
+const restarted = takeRestartRequest();
+const startScreen = !restarted && !(testMode && params.get('start') === '0');
+
+// Every match is on a new map, drawn by lot here, outside the simulation.
+// ?seed=N gives the map with that number, and so does "the same map" on the
+// end-of-game screen. ?map= names the kind of map.
+const seed = chooseSeed({
+  asked: takeSeedRequest(),
+  inAddress: params.get('seed'),
+  testMode,
+  defaultSeed: MAP_GEN_CONFIG.defaultSeed,
+  random: Math.random,
+});
+const map = chooseMap({
+  restarted,
+  inAddress: params.get('map'),
+  remembered: rememberedMap(),
+});
 
 // The fog of war can only be turned off in test mode.
 const fog = !(testMode && params.get('fog') === '0');
@@ -31,10 +56,6 @@ const difficulty =
   (testMode ? toDifficulty(params.get('level')) : undefined) ??
   rememberedLevel() ??
   DEFAULT_DIFFICULTY;
-
-// The start screen is skipped after "play again", and with ?start=0 in test mode.
-const restarted = takeRestartRequest();
-const startScreen = !restarted && !(testMode && params.get('start') === '0');
 
 // ?debug=1 shows how many frames a second the game draws and how long a
 // simulation step takes.
@@ -58,6 +79,7 @@ const delayTurns = testMode
 const gameScene = new GameScene({
   testMode,
   seed,
+  map,
   fog,
   ai: ai && stress === 0,
   difficulty,

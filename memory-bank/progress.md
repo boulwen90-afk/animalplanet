@@ -10,12 +10,27 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   `implementation-plan.md`. Användaren har sett skärmdumpar efter varje
   steg. Alla fem är mergade (pull request 18, 19, 21, 22 och 23;
   byggmenyns flikar i pull request 20)
-- **Senaste ändring (2026-11-18):** multiplayer, prestandafasen: ett
+- **Ändring 2026-11-18:** multiplayer, prestandafasen: ett
   simuleringssteg med 400 enheter tar mellan en tredjedel och två
   tredjedelar av tiden förut, och det längsta steget i värsta fallet 14
   ms i stället för 232. Inget syns på skärmen. Se "Efter MVP:n". Om den
   senaste ändringen är mergad står i GitHub; den här raden säger det
   inte, eftersom den skrivs innan det är avgjort
+- **Senaste ändring (2026-12-24):** fas B1, fyra banor (Granheden,
+  Vindstäppen, Bärnstensdjungeln, Dimsjöarna) med val på startskärmen,
+  och en ny karta varje match. Se "Efter MVP:n". Om den är mergad står
+  i GitHub
+- **Godkänt av användaren 2026-12-24** ("Ja på allt, börja med
+  banorna"): förslaget sist i `implementation-plan.md`. Fyra banor och
+  ny karta varje match (B1), rasbegreppet (R0), tigrarna som nästa ras
+  med förslagets startvärden (R1–R2), i den ordningen och före fas M3.
+  **Min tolkning** av två svar: frågan om tigrarnas byggnader var ett
+  antingen–eller, och "ja" läser jag som min rekommendation, björnarnas
+  former i tigrarnas färger och med tigrarnas sigill till att börja
+  med. Frågan vad "etc" avser var öppen och är inte besvarad
+- **Nästa fas:** R0, rasbegreppet. Inte påbörjad
+- **Mergat 2026-11-18:** prestandafasen (pull request 29), med CI i
+  Playwrights avbild
 - **Multiplayer:** planen sist i `implementation-plan.md` är godkänd av
   användaren (2026-11-17, "Ja på allt"). Fas M0, M1 och M2 är mergade
   (pull request 26, 27 och 28) och prestandafasen byggd; M3–M5 är inte
@@ -869,6 +884,147 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas B1: fyra banor (2026-12-24)
+
+Användaren godkände förslaget "fler banor och fler raser" med "Ja på
+allt, börja med banorna". Det här är förslagets första fas.
+
+**Skärmdumpar:** `docs/screenshots/banor-fyra.png` (de fyra banorna
+uppifrån, samma frö), `banor-startskarm.png` (banvalet),
+`banor-telefon.png`, `banor-telefon-liggande.png` och
+`banor-slutskarm.png` ("Vindstäppen · karta 48213" och "Samma karta").
+
+**Vad som är gjort**
+
+- **Fyra banor som data** (`src/data/maps.ts`): Granheden (kartan som
+  fanns), Vindstäppen, Bärnstensdjungeln och Dimsjöarna. En bana är en
+  uppsättning värden för kartgeneratorn. Generatorn och simuleringen är
+  oförändrade.
+- **Val av bana på startskärmen:** en knapp mellan texten och nivåerna
+  som visar banans namn och några ord om den, och bläddrar till nästa
+  vid tryck. Valet minns som nivån, så länge fliken är öppen.
+- **Ny karta varje match:** utan `?seed=N` lottas fröet mellan 1 och
+  99 999. Slutskärmen visar banan och kartans nummer, och knappen
+  "Samma karta" spelar om den. `?map=<namn>&seed=N` öppnar en bestämd
+  karta, också utan testläge.
+- **Rättvisetestet körs på varje bana** (40 frön × 4 banor), och
+  **balanstestet** spelar tre matcher mellan två datorspelare på var och
+  en av de nya banorna, inom 10–25 minuter.
+- Testgränssnittet: `getMatch()` (bana och frö), `getStartScreen().map`,
+  `getOutcome().detail` och `.sameMap`.
+
+**Mätt** (värdena och tabellerna står i speldesigndokumentet, avsnitt 9)
+
+- Generatorn hittar en godkänd karta för alla 40 frön på alla fyra
+  banor; reservkartan med bara startresurser används aldrig.
+- Två datorspelare på Medel, tolv frön per bana: Granheden 13–26
+  minuter (sida 0 vinner 5 av 12), Vindstäppen 13–25 (9 av 12; över
+  arton frön 11 av 18, 13–27 minuter), Bärnstensdjungeln 11–17 (5 av
+  12), Dimsjöarna 14–21 (8 av 12). Sammanlagt vinner sida 0 i 27 av 48.
+- Nivåerna håller på de nya banorna, fyra frön per bana: Medel slår
+  Nybörjare i 12 av 12, Proffs slår Medel i 11 av 12.
+- Mot en motståndare som bara försvarar sig fortsätter vågorna att växa
+  i 45 minuter på alla banor (16–22 soldater i de sista).
+
+**Avstämning mot planen, punkt för punkt**
+
+| Planen (fas B1) | Utfall |
+|---|---|
+| Fyra banor som data | Gjort. Två banor har andra värden än de godkända, se avvikelserna |
+| Val av bana på startskärmen | Gjort, som en knapp som bläddrar |
+| Ny karta varje match: fröet slumpas utan `?seed=N` | Gjort. I testläge lottas inget, se avvikelserna |
+| Fröet visas på skärmen så att en karta kan spelas om | Gjort på slutskärmen, med knappen "Samma karta". Inte under matchen, se nedan |
+| Rättvisetestet körs på varje bana | Gjort: 40 frön per bana |
+| Balanstestet körs på varje bana | Gjort med tre frön per bana i testsviten; tolv per bana är mätta för hand |
+
+**Avvikelser och sådant som saknas**
+
+1. **Vindstäppen har 8 dungar om 10–18 träd, inte 4 om 8–14** som i det
+   godkända förslaget. Grundorsak: med de godkända värdena (114 träd på
+   hela kartan) hade två datorspelare huggit ned varenda träd efter 36
+   minuter, och sedan kunde ingen träna en soldat: båda satt med över
+   5 000 mat och inget trä. Med 248 träd finns omkring 95 kvar efter 45
+   minuter. Banan har därmed knappt hälften av Granhedens trä, inte en
+   fjärdedel som förslaget sade.
+2. **Dimsjöarna har 7 sjöar om 30–55 rutor, inte 6 om 12–30.** Med de
+   godkända värdena blev vattnet 268 rutor, 6,5 % av kartan: några
+   dammar, inga näs. Nu är det 616 rutor, 15 %.
+3. **Storleken på klippor och på sjöarna på Vindstäppen och i
+   Bärnstensdjungeln** stod inte i förslaget, bara antalen. Jag valde
+   klippor om 3–6 rutor och sjöar om 8–14.
+4. **Kartans nummer syns bara på slutskärmen**, inte under matchen eller
+   på startskärmen, och det finns inget fält att skriva in ett nummer i.
+   En bestämd karta öppnas med "Samma karta" eller med adressen
+   (`?map=vindstappen&seed=48213`).
+5. **Byte av bana på startskärmen laddar om sidan** när "Starta" trycks,
+   eftersom spelet är skapat innan startskärmen visas. Laddningsbalken
+   syns en gång till.
+6. **I testläge (`?test=1`) lottas inget frö**: utan `?seed=N` är det
+   frö 1, som förut, så att alla befintliga webbläsartester ser samma
+   karta. Att lotten dras prövas i stället i ett enhetstest av
+   `chooseSeed`. Ett enda webbläsartest laddar spelet med ett lottat
+   frö (`phase1-map-camera.spec.ts`, utanför testläge), och det ser
+   bara att sidan startar utan konsolfel.
+7. **Balanstestet i sviten spelar tre frön per bana**, inte tolv; tolv
+   skulle lägga omkring tio minuter på varje testkörning.
+8. **Datorspelaren spelar likadant på alla banor.** Förslaget sade att
+   fisket bär ekonomin på Dimsjöarna; det är inte mätt, och inget i
+   datorspelaren gör att den fiskar mer där.
+9. **Träd växer inte tillbaka.** På Vindstäppen och Dimsjöarna finns
+   60–100 träd kvar efter 45 minuter mellan två fulla ekonomier. En
+   match på en dryg timme där kan ta slut på träet, och då kan ingen
+   träna soldater. Det gäller i princip alla banor men är långt borta
+   på de två andra.
+10. **Banorna ser likadana ut** i träd, klippor och gräs, som förslaget
+    sade. Det finns ingen bild av banan på startskärmen, bara några ord.
+11. **Sida 0 vann 9 av 12 på Vindstäppen** (11 av 18 över fler frön). På
+    de andra banorna 5, 5 och 8 av 12. Kartorna är speglade, så det
+    finns ingen skillnad i läge att förklara det med; jag har inte
+    undersökt om det är slump.
+12. **Ett befintligt webbläsartest är ändrat**
+    (`phase10-touch-start.spec.ts`, "the match waits behind the start
+    screen"). Det klickade på en egen enhet bakom startskärmen för att
+    visa att inget går att markera. Enheterna ligger nu under banknappen,
+    så klicket bytte bana och "Starta" laddade om sidan. Testet klickar
+    nu bara på enheter som inte ligger under en knapp, och drar dessutom
+    en ruta över alla enheter från en plats utan knapp.
+13. Inte gjort, och inte del av fasen: rasbegreppet (R0), tigrarna (R1),
+    egna bilder per bana och andra kartstorlekar (B2).
+
+**Tester**
+
+- Lint: utan anmärkning.
+- Vitest: 1 037 av 1 037 i 50 filer (990 i 47 före fasen). Nya filer:
+  `src/data/maps.test.ts`, `src/sim/map/maps.test.ts` och
+  `src/render/matchSetup.test.ts`; rättvisetestet och balanstestet går
+  nu över alla banor, och layouttesterna prövar banknappen och
+  slutskärmens andra knapp.
+- Bygget: utan fel.
+- Playwright (Chromium): 199 av 199 (190 före fasen), utan konsolfel.
+  Nya: `tests/e2e/maps.spec.ts`, nio tester.
+- Playwright med åtta gånger långsammare processor
+  (`E2E_CPU_THROTTLE=8`): 199 av 199.
+- Firefox och WebKit körs bara i CI (determinismtesterna).
+- **Första CI-körningen blev röd** på ett enda test: rättvisetestet för
+  Dimsjöarna tog 5,9 s mot Vitests gräns på 5 s. Grundorsak: varje banas
+  första test bygger 40 kartor och letar hyttplatser på var och en, och
+  Dimsjöarna har mest strand (3,2 s lokalt, knappt dubbelt så länge i
+  CI). Testet hängde sig inte och inget var fel i spelet. Filen har nu
+  en tidsgräns på 60 s, som de andra långa testfilerna har sina.
+- **Andra CI-körningen blev grön, men två webbläsartester behövde ett
+  andra försök.** Båda hade en riktig orsak i den här fasen:
+  - `phase8-fog.spec.ts`, "?fog=0 has no effect outside test mode",
+    jämför en bild utanför testläge med en i testläge. Utanför testläge
+    lottas nu kartan, så bilderna var av olika kartor och skilde sig
+    med 3,3 % mot gränsen 3 %. Testet ger nu fröet (`?fog=0&seed=1`).
+  - Det nya testet i `maps.spec.ts`, "the same seed gives the same
+    match", läste kontrollsumman medan klockan gick, alltså vid det steg
+    varje körning råkat hinna till. Det var testet som var fel, inte
+    spelet: nu står matchen bakom startskärmen och läses efter exakt
+    600 steg.
+  Båda går igenom fyra gånger av fyra med åtta gånger långsammare
+  processor.
 
 ### Multiplayer, prestandafasen: 400 enheter (2026-11-18)
 

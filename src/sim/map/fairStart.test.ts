@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BUILDING_DEFS } from '../../data/buildings';
 import { MAP_GEN_CONFIG } from '../../data/map';
+import { MAP_NAMES, MAPS, type MapName } from '../../data/maps';
 import { RESOURCE_DEFS } from '../../data/resources';
 import { unitTile } from '../entities';
 import { createGame } from '../game';
@@ -12,10 +13,17 @@ import { tileDistance } from './grid';
 
 /**
  * Both sides must start with the same access to water, wood and berries, on
- * every map. Checked through the game's own rules for where a fishing hut
- * may stand and what it gives, not through the map generator's.
+ * every kind of map and with every seed. Checked through the game's own
+ * rules for where a fishing hut may stand and what it gives, not through the
+ * map generator's.
  */
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+
+// The first test of each kind of map makes its forty maps and searches each
+// for hut sites. On the map with the most shore that takes three seconds on
+// a developer's machine and six in CI: more than the five a test gets.
+vi.setConfig({ testTimeout: 60_000 });
+
 const FISHERS = BUILDING_DEFS.fiskehytta.work!.workers;
 const WATER = MAP_GEN_CONFIG.startWater;
 
@@ -24,21 +32,22 @@ const WATER = MAP_GEN_CONFIG.startWater;
  * out once and shared by the tests: making forty maps and searching each
  * for hut sites takes seconds, and nothing here changes a game.
  */
-const games = new Map<number, GameState>();
+const games = new Map<string, GameState>();
 const sites = new Map<string, number[]>();
-function gameOf(seed: number): GameState {
-  let state = games.get(seed);
+function gameOf(map: MapName, seed: number): GameState {
+  const key = `${map}:${seed}`;
+  let state = games.get(key);
   if (!state) {
-    state = createGame(seed, undefined, undefined, { ai: [], fog: false });
-    games.set(seed, state);
+    state = createGame(seed, undefined, MAPS[map], { ai: [], fog: false });
+    games.set(key, state);
   }
   return state;
 }
-function sitesOf(seed: number, player: PlayerId): number[] {
-  const key = `${seed}:${player}`;
+function sitesOf(map: MapName, seed: number, player: PlayerId): number[] {
+  const key = `${map}:${seed}:${player}`;
   let found = sites.get(key);
   if (!found) {
-    found = fishingSites(gameOf(seed), player);
+    found = fishingSites(gameOf(map, seed), player);
     sites.set(key, found);
   }
   return found;
@@ -91,11 +100,11 @@ function fishingSites(state: GameState, player: PlayerId): number[] {
   return distances.sort((a, b) => a - b);
 }
 
-describe('a fair start, on every map', () => {
+describe.each(MAP_NAMES)('a fair start, on every map of %s', (map) => {
   it('each side has a place for a fishing hut with all its fishing places near its start', () => {
     for (const seed of SEEDS) {
       for (const player of [0, 1] as const) {
-        const [nearest] = sitesOf(seed, player);
+        const [nearest] = sitesOf(map, seed, player);
         expect(nearest, `seed ${seed}, player ${player}`).toBeDefined();
         expect(nearest, `seed ${seed}, player ${player}`).toBeLessThanOrEqual(WATER.siteDistance);
       }
@@ -103,15 +112,15 @@ describe('a fair start, on every map', () => {
   });
 
   it('each side has the guaranteed trees and berries near its start', () => {
-    const radius = MAP_GEN_CONFIG.startResourceRadius;
+    const radius = MAPS[map].startResourceRadius;
     for (const seed of SEEDS) {
-      const state = gameOf(seed);
+      const state = gameOf(map, seed);
       for (const player of [0, 1] as const) {
         expect(resourceNear(state, player, 'wood', radius), `seed ${seed}`).toBeGreaterThanOrEqual(
-          MAP_GEN_CONFIG.startTrees * RESOURCE_DEFS.wood.amountPerNode,
+          MAPS[map].startTrees * RESOURCE_DEFS.wood.amountPerNode,
         );
         expect(resourceNear(state, player, 'food', radius), `seed ${seed}`).toBeGreaterThanOrEqual(
-          MAP_GEN_CONFIG.startBerries * RESOURCE_DEFS.food.amountPerNode,
+          MAPS[map].startBerries * RESOURCE_DEFS.food.amountPerNode,
         );
       }
     }
@@ -119,10 +128,10 @@ describe('a fair start, on every map', () => {
 
   it('the two sides have exactly the same: water, wood and berries at every distance', () => {
     for (const seed of SEEDS) {
-      const state = gameOf(seed);
+      const state = gameOf(map, seed);
       // The same number of places to fish from, at the same distances.
       const round = (list: number[]) => list.map((d) => d.toFixed(3));
-      expect(round(sitesOf(seed, 0)), `seed ${seed}`).toEqual(round(sitesOf(seed, 1)));
+      expect(round(sitesOf(map, seed, 0)), `seed ${seed}`).toEqual(round(sitesOf(map, seed, 1)));
       for (const radius of [8, 12, 16, 24]) {
         for (const resource of ['wood', 'food'] as const) {
           expect(

@@ -659,3 +659,136 @@ efter om någon står på dess ruta.
   dem är lästa, inte prövade. Flera av PeerJS och Cloudflares sidor gick
   inte att öppna härifrån, och de uppgifterna kommer från bibliotekets
   källkod och från sökresultat.
+
+## Fler banor och fler raser (godkänt 2026-12-24)
+
+Användaren bad om "fler banor, fler raser etc" och godkände förslaget
+nedan samma dag med "Ja på allt, börja med banorna": de fyra banorna och
+en ny karta varje match, tigrarna som nästa ras med startvärdena nedan,
+och ordningen B1, R0, R1 före M3. Två av svaren är tolkade:
+
+- Frågan om tigrarnas byggnader var ett antingen–eller. "Ja" läses som
+  rekommendationen: björnarnas former i tigrarnas färger och med
+  tigrarnas sigill till att börja med.
+- Frågan vad "etc" avser var öppen och är inte besvarad.
+
+**Status:** fas B1 är genomförd 2026-12-24, med de avvikelser som står
+under "Banor" nedan och i `progress.md`. R0 och senare är inte
+påbörjade. Texten nedan är förslaget som det godkändes, med utfallet
+tillagt där det skiljer sig.
+
+### Vad som redan håller
+
+- **Logiken och ritningen nämner inga enhets- eller byggnadstyper vid
+  namn.** Allt läses ur tabellerna i `src/data/`, och datorspelaren
+  väljer efter egenskaper (vem som bär, vem som slåss, vad som tränar
+  soldater). En ny ras är därför mest data, bilder och urval.
+- **Kartgeneratorn tar sina inställningar som ett argument**
+  (`generateMap(rng, size, config)`). En ny bana kan vara en ny
+  uppsättning värden.
+- **Figurpipelinen är byggd för flera raser.** Tigern finns som ras
+  (`races/tiger.toml`) med en färdig krigarfigur som inte används än, och
+  sigill finns för tiger, apa och varg.
+
+### Vad som måste ändras
+
+- **Det finns inget rasbegrepp.** Alla enheter och byggnader ligger i en
+  gemensam tabell, starten är densamma för alla, och datorspelaren letar
+  bland alla byggnadstyper. Byggmenyn och bilderna är knutna till
+  björnarnas typer.
+- **Det finns en enda bana**, och utan `?seed=N` är det alltid samma
+  karta. Storleken 64×64 står på ett ställe men används av kamera,
+  datorspelare och tester.
+- **Startskärmen** väljer bara svårighetsgrad.
+
+### Banor
+
+Fyra banor, uppkallade efter trakter i Klomark. Alla är 64×64, speglade
+kring mitten och rättvisa på samma sätt som i dag. Värdena är per
+karthalva och är startvärden.
+
+| Bana | Skogar | Bärfält | Klippor | Sjöar | Vad det gör med spelet |
+|---|---|---|---|---|---|
+| Granheden (dagens) | 12 om 12–30 träd | 4 | 5 | 2 om 8–20 rutor | Som i dag |
+| Vindstäppen | 4 om 8–14 | 5 | 3 | 1 | Öppen mark: ungefär en fjärdedel så mycket trä, inga trånga pass, svårt att mura in sig |
+| Bärnstensdjungeln | 18 om 20–40 | 6 | 2 | 1 | Tät skog med smala stigar: gott om trä och bär, arméer möts i köer |
+| Dimsjöarna | 8 om 10–20 | 3 | 3 | 6 om 12–30 | Näs mellan sjöar: fisket bär ekonomin, och vägarna är få |
+
+Dessutom **"ny karta varje match"**: utan `?seed=N` slumpas fröet, och
+det visas på skärmen så att en karta kan spelas om.
+
+Alla banor ritas till en början med samma träd, klippor och gräs.
+Egna bilder per bana (djungelträd, stäppgräs) är ett senare steg.
+
+**Utfall i fas B1 (2026-12-24).** Två banor fick andra värden än i
+tabellen, efter mätning:
+
+- **Vindstäppen: 8 skogar om 10–18 träd**, inte 4 om 8–14. Med tabellens
+  värden tog träet slut på hela kartan efter 36 minuter mellan två
+  datorspelare, och ingen kunde träna soldater efter det. Banan har nu
+  knappt hälften av Granhedens trä i stället för en fjärdedel.
+- **Dimsjöarna: 7 sjöar om 30–55 rutor**, inte 6 om 12–30. Med tabellens
+  värden var vattnet 6,5 % av kartan och bildade inga näs; nu 15 %.
+
+De gällande värdena och vad de ger står i speldesigndokumentet, avsnitt
+9. Fröet lottas mellan 1 och 99 999 och visas på slutskärmen, där
+knappen "Samma karta" spelar om kartan.
+
+### Raser
+
+Riktningen står i speldesigndokumentet, avsnitt 5: Tigrar (Glödklorna),
+Apor (Lianbrödraskapet) och Vargar (Månflocken). Förslaget är att börja
+med tigrarna, eftersom deras krigarfigur redan finns.
+
+**Tigrarna, startvärden** (björnarnas inom parentes):
+
+| | Liv | Fart, rutor/s | Skada | Övrigt |
+|---|---|---|---|---|
+| Arbetare | 30 (40) | 3,0 (2,5) | 3 (3) | Samma pris |
+| Närstridare | 70 (100) | 2,9 (2,2) | 13 (10) | Ingen rustning (1); ett slag per 1,0 s (1,2) |
+| Kastare | 45 (60) | 2,6 (2,0) | 9 (8) per kast | Räckvidd 6 (7) |
+| Byggnader | 75 % av björnarnas | | | Samma priser |
+
+Namn på tigrarnas enheter och byggnader föreslås i fas R1, innan något
+av dem byggs.
+
+**Mål för balansen:** när två datorspelare på Medel möts, en av varje
+ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
+
+### Faser
+
+| Fas | Innehåll | Syns för spelaren | Arbete |
+|---|---|---|---|
+| B1 (genomförd 2026-12-24) | Fyra banor som data, val av bana på startskärmen, ny karta varje match. Rättvisetestet och balanstestet körs på varje bana | Ja | Ett arbetspass |
+| R0 | Rasbegreppet: `src/data/races.ts` säger vilka enheter, byggnader och vilken start en ras har; varje sida har en ras; byggmeny, datorspelare och bilder går efter den. Bara björnar finns | Nej | Ett arbetspass |
+| R1 | Tigrarna: enheter och byggnader som data, två nya figurer (arbetare, kastare), byggnader, val av klan och motståndare på startskärmen, balans mot björnarna | Ja | Två till tre arbetspass |
+| R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
+| R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
+| R4 | Aporna, billiga och många, med slungor | Ja | Som R3 |
+| B2 | Vid behov: en bana med bergsrygg och pass, större och mindre kartor, egna bilder per bana | Ja | Ett till två arbetspass |
+
+Varje fas är en egen pull request. Faserna B1 och R0 är oberoende av
+varandra.
+
+### Hur det hänger ihop med multiplayer
+
+Bana och ras blir en del av det två spelare måste vara överens om innan
+matchen börjar. Fas M3 (lobbyn) blir enklare om de finns först, så
+förslaget är B1, R0 och R1 före M3.
+
+### Öppet
+
+- Om tigrarnas byggnader ska vara björnarnas former i tigrarnas färger
+  och med tigrarnas sigill (litet arbete), eller egna former (stort).
+  *Tolkat 2026-12-24 som det första, se överst.*
+- Vad "etc" avser utöver banor och raser. *Obesvarat.*
+- Om datorspelaren klarar Vindstäppen, där trä är knappt, är inte
+  prövat. Dess ekonomi kan behöva anpassas per bana. *Prövat i fas B1:
+  den klarar banan med 8 skogar, inte med 4. Dess ekonomi är inte
+  anpassad per bana.*
+- Om generatorn får plats med sex sjöar eller arton skogar per halva och
+  ändå ger en rättvis start är inte prövat; värdena kan behöva ändras.
+  *Prövat i fas B1: alla 40 frön ger en godkänd och rättvis karta på
+  alla fyra banor.*
+- *Nytt i fas B1:* träd växer inte tillbaka, och på Vindstäppen och
+  Dimsjöarna kan träet ta slut i en match på en dryg timme.

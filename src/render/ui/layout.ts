@@ -26,17 +26,29 @@ export function resourceBarRect(viewWidth: number): ScreenRect {
   return { x: 0, y: 0, width: viewWidth, height: 32 };
 }
 
-/** Where the end-of-game screen puts its title and its button. */
+/**
+ * Where the end-of-game screen puts its title, the line that says which map
+ * was played, and its two buttons: "play again", and under it "the same map".
+ */
 export function outcomeLayout(
   viewWidth: number,
   viewHeight: number,
-): { title: { x: number; y: number }; button: ScreenRect } {
-  const button = { width: 200, height: 52 };
+): {
+  title: { x: number; y: number };
+  detail: { x: number; y: number };
+  button: ScreenRect;
+  sameMap: ScreenRect;
+} {
+  const button = { width: 200, height: 52, gap: 12 };
+  const x = viewWidth / 2 - button.width / 2;
+  const y = viewHeight / 2 + 20;
   return {
-    title: { x: viewWidth / 2, y: viewHeight / 2 - 50 },
-    button: {
-      x: viewWidth / 2 - button.width / 2,
-      y: viewHeight / 2 + 20,
+    title: { x: viewWidth / 2, y: viewHeight / 2 - 62 },
+    detail: { x: viewWidth / 2, y: viewHeight / 2 - 12 },
+    button: { x, y, width: button.width, height: button.height },
+    sameMap: {
+      x,
+      y: y + button.height + button.gap,
       width: button.width,
       height: button.height,
     },
@@ -73,19 +85,27 @@ export function alertTop(viewWidth: number): number {
 }
 
 const START_SCREEN = {
+  /** Between the parts of the screen; less, down to `minGap`, where the screen is too low. */
   gap: 20,
-  button: { width: 200, height: 52 },
+  minGap: 8,
+  button: { width: 200, minWidth: 120, height: 52 },
   maxTextWidth: 520,
   /** The buttons for the levels, side by side, under a heading `titleHeight` high. */
-  level: { width: 112, height: 44, gap: 8, titleHeight: 24 },
+  level: { width: 112, minWidth: 90, height: 44, gap: 8, titleHeight: 24 },
+  /** The button that chooses the map, under a heading as high as that of the levels. */
+  map: { width: 200, minWidth: 180, height: 44 },
 };
 
-/** Where the start screen puts its title, its text, its levels and its button. */
+/** Where the start screen puts its title, its text, its map, its levels and its button. */
 export interface StartScreenLayout {
   /** Centre of the title, and its font size in pixels. */
   title: { x: number; y: number; size: number };
   /** Top centre of the text, and the width it wraps at. */
   body: { x: number; y: number; width: number };
+  /** Centre of the heading above the button that chooses the map. */
+  mapTitle: { x: number; y: number };
+  /** The button that shows the chosen map; a press goes on to the next one. */
+  map: ScreenRect;
   /** Centre of the heading above the levels. */
   levelTitle: { x: number; y: number };
   /** One button for each level, from left to right. */
@@ -95,10 +115,13 @@ export interface StartScreenLayout {
 
 /**
  * The start screen is centred; `bodyHeight` is the height of the wrapped
- * text. The levels are a row of `levelCount` buttons between the text and
- * the start button, narrower on a screen too narrow for their full width.
- * On a screen too low for all of it, such as a phone held sideways, the
- * start button stands to the right of the levels instead of below them.
+ * text. Under the text come the button that chooses the map, a row of
+ * `levelCount` buttons for the levels, and the start button, each under the
+ * one before. The levels are narrower on a screen too narrow for their full
+ * width. On a screen too low for all of it, such as a phone held sideways,
+ * the map, the levels and the start button stand in one row instead, as
+ * narrow as they need to be to fit. Where neither fits, the parts are
+ * stacked with less room between them.
  */
 export function startScreenLayout(
   viewWidth: number,
@@ -106,41 +129,85 @@ export function startScreenLayout(
   bodyHeight: number,
   levelCount = 3,
 ): StartScreenLayout {
-  const { gap, button, maxTextWidth, level } = START_SCREEN;
+  const { button, maxTextWidth, level, map } = START_SCREEN;
   // The title shrinks on narrow screens so it never runs off the sides.
   const size = Math.min(48, Math.floor(viewWidth / 8));
-  const room = viewWidth - 32 - (levelCount - 1) * level.gap;
-  const levelWidth = Math.min(level.width, Math.floor(room / levelCount));
-  const rowWidth = levelCount * levelWidth + (levelCount - 1) * level.gap;
-  const above = size + gap + bodyHeight + gap + level.titleHeight;
-  const stacked = above + level.height + gap + button.height;
-  const beside =
-    stacked > viewHeight - 2 * MARGIN && rowWidth + gap + button.width <= viewWidth - 32;
-  const total = beside ? above + button.height : stacked;
+  const room = viewWidth - 32;
+  const height = viewHeight - 2 * MARGIN;
+  const levelGaps = (levelCount - 1) * level.gap;
+  // A heading with a row of buttons under it: the map, and the levels.
+  const chooser = level.titleHeight + level.height;
+  /** The room between parts that are `fixed` pixels high together, with `gaps` gaps between them. */
+  const gapFor = (fixed: number, gaps: number) =>
+    Math.max(START_SCREEN.minGap, Math.min(START_SCREEN.gap, Math.floor((height - fixed) / gaps)));
+
+  const stackedFixed = size + bodyHeight + 2 * chooser + button.height;
+  const stackedFits = stackedFixed + 4 * START_SCREEN.gap <= height;
+  // In one row everything keeps its full width if there is room for it, and
+  // otherwise the levels and the start button are as narrow as they may be.
+  const rowGaps = 2 * START_SCREEN.gap + levelGaps;
+  const full = map.width + levelCount * level.width + button.width + rowGaps <= room;
+  const narrowest = map.minWidth + levelCount * level.minWidth + button.minWidth + rowGaps;
+  const beside = !stackedFits && narrowest <= room;
+
+  const levelWidth = beside
+    ? full
+      ? level.width
+      : level.minWidth
+    : Math.min(level.width, Math.floor((room - levelGaps) / levelCount));
+  const levelsWidth = levelCount * levelWidth + levelGaps;
+  const buttonWidth = beside && !full ? button.minWidth : button.width;
+  const mapWidth = beside
+    ? Math.min(map.width, room - rowGaps + levelGaps - levelsWidth - buttonWidth)
+    : Math.min(map.width, room);
+
+  const gap = beside
+    ? gapFor(size + bodyHeight + level.titleHeight + button.height, 2)
+    : gapFor(stackedFixed, 4);
+  const total = beside
+    ? size + bodyHeight + level.titleHeight + button.height + 2 * gap
+    : stackedFixed + 4 * gap;
   const top = Math.max(MARGIN, (viewHeight - total) / 2);
   const bodyTop = top + size + gap;
-  const levelsTop = bodyTop + bodyHeight + gap;
-  // The row the levels stand on; beside the start button they are centred on it.
+  // The heading of the map, and under it the row its button stands on.
+  const mapTop = bodyTop + bodyHeight + gap;
+  // The heading of the levels and their row: beside the map, or under it.
+  const levelsTop = beside ? mapTop : mapTop + chooser + gap;
   const rowTop = levelsTop + level.titleHeight;
-  const left = Math.round((viewWidth - (beside ? rowWidth + gap + button.width : rowWidth)) / 2);
+  // In one row the lower buttons are centred on the start button.
+  const lift = beside ? (button.height - level.height) / 2 : 0;
+  const rowWidth = mapWidth + START_SCREEN.gap + levelsWidth + START_SCREEN.gap + buttonWidth;
+  const rowLeft = Math.round((viewWidth - rowWidth) / 2);
+  const mapLeft = beside ? rowLeft : Math.round((viewWidth - mapWidth) / 2);
+  const levelsLeft = beside
+    ? rowLeft + mapWidth + START_SCREEN.gap
+    : Math.round((viewWidth - levelsWidth) / 2);
   const levels: ScreenRect[] = [];
   for (let i = 0; i < levelCount; i++) {
     levels.push({
-      x: left + i * (levelWidth + level.gap),
-      y: rowTop + (beside ? (button.height - level.height) / 2 : 0),
+      x: levelsLeft + i * (levelWidth + level.gap),
+      y: rowTop + lift,
       width: levelWidth,
       height: level.height,
     });
   }
+  const headingY = (rowTopOf: number) => rowTopOf + level.titleHeight / 2 - 2;
   return {
     title: { x: viewWidth / 2, y: top + size / 2, size },
-    body: { x: viewWidth / 2, y: bodyTop, width: Math.min(maxTextWidth, viewWidth - 32) },
-    levelTitle: { x: left + rowWidth / 2, y: levelsTop + level.titleHeight / 2 - 2 },
+    body: { x: viewWidth / 2, y: bodyTop, width: Math.min(maxTextWidth, room) },
+    mapTitle: { x: mapLeft + mapWidth / 2, y: headingY(mapTop) },
+    map: {
+      x: mapLeft,
+      y: mapTop + level.titleHeight + lift,
+      width: mapWidth,
+      height: map.height,
+    },
+    levelTitle: { x: levelsLeft + levelsWidth / 2, y: headingY(levelsTop) },
     levels,
     button: {
-      x: beside ? left + rowWidth + gap : viewWidth / 2 - button.width / 2,
+      x: beside ? levelsLeft + levelsWidth + START_SCREEN.gap : viewWidth / 2 - button.width / 2,
       y: beside ? rowTop : rowTop + level.height + gap,
-      width: button.width,
+      width: buttonWidth,
       height: button.height,
     },
   };
