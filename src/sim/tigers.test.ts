@@ -89,8 +89,8 @@ describe('the units of the tigers', () => {
     expect(glodklo.trainTime).toBe(ramkrigare.trainTime);
   });
 
-  it('Gnistkastare: 45 life at 2.6 tiles a second, throws for 9 from 6 tiles', () => {
-    expect(gnistkastare.hp).toBe(45);
+  it('Gnistkastare: 50 life at 2.6 tiles a second, throws for 9 from 6 tiles', () => {
+    expect(gnistkastare.hp).toBe(50);
     expect(gnistkastare.speed).toBe(2.6);
     expect(gnistkastare.ranged!.damage).toBe(9);
     expect(gnistkastare.ranged!.range).toBe(6);
@@ -98,6 +98,12 @@ describe('the units of the tigers', () => {
     expect(gnistkastare.ranged!.damage).toBeGreaterThan(ramkastare.ranged!.damage);
     expect(gnistkastare.ranged!.range).toBe(ramkastare.ranged!.range - 1);
     expect(gnistkastare.hp).toBeLessThan(ramkastare.hp);
+    // What the balance of phase R1b rests on: it stands seven throws of the
+    // bears' thrower (six with the 45 life it began with), and still five
+    // strikes of their soldier.
+    const blows = (damage: number) => Math.ceil(gnistkastare.hp / (damage - gnistkastare.armor));
+    expect(blows(ramkastare.ranged!.damage)).toBe(7);
+    expect(blows(ramkrigare.damage)).toBe(5);
     expect(gnistkastare.speed).toBeGreaterThan(ramkastare.speed);
     expect({ ...gnistkastare, hp: 0, speed: 0, ranged: undefined }).toEqual({
       ...ramkastare,

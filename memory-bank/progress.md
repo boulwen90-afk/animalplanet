@@ -24,16 +24,27 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   byggnaderna Örtstuga (läker egna enheter inom 4 rutor med 2 liv per
   sekund) och Bytesbod (byter 100 trä mot 50 mat och tvärtom).
   Försvarsfasen är därmed klar. Mergad (pull request 33)
-- **Senaste ändring (2026-12-24):** fas R1a, tigrarna går att spela:
+- **Ändring 2026-12-24:** fas R1a, tigrarna går att spela:
   klanen Glödklorna med tre enheter (Strövare, Glödklo, Gnistkastare)
   och tretton byggnader, och val av egen klan och motståndare på
-  startskärmen. Se "Efter MVP:n". Om den är mergad står i GitHub
+  startskärmen. Mergad (pull request 34). Användaren godkände de
+  bärnstensfärgade taken ("Ja på allt, merga och kör R1b")
+- **Senaste ändring (2026-12-24):** fas R1b, balansen mellan tigrar och
+  björnar. Ett värde ändrat: Gnistkastaren har 50 liv i stället för 45.
+  Tigrarna vinner 42–50 % på de fyra banorna över 48 matcher var. Se
+  "Efter MVP:n". Om den är mergad står i GitHub
+- **Önskemål från användaren 2026-12-24:** "Olika raser bör ha olika
+  styrkor. En ras kan vara bättre på att skaffa förnödenheter, en är
+  bättre på försvar etc". Ett förslag med värden står sist i
+  `implementation-plan.md` ("Rasernas styrkor") och är **inte godkänt**
+  än. Inget av det är byggt
 - **Godkänt av användaren 2026-12-24** ("Kör som rekommenderas"):
   tigrarnas namn; motsvarigheter till Örtstuga och Bytesbod med samma
   värden; samma fem uppgraderingar; björnarnas former i tigrarnas
   färger; och uppdelningen av R1 i R1a (går att spela) och R1b (balans)
-- **Nästa fas är R1b, balansen mellan tigrar och björnar.** Inte
-  påbörjad. En första mätning står under fas R1a
+- **Nästa fas** beror på svaret om rasernas styrkor: antingen en liten
+  fas för björnarnas försvar och därefter R2, eller R2 (tigrarnas
+  bakhåll) direkt. Inte påbörjad
 - **Godkänt av användaren 2026-12-24** ("Ja på allt, merga och kör
   försvarsfasen"): Stenmur och Stentorn som uppgraderingar i Smedjan
   utan ny resurs, med tabellens värden; de nya byggnaderna Örtstuga
@@ -61,8 +72,9 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   antingen–eller, och "ja" läser jag som min rekommendation, björnarnas
   former i tigrarnas färger och med tigrarnas sigill till att börja
   med. Frågan vad "etc" avser besvarades senare samma dag, se ovan
-- **Ordningen därefter**, som godkänd: R1b (balans), R2 (tigrarnas
-  bakhåll), R3, R4 och B2, alla före fas M3
+- **Ordningen därefter**, som godkänd: R2 (tigrarnas bakhåll), R3, R4
+  och B2, alla före fas M3. Förslaget om rasernas styrkor föreslår
+  aporna (R4) före vargarna (R3)
 - **Mergat 2026-11-18:** prestandafasen (pull request 29), med CI i
   Playwrights avbild
 - **Multiplayer:** planen sist i `implementation-plan.md` är godkänd av
@@ -918,6 +930,124 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas R1b: balansen mellan tigrar och björnar (2026-12-24)
+
+Användaren beställde fasen med **"Ja på allt, merga och kör R1b"**, som
+också godkände de bärnstensfärgade taken från fas R1a. Målet står i
+`implementation-plan.md`: när två datorspelare på Medel möts, en av
+varje ras, vinner vardera mellan 40 och 60 % över tolv frön på varje
+bana.
+
+**Skärmdump:** `docs/screenshots/tigrar-r1b-gnistkastare.png`
+(1280×720, frö 3): en markerad Gnistkastare med "Liv 50/50". De tre
+Gnistkastarna är utsatta med testkroken, därav "Befolkning 6/5".
+
+**Vad som är gjort**
+
+- **Ett värde är ändrat:** Gnistkastaren har 50 liv i stället för 45.
+  Den tål då sju kast av en Ramkastare i stället för sex, och
+  fortfarande fem slag av en Ramkrigare.
+- Inget annat i spelet är ändrat. Matcher mellan björnar berörs inte:
+  värdet gäller bara tigrarnas enhet.
+
+**Så mättes det**
+
+Varje frö spelas två gånger, med raserna på ombytta sidor, så tolv frön
+är 24 matcher per bana. Båda sidor är datorspelare på Medel. Ingen match
+slutade oavgjord (gränsen var 45 minuter). Vilken sida tigrarna står på
+spelar ingen roll: 43 vinster av 96 som spelare ett och 41 av 96 som
+spelare två, med startvärdena.
+
+| Tigrarnas vinster | Bärnstensdjungeln | Dimsjöarna | Granheden | Vindstäppen | Alla |
+|---|---|---|---|---|---|
+| Startvärdena, frö 1–12 | 13 av 24 (54 %) | 10 (42 %) | 11 (46 %) | 10 (42 %) | 44 av 96 (46 %) |
+| Startvärdena, frö 13–24 | 12 (50 %) | 11 (46 %) | 7 (29 %) | 10 (42 %) | 40 av 96 (42 %) |
+| **Gnistkastare 50 liv, frö 1–12** | 13 (54 %) | 11 (46 %) | 14 (58 %) | 10 (42 %) | 48 av 96 (50 %) |
+| **Gnistkastare 50 liv, frö 13–24** | 11 (46 %) | 13 (54 %) | 10 (42 %) | 10 (42 %) | 44 av 96 (46 %) |
+| **Gnistkastare 50 liv, alla 24 frön** | 24 av 48 (50 %) | 24 (50 %) | 24 (50 %) | 20 (42 %) | 92 av 192 (48 %) |
+
+**Avstämning mot målet**
+
+| Mål | Utfall |
+|---|---|
+| Två datorspelare på Medel, en av varje ras | Gjort |
+| Tolv frön på varje bana | Gjort, med varje frö spelat från båda sidor (24 matcher). Dessutom tolv frön till, för att se om resultatet håller |
+| Vardera vinner 40–60 % på varje bana | **Uppfyllt** på alla fyra banor, både på frö 1–12, på frö 13–24 och sammanlagt (tigrarna 42–58 %) |
+
+**Prövat och förkastat** (frö 1–12 där inget annat står)
+
+| Ändring | Tigrarnas vinster | Varför inte |
+|---|---|---|
+| Glödklo 75 liv (70) | 150 av 192 (78 %); 71–88 % per bana | Glödklon tål då åtta slag av en Ramkrigare i stället för sju och vinner duellen. För mycket |
+| Glödklo slår var 0,95 s (1,0) | 57 av 96 (59 %); 71 % på två banor | Två banor utanför målet |
+| Glödklo slår var 0,9 s | 69 av 96 (72 %) | För mycket |
+| Glödklo tränas på 16 s (18) | 47 av 96 (49 %); 29 % på Dimsjöarna | En bana utanför målet, och träningstiden skulle skilja sig från björnarnas |
+
+**Det viktigaste fyndet: balansen är mycket känslig.** Fem liv till för
+Glödklon flyttar tigrarnas vinster från 44 % till 78 %. Orsaken är att
+skadan kommer i hela slag: en Ramkrigare gör 10 i skada, så 70 liv är
+sju slag och 71–80 liv åtta, och i duellen mellan Glödklo och
+Ramkrigare skiljer det ena slaget vem som vinner (med startvärdena
+vinner Ramkrigaren med 4 liv kvar). Matcherna mellan datorspelarna
+förstärker sedan skillnaden: den som vinner första sammandrabbningen
+vinner oftast matchen. Varje ändring av stridsvärden behöver därför
+mätas om, och bör väljas så att den inte passerar en sådan tröskel av
+misstag.
+
+**Saknas, avviker eller är osäkert**
+
+- **Skillnaden mellan 44 % och 48 % är inom mätfelet.** Med 192 matcher
+  är osäkerheten ungefär fyra procentenheter åt vardera hållet. Det som
+  talar för ändringen är att ingen bana längre faller utanför målet i
+  någon av frönas två halvor (Granheden gjorde det med startvärdena, 29
+  % på frö 13–24).
+- **Vindstäppen ligger kvar på 42 %**, i målets nedre kant, i alla
+  mätningar. Jag har inte hittat någon ändring som lyfter den banan utan
+  att lyfta de andra för mycket.
+- **Bara Medel är mätt.** Nybörjare och Proffs, och en människa mot
+  datorn, är inte mätta.
+- **Datorspelaren spelar tigrar som björnar.** Balansen gäller den
+  taktiken; en människa som utnyttjar tigrarnas fart kan få ett annat
+  utfall.
+- **Ingen mätning ligger i testsviten.** 192 matcher tar tio minuter.
+  Värdet och trösklarna hålls av ett enhetstest; mätningen görs om för
+  hand när värden ändras.
+
+**Sådant jag har bestämt**
+
+1. **Gnistkastarens liv**, inte Glödklons värden, är det som ändrats,
+   av skälet ovan.
+2. **Båda sidbyten räknas**, så tolv frön är 24 matcher per bana.
+3. **Tolv frön till** är mätta utöver målets tolv.
+4. **Mätskriptet ligger utanför repot** (en tillfällig testfil som tas
+   bort efter körningen), som i tidigare faser.
+
+**Önskemål från användaren under fasen (2026-12-24)**
+
+"Olika raser bör ha olika styrkor. En ras kan vara bättre på att skaffa
+förnödenheter, en är bättre på försvar etc". Inget av det är byggt i
+den här fasen. I dag skiljer sig raserna bara i strid och i
+byggnadernas liv; ingen ras är bättre på förnödenheter, annat än att
+Strövarna går fortare och därför hinner fler vändor (uträknat, inte
+mätt: 6 % mer med 6 rutor till lagret, 9 % med 12). Ett förslag med
+värden står sist i `implementation-plan.md` under "Rasernas styrkor
+(förslag, inte godkänt)" och väntar på användarens svar.
+
+**Tester**
+
+- Lint utan anmärkning. Enhetstester: 1249 av 1249. Inget test är
+  nytt; testet för Gnistkastarens värden är ändrat till 50 liv och
+  håller dessutom trösklarna balansen vilar på (sju kast av en
+  Ramkastare, fem slag av en Ramkrigare).
+- Webbläsartester (Chromium): 229 av 229, och 229 av 229 med processorn
+  strypt 8 gånger. Firefox och WebKit körs bara i CI.
+- Bygget går igenom, och spelet startar utan konsolfel (även på
+  skärmdumpens sida).
+- Mätningen med värdet inskrivet i spelets data ger exakt samma 192
+  utfall som provkörningen där värdet sattes av mätskriptet.
+- Kontrollen att testerna fångar fel: med livet tillbaka på 45 faller
+  testet för Gnistkastarens värden. Ändringen är återställd.
 
 ### Fas R1a: tigrarna går att spela (2026-12-24)
 

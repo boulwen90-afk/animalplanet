@@ -182,10 +182,14 @@ const TIGER_UNITS: Record<TigerUnitType, UnitDef> = {
     armor: 0,
     attackCooldown: 1.0,
   },
-  /** Thrower: a harder throw from one tile nearer. */
+  /**
+   * Thrower: a harder throw from one tile nearer. Its life was 45 to begin
+   * with and is 50 since the balance of phase R1b: it stands seven throws
+   * of the bears' thrower rather than six.
+   */
   gnistkastare: {
     ...BEAR_UNITS.ramkastare,
-    hp: 45,
+    hp: 50,
     speed: 2.6,
     ranged: { ...BEAR_UNITS.ramkastare.ranged!, damage: 9, range: 6 },
   },
