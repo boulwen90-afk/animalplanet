@@ -132,10 +132,45 @@ spelaren väljer på startskärmen både sin egen klan och motståndarens.
 Namnen godkändes av användaren 2026-12-24 ("Kör som rekommenderas").
 Enheternas värden står i avsnitt 7 och byggnadernas i avsnitt 8.
 
-**Det som inte finns än:** tigrarnas särdrag bakhåll (fas R2).
-Balansen mot björnarna är inställd i fas R1b, se avsnitt 7. Tigrarnas byggnader
-har björnarnas former i tigrarnas färger och med tigrarnas sigill; egna
-former kan komma senare.
+Balansen mot björnarna är inställd i fas R1b och mätt om i fas S1 och
+R2, se avsnitt 7. Tigrarnas byggnader har björnarnas former i tigrarnas
+färger och med tigrarnas sigill; egna former kan komma senare.
+
+### Tigrarnas bakhåll (fas R2, 2026-12-25)
+
+Tigrarnas särdrag. Värdena ligger i `RACES.tiger.ambush`.
+
+- **En tiger som står intill skog är gömd.** "Intill" betyder att
+  någon av de åtta rutorna runt tigerns egen ruta är ett träd. Det
+  gäller alla tre enheterna (Strövare, Glödklo, Gnistkastare), också
+  medan de går, och inte byggnader.
+- **Fienden ser en gömd tiger först på 3 rutors håll**: när någon av
+  fiendens enheter eller byggnader är högst 3 rutor från tigern, mätt
+  som synfält (från mitten av betraktarens ruta, eller byggnadens mitt,
+  till mitten av tigerns ruta). Alla enheter ser annars 6–8 rutor. En
+  byggnad som håller på att byggas ser bara 2 rutor och upptäcker ingen.
+- **En gömd tiger kan inte angripas.** Fiendens soldater vänder sig
+  inte mot den, ett Vakttorn (räckvidd 6, 7 i sten) skjuter inte på
+  den, en order att anfalla den avvisas, och en soldat som jagar en
+  tiger tappar den när tigern når skogen utom 3 rutors håll.
+- **Den som slår eller kastar röjer sig i 3 sekunder.** En tiger som
+  har slagit ett slag eller kastat ett kast syns som vanligt i 3 s från
+  slaget. Eftersom Glödklon slår en gång i sekunden och Gnistkastaren
+  kastar oftare än var tredje sekund syns en tiger som slåss hela
+  tiden. Bakhållet ger alltså första slaget, inte en strid ur det
+  fördolda.
+- **Det gäller också mot datorspelaren**, som annars ser hela kartan,
+  och när krigsdimman är avstängd. Datorspelarens soldater går inte mot
+  en gömd tiger nära sin bas förrän den har visat sig.
+- **Det syns för ägaren:** en egen tiger i bakhåll ritas med 65 %
+  opacitet och har ett ljusgrönt blad (en romb, 13 × 9 px med mörk
+  kant) 8 px över livstapeln och 12 px till vänster om dess mitt.
+  Markeringspanelen visar "I bakhåll" efter liv och syssla, t.ex. "Liv
+  70/70 · I bakhåll". Fienden ser varken bladet eller tigern.
+- **Björnarna har inget bakhåll.** Två tigerklaner gömmer sig för
+  varandra på samma sätt.
+- En tiger som har kapitulerat är inte gömd, och en kapitulerad enhet
+  upptäcker ingen.
 
 ### Val av klan (fas R1a)
 
@@ -168,7 +203,7 @@ på en sak och sämst på en annan, och skillnaderna ligger i värden i
 | Ras | Bäst på | Sämst på | Hur det syns i värdena | I spelet |
 |---|---|---|---|---|
 | Björnar | Försvar | Fart | Mest liv, rustning, byggnader med fullt liv. Vakttornet gör 10 i skada och Stentornet 14; Örtstugan läker 3 liv/s | Ja (fas S1) |
-| Tigrar | Anfall | Försvar | Snabbast och hårdast slag. Byggnader med 75 % liv; Bambutornet gör 9 i skada och 12 i sten; Balsamhyddan läker 2 liv/s. Bakhåll | Ja, utom bakhåll (fas R2) |
+| Tigrar | Anfall | Försvar | Snabbast och hårdast slag. Byggnader med 75 % liv; Bambutornet gör 9 i skada och 12 i sten; Balsamhyddan läker 2 liv/s. Bakhåll: intill skog syns de först på 3 rutors håll | Ja (bakhållet i fas R2) |
 | Apor | Förnödenheter | Närstrid | Arbetaren samlar 1,25 per sekund (1,0) och bär 12 (10); byggnader byggs 25 % fortare; enheter 20 % billigare med mindre liv; slungor | Nej (fas R4) |
 | Vargar | Räder och rörlighet | Byggnader | Flockbonus nära varandra; snabbaste soldaterna; byggnader med 60 % liv | Nej (fas R3) |
 
@@ -180,7 +215,7 @@ byggs. Godkänd ordning: björnarnas försvar (fas S1), tigrarnas bakhåll
 ### Efter MVP (endast riktning, inget implementeras nu)
 | Ras | Klan | Ledare | Hemvist | Spelidentitet |
 |---|---|---|---|---|
-| Tigrar (i spelet sedan fas R1a) | Glödklorna | Kejsarinnan Zharra Glödöga | Bärnstensdjungeln | Snabba, hög skada, sköra. Bakhåll: svårupptäckta i skog (fas R2). |
+| Tigrar (i spelet sedan fas R1a) | Glödklorna | Kejsarinnan Zharra Glödöga | Bärnstensdjungeln | Snabba, hög skada, sköra. Bakhåll: svårupptäckta intill skog (i spelet sedan fas R2). |
 | Apor | Lianbrödraskapet | Mäster Okobo Silverhand | Trädstaden Tusengren | Billiga och många, distansvapen (slungor), bygger snabbt. |
 | Vargar | Månflocken | Flockmoder Ylva Frostnos | Vindstäppen | Flockbonus: starkare nära varandra. Rörliga räder, svaga byggnader. |
 
@@ -284,6 +319,12 @@ bytta). Utfallet är mycket känsligt för värdena: med 75 liv för Glödklon
 vinner tigrarna 78 %, eftersom den då tål åtta slag av en Ramkrigare i
 stället för sju. Ändra därför inget av rasernas stridsvärden utan att
 mäta om.
+
+**Mätt om efter fas S1 och R2 (2026-12-25).** Med björnarnas starkare
+torn (fas S1) vann tigrarna 46 %, 44 %, 50 % och 42 % (Bärnstensdjungeln,
+Dimsjöarna, Granheden, Vindstäppen), 45 % av alla 192 matcher. Med
+bakhållet (fas R2) vinner de 54 %, 44 %, 48 % och 42 %, 47 % av alla.
+Inget stridsvärde är ändrat i de två faserna utöver tornet och stugan.
 
 Stridsregler:
 - Skada = anfallarens skada − målets rustning, minst 1.

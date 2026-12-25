@@ -403,6 +403,32 @@ describe('describeSelection in combat', () => {
   });
 });
 
+describe('describeSelection for a unit that lies in ambush', () => {
+  it('says "I bakhåll" for the player`s own unit, after what it does, and nothing of it for an enemy`s', () => {
+    const state = openState(12, 12);
+    const mine = createUnit(state, 'glodklo', 0, 3, 3);
+    const worker = createUnit(state, 'strovare', 0, 4, 4);
+    const theirs = createUnit(state, 'glodklo', 1, 8, 8);
+    expect(describeSelection(state.entities, new Set([mine.id]), 0)?.detail).toBe('Liv 70/70');
+    mine.hiddenFrom = 0b10;
+    worker.hiddenFrom = 0b10;
+    worker.carryType = 'wood';
+    worker.carryAmount = 4;
+    theirs.hiddenFrom = 0b100;
+    expect(describeSelection(state.entities, new Set([mine.id]), 0)).toEqual({
+      title: 'Glödklo',
+      detail: 'Liv 70/70 · I bakhåll',
+    });
+    expect(describeSelection(state.entities, new Set([worker.id]), 0)?.detail).toBe(
+      'Liv 30/30 · Bär 4 trä · I bakhåll',
+    );
+    expect(describeSelection(state.entities, new Set([theirs.id]), 0)).toEqual({
+      title: 'Glödklo (Fiende)',
+      detail: 'Liv 70/70',
+    });
+  });
+});
+
 describe('outcomeLayout', () => {
   it('centres the title and puts a button large enough to tap below it', () => {
     const { title, button } = outcomeLayout(1280, 720);

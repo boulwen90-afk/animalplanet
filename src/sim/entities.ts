@@ -29,6 +29,8 @@ export function createUnit(
     carryAmount: 0,
     carryLoad: null,
     attackCooldown: 0,
+    exposedTicks: 0,
+    hiddenFrom: 0,
   };
   state.entities.push(unit);
   return unit;

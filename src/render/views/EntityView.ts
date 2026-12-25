@@ -133,6 +133,10 @@ export interface UnitSpriteInfo {
   load: string | null;
   /** True while it stands behind a building and is drawn faintly on top of it. */
   behindBuilding: boolean;
+  /** False for a unit the player cannot see: it is not drawn. */
+  shown: boolean;
+  /** How solid the figure is drawn: 1 for fully, less behind a building or in ambush. */
+  alpha: number;
 }
 
 interface Lunge {
@@ -166,6 +170,8 @@ export class EntityView {
   private ringed: number[] = [];
   /** The units that are being healed as of the latest update: they have a green cross drawn over them. */
   private healed = new Set<number>();
+  /** The units in sight that lie in ambush as of the latest update: they have a leaf drawn over them. */
+  private ambushed = new Set<number>();
   /** What each building in sight covers on the screen this frame. */
   private covers: { corner: Point; side: number; heightTiles: number; depth: number }[] = [];
   /** The owner of the piece of wall on each tile that has one in sight, by tile index. */
@@ -255,6 +261,15 @@ export class EntityView {
     }
     this.mapWidth = state.map.width;
     this.upgrades = state.players.map((side) => side.upgrades);
+
+    // The units that lie in ambush. Only those in sight are drawn at all,
+    // and one that is hidden from the viewer is not in sight.
+    this.ambushed.clear();
+    for (const entity of state.entities) {
+      if (entity.kind === 'unit' && entity.hiddenFrom !== 0 && isShown(entity)) {
+        this.ambushed.add(entity.id);
+      }
+    }
 
     // The units that a building of their side is healing right now.
     this.healed.clear();
@@ -377,6 +392,11 @@ export class EntityView {
     return [...this.healed];
   }
 
+  /** Ids of the units that have the leaf of an ambush drawn over them this frame. */
+  describeAmbushed(): number[] {
+    return [...this.ambushed];
+  }
+
   /** The smoke and fire drawn on a building right now. */
   describeDamage(id: number): DamageInfo {
     return this.damage?.describe(id) ?? { level: 'none', puffs: 0, flames: 0 };
@@ -394,6 +414,8 @@ export class EntityView {
       texture: sprite.image.texture.key,
       load: sprite.load?.visible ? sprite.load.frame.name : null,
       behindBuilding: drawing.behind,
+      shown: sprite.image.visible,
+      alpha: sprite.image.alpha,
     };
   }
 
@@ -448,6 +470,7 @@ export class EntityView {
       UNIT_DEFS[unit.type].hp,
     );
     if (this.healed.has(unit.id)) this.drawHealMark(centre.x, centre.y - radius - 7);
+    if (this.ambushed.has(unit.id)) this.drawAmbushMark(centre.x, centre.y - radius - 7);
 
     // A small square in the resource's colour shows that the unit carries something.
     if (unit.carryAmount > 0 && unit.carryType) {
@@ -564,7 +587,10 @@ export class EntityView {
     sprite.image
       .setPosition(x + (lunge?.dx ?? 0) * reach, y + (lunge?.dy ?? 0) * reach)
       .setDepth(cover ? Math.max(y, cover.depth + BEHIND_DEPTH_OFFSET) : y)
-      .setAlpha(cover ? UNIT_BEHIND_BUILDING_ALPHA : 1);
+      .setAlpha(
+        (cover ? UNIT_BEHIND_BUILDING_ALPHA : 1) *
+          (this.ambushed.has(unit.id) ? UI_CONFIG.ambushMark.figureAlpha : 1),
+      );
     sprite.shadow?.setPosition(x + CHARACTER_SHADOW.offsetX, y + CHARACTER_SHADOW.offsetY);
     this.updateLoad(unit, sprite, name);
 
@@ -597,6 +623,7 @@ export class EntityView {
       UNIT_DEFS[unit.type].hp,
     );
     if (this.healed.has(unit.id)) this.drawHealMark(x, y - visual.height - 8);
+    if (this.ambushed.has(unit.id)) this.drawAmbushMark(x, y - visual.height - 8);
   }
 
   /**
@@ -775,6 +802,26 @@ export class EntityView {
     this.overlay.fillStyle(color, 1);
     this.overlay.fillRect(x - half, middle - thin, size, thickness);
     this.overlay.fillRect(x - thin, middle - half, thickness, size);
+  }
+
+  /**
+   * Draws the leaf of a unit that lies in ambush: a green lozenge to the
+   * left above its life bar, whose top is at y.
+   */
+  private drawAmbushMark(x: number, y: number): void {
+    const { color, width, height, above, aside } = UI_CONFIG.ambushMark;
+    const cx = x - aside;
+    const cy = y - above;
+    const lozenge = (grow: number) => [
+      { x: cx - width / 2 - grow, y: cy },
+      { x: cx, y: cy - height / 2 - grow },
+      { x: cx + width / 2 + grow, y: cy },
+      { x: cx, y: cy + height / 2 + grow },
+    ];
+    this.overlay.fillStyle(OUTLINE_COLOR, 1);
+    this.overlay.fillPoints(lozenge(1.5), true);
+    this.overlay.fillStyle(color, 1);
+    this.overlay.fillPoints(lozenge(0), true);
   }
 
   private markBuilding(building: Building): void {

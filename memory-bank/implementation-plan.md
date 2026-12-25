@@ -771,7 +771,7 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | R1a (genomförd 2026-12-24) | Tigrarna går att spela: enheter och byggnader som data med de godkända namnen, två nya figurer (Strövare, Gnistkastare), tretton byggnader i tigrarnas färger, val av klan och motståndare på startskärmen | Ja | Ett arbetspass |
 | R1b (genomförd 2026-12-24) | Balansen mellan tigrar och björnar: två datorspelare på Medel, en av varje ras, ska vinna mellan 40 och 60 % var över tolv frön på varje bana. Ett värde ändrat: Gnistkastaren 50 liv (45) | Ja | Ett arbetspass |
 | S1 (genomförd 2026-12-25) | Björnarnas försvar, första delen av "Rasernas styrkor" nedan: Vakttornet gör 10 i skada (9) och 14 som Stentorn (12); Örtstugan läker 3 liv/s (2). Tigrarnas torn och hydda behåller de gamla värdena. Balansen mäts om | Ja | Ett arbetspass |
-| R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
+| R2 (genomförd 2026-12-25) | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
 | R4 | Aporna, billiga och många, med slungor | Ja | Som R3 |
 | B2 | Vid behov: en bana med bergsrygg och pass, större och mindre kartor, egna bilder per bana | Ja | Ett till två arbetspass |
@@ -914,6 +914,18 @@ på frö 1–12 vinner tigrarna 38 % på Dimsjöarna och 33 % på Vindstäppen.
 Inget av tigrarnas värden är ändrat; två ändringar prövades och gav
 inget bättre. Hela avstämningen står i `progress.md`.
 
+**Utfall i fas R2 (2026-12-25).** En tiger som står intill ett träd
+(en av de åtta rutorna runt den) syns för fienden först när något av
+fiendens är inom 3 rutor, och kan till dess inte angripas. Den som slår
+eller kastar syns i 3 sekunder. Det gäller också mot datorspelaren och
+med dimman avstängd. En egen tiger i bakhåll ritas blekare med ett grönt
+blad över sig, och panelen säger "I bakhåll". Balansen mätt om (192
+matcher): tigrarna vinner 54 % på Bärnstensdjungeln, 44 % på
+Dimsjöarna, 48 % på Granheden och 42 % på Vindstäppen, 47 % av alla (45
+% före fasen). Inom målet på alla fyra banor över 48 matcher; på frö
+1–12 ligger Vindstäppen på 38 %. Datorspelaren utnyttjar inte bakhållet
+med flit. Hela avstämningen står i `progress.md`.
+
 ### Hur det hänger ihop med multiplayer
 
 Bana och ras blir en del av det två spelare måste vara överens om innan
@@ -927,7 +939,12 @@ förslaget är B1, R0 och R1 före M3.
   byggd i fas S1.*
 - Om tigrarna ska få något tillbaka för björnarnas starkare torn redan
   nu, eller om det får vänta på bakhållet i fas R2, som stärker
-  tigrarna. *Inte besvarat. Fas S1 ändrade inget av tigrarnas värden.*
+  tigrarna. *Fas R2 är byggd: tigrarna gick från 45 % till 47 %.
+  Inget stridsvärde är ändrat.*
+- Om datorspelaren ska lära sig att lägga sig i bakhåll (ställa sina
+  tigrar vid skogsbrynet och vänta), och om 3 rutor och 3 sekunder är
+  rätt värden mot en människa. *Inte besvarat; värdena är planens och
+  mina, se `progress.md`.*
 - Om tigrarnas byggnader ska vara björnarnas former i tigrarnas färger
   och med tigrarnas sigill (litet arbete), eller egna former (stort).
   *Tolkat 2026-12-24 som det första, se överst. Bekräftat samma dag

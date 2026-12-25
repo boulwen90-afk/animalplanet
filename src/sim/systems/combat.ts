@@ -23,7 +23,7 @@ import type { Building, Entity, GameState, PlayerId, Unit } from '../state';
 import { buildingArmor, throwDamage, unitArmor, unitDamage } from '../upgrades';
 import { launchProjectile } from './projectiles';
 import { surrender } from './surrender';
-import { isEntityVisibleTo } from './visibility';
+import { exposeUnit, isEntityVisibleTo } from './visibility';
 
 /** Simulation steps between two strikes by a unit. */
 export function strikeTicks(unit: Unit): number {
@@ -322,6 +322,7 @@ function pursueOrThrow(
       speed: ranged.projectileSpeed,
     });
     unit.attackCooldown = throwTicks(unit);
+    exposeUnit(state, unit);
     task.threw = true;
     return false;
   }
@@ -389,6 +390,7 @@ function strike(state: GameState, attacker: Unit, target: Entity, grids: PathGri
   const damage = strikeDamage(state, attacker, target);
   target.hp -= damage;
   attacker.attackCooldown = strikeTicks(attacker);
+  exposeUnit(state, attacker);
   if (attacker.task.kind === 'attack') attacker.task.threw = false;
   state.events.push({ type: 'hit', attackerId: attacker.id, targetId: target.id, damage });
 

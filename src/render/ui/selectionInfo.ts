@@ -57,9 +57,12 @@ export function describeSelection(
       first.owner === player || surrendered
         ? describeActivity(first, entities, upgrades[first.owner] ?? noUpgrades())
         : undefined;
+    // That it lies in ambush is its owner's business too.
+    const hidden = first.kind === 'unit' && first.owner === player && first.hiddenFrom !== 0;
+    const parts = [hp, activity, hidden ? STRINGS.hud.ambush : undefined];
     return {
       title: first.owner === player ? name : `${name} (${STRINGS.hud.enemy})`,
-      detail: activity ? `${hp} · ${activity}` : hp,
+      detail: parts.filter((part) => part !== undefined).join(' · '),
     };
   }
 
