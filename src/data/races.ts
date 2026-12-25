@@ -87,6 +87,11 @@ export function buildingTypesOf(races: readonly RaceName[]): BuildingType[] {
   return [...new Set(races.flatMap((race) => RACES[race].buildings))];
 }
 
+/** The race that has a building type, or undefined for a type no race has. */
+export function raceWithBuilding(type: BuildingType): RaceName | undefined {
+  return RACE_NAMES.find((race) => RACES[race].buildings.includes(type));
+}
+
 /** The race with a name, or undefined if there is none with it. */
 export function toRaceName(name: string | null | undefined): RaceName | undefined {
   return RACE_NAMES.find((race) => race === name);

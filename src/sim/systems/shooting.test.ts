@@ -47,10 +47,12 @@ describe('the data', () => {
     expect(TOWER.sight).toBeGreaterThan(ATTACK.range);
   });
 
-  it('is the only building that shoots, with the Bambutorn of the tigers, which shoots the same', () => {
+  it('is the only building that shoots, with the Bambutorn of the tigers, which takes 9 a shot and is the same in all else', () => {
     const shooters = Object.entries(BUILDING_DEFS).filter(([, def]) => def.attack !== undefined);
     expect(shooters.map(([type]) => type)).toEqual(['vakttorn', 'bambutorn']);
-    expect(BUILDING_DEFS.bambutorn.attack).toEqual(ATTACK);
+    // The bears are the race that is best at defence: 10 since phase S1, 9 before.
+    expect(ATTACK.damage).toBe(10);
+    expect(BUILDING_DEFS.bambutorn.attack).toEqual({ ...ATTACK, damage: 9 });
   });
 });
 
@@ -171,7 +173,7 @@ describe('how a watchtower shoots', () => {
     const target = createUnit(state, 'samlare', 1, 17, 14);
     const events = run(state, 12 * SECOND);
     expect(hasSurrendered(target)).toBe(true);
-    // 40 life at 9 a shot: five shots.
+    // 40 life at 10 a shot: four shots.
     expect(hits(events)).toHaveLength(Math.ceil(UNIT_DEFS.samlare.hp / ATTACK.damage));
     expect(events.filter((event) => event.type === 'surrender')).toHaveLength(1);
     // No animal dies: it walks off to its cave, and nothing more is shot at it.

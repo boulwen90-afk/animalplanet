@@ -93,8 +93,9 @@ En match ska ta ungefär 10–20 minuter.
 - **Ledare:** Hövding Halvard Stenrygg.
 - **Karaktär:** tunga, tåliga och långsamma. Tjock rustning, stora sköldar,
   byggnader av timmer och sten.
-- **Spelidentitet (blir relevant först när fler raser finns):** mest liv,
-  lägst fart, dyrare enheter, starkast byggnader.
+- **Spelidentitet:** bäst på försvar, sämst på fart. Mest liv, rustning,
+  starkast byggnader, det hårdast skjutande tornet och den snabbast
+  läkande stugan (se "Rasernas styrkor" nedan).
 
 I MVP:n spelade både spelaren och AI:n Järnramarna. Sedan fas R1a väljer
 spelaren klan för sig själv och för motståndaren på startskärmen
@@ -122,9 +123,11 @@ spelaren väljer på startskärmen både sin egen klan och motståndarens.
 - **Hemvist:** Bärnstensdjungeln. **Ledare:** Kejsarinnan Zharra Glödöga.
 - **Karaktär:** snabba, slår hårt, tål lite. Ingen rustning. Byggnader av
   ljus bambu på sandstensgrund under bärnstensfärgade tak.
-- **Spelidentitet:** mer fart och skada än björnarna, mindre liv, och
-  byggnader med tre fjärdedelar av björnarnas liv. Priser, träningstider
-  och byggtider är björnarnas.
+- **Spelidentitet:** bäst på anfall, sämst på försvar. Mer fart och
+  skada än björnarna, mindre liv, byggnader med tre fjärdedelar av
+  björnarnas liv, och ett svagare torn och en långsammare läkande hydda
+  (se "Rasernas styrkor" nedan). Priser, träningstider och byggtider är
+  björnarnas.
 
 Namnen godkändes av användaren 2026-12-24 ("Kör som rekommenderas").
 Enheternas värden står i avsnitt 7 och byggnadernas i avsnitt 8.
@@ -153,6 +156,26 @@ På en skärm som är för låg för allt (till exempel 320×568) ritas
 startskärmens text mindre, i den största av storlekarna 16, 15, 14, 13
 och 12 px som får plats. Titeln är högst en niondel av skärmens höjd
 (41 px på en 375 px hög skärm, annars 48).
+
+### Rasernas styrkor (godkänt 2026-12-25)
+
+Användaren skrev 2026-12-24: "Olika raser bör ha olika styrkor. En ras
+kan vara bättre på att skaffa förnödenheter, en är bättre på försvar
+etc", och godkände förslaget nedan med "Ja på allt". Varje ras är bäst
+på en sak och sämst på en annan, och skillnaderna ligger i värden i
+`src/data/`.
+
+| Ras | Bäst på | Sämst på | Hur det syns i värdena | I spelet |
+|---|---|---|---|---|
+| Björnar | Försvar | Fart | Mest liv, rustning, byggnader med fullt liv. Vakttornet gör 10 i skada och Stentornet 14; Örtstugan läker 3 liv/s | Ja (fas S1) |
+| Tigrar | Anfall | Försvar | Snabbast och hårdast slag. Byggnader med 75 % liv; Bambutornet gör 9 i skada och 12 i sten; Balsamhyddan läker 2 liv/s. Bakhåll | Ja, utom bakhåll (fas R2) |
+| Apor | Förnödenheter | Närstrid | Arbetaren samlar 1,25 per sekund (1,0) och bär 12 (10); byggnader byggs 25 % fortare; enheter 20 % billigare med mindre liv; slungor | Nej (fas R4) |
+| Vargar | Räder och rörlighet | Byggnader | Flockbonus nära varandra; snabbaste soldaterna; byggnader med 60 % liv | Nej (fas R3) |
+
+Apornas och vargarnas värden är startvärden och mäts mot samma mål som
+tigrarnas (40–60 % mellan varje par av raser på varje bana) när raserna
+byggs. Godkänd ordning: björnarnas försvar (fas S1), tigrarnas bakhåll
+(R2), aporna (R4) och sedan vargarna (R3).
 
 ### Efter MVP (endast riktning, inget implementeras nu)
 | Ras | Klan | Ledare | Hemvist | Spelidentitet |
@@ -386,8 +409,10 @@ byggs av Samlare:
 - **Det skjuter av sig självt** på den närmaste fiendeenhet som dess sida
   ser inom **6 rutor** från tornets mitt. Det skjuter inte på byggnader,
   inte på enheter som har kapitulerat och inte medan det byggs.
-- **Ett skott var 1,5:e sekund, 9 i skada** minus målets rustning (8 mot
-  en Ramkrigare, 9 mot en Samlare), alltså 5–6 liv per sekund. En
+- **Ett skott var 1,5:e sekund, 10 i skada** (9 före fas S1) minus
+  målets rustning (9 mot en Ramkrigare, 10 mot en Samlare), alltså 6–7
+  liv per sekund. En Glödklo som går fram till tornet är slagen efter
+  sju skott (9,3 s), en Ramkrigare efter tolv (16,8 s). En
   Ramkrigare gör 8,3 per sekund mot tornet, som har 500 liv: fyra
   Ramkrigare river det på 15 sekunder.
 - **Pilen** flyger 12 rutor per sekund och följer sitt mål, så den träffar
@@ -400,8 +425,8 @@ byggs av Samlare:
 - **Det kan lagas** som andra byggnader (30 trä för halva livet) och ryker
   och brinner när det är skadat. Det skjuter också när det är skadat.
 - **Räckvidden visas** som en gul ring på marken när tornet placeras och
-  när ett eget färdigt torn är markerat. Markeringspanelen visar "Skada 9
-  · Räckvidd 6".
+  när ett eget färdigt torn är markerat. Markeringspanelen visar "Skada
+  10 · Räckvidd 6".
 
 **Smedjan** (infört 2026-11-15 på användarens begäran; värdena är förslag
 som väntar på godkännande och ligger i `src/data/upgrades.ts` och
@@ -447,7 +472,7 @@ kostar mat och trä som de andra; sten är ingen egen resurs.
 | Uppgradering | Gäller | Pris och tid | Ger |
 |---|---|---|---|
 | **Stenmur** | Palissad och Port | 150 mat, 200 trä, 60 s | Dubbelt liv (Palissad 250 → 500, Port 400 → 800) och 2 i rustning |
-| **Stentorn** | Vakttorn | 100 mat, 150 trä, 50 s | Liv 500 → 800, skada 9 → 12, räckvidd 6 → 7 rutor |
+| **Stentorn** | Vakttorn | 100 mat, 150 trä, 50 s | Liv 500 → 800, skada 10 → 14, räckvidd 6 → 7 rutor (före fas S1: skada 9 → 12, som tigrarnas torn har kvar) |
 
 - **Alla sidans byggnader av slaget byggs om i samma ögonblick** som
   uppgraderingen blir klar, och de som byggs senare är av sten från
@@ -467,10 +492,10 @@ kostar mat och trä som de andra; sten är ingen egen resurs.
   som en list. Även byggnadsställningen och bilden som visas när en del
   placeras är av sten. Fienden ser också stenen.
 - **I panelen:** knapparna heter "Stenmur" och "Stentorn" utan nivå, med
-  "+100 % liv, +2 rustning" respektive "+60 % liv, +3 skada, +1
-  räckvidd". I kön står "Mu" och "To". När den är klar visas "Stenmur är
-  klar" i 2,5 s. Ett markerat eget torn visar "Liv 800/800 · Skada 12 ·
-  Räckvidd 7" och ringen för räckvidden blir en ruta större; en egen
+  "+100 % liv, +2 rustning" respektive "+60 % liv, +4 skada, +1
+  räckvidd" (i tigrarnas Glödhärd "+3 skada"). I kön står "Mu" och "To".
+  När den är klar visas "Stenmur är klar" i 2,5 s. Ett markerat eget
+  torn visar "Liv 800/800 · Skada 14 · Räckvidd 7" och ringen för räckvidden blir en ruta större; en egen
   stenmur visar "Liv 500/500 · Rustning 2".
 - **Tornet ser fortfarande längre än det skjuter** (8 rutor mot 7).
 - **Datorspelaren köper dem inte.** Dess lista över uppgraderingar är
@@ -500,8 +525,16 @@ storlek, synfält, flik i byggmenyn och funktion, och med 75 % av livet
 | Bytesbod | **Bytestält** | 263 | Byter trä och mat |
 
 Stenmur och Stentorn gäller tigrarnas Bambuvall, Bambuport och Bambutorn
-med samma faktorer: Bambuvall 376 liv, Bambuport 600, Bambutorn 600
-liv, 12 i skada och 7 i räckvidd. Meddelandet när platsen är full
+med samma faktorer för livet: Bambuvall 376 liv, Bambuport 600,
+Bambutorn 600 liv, 12 i skada och 7 i räckvidd.
+
+**Tigrarna försvarar sig sämre än björnarna** (fas S1, 2026-12-25, se
+"Rasernas styrkor" i avsnitt 5): Bambutornet gör 9 i skada (björnarnas
+Vakttorn 10) och 12 som Stentorn (14), och Balsamhyddan läker 2 liv per
+sekund (Örtstugan 3). I övrigt är de två som björnarnas. På knappen för
+Verktyg står klanens egen arbetare: "+20 % fart, Strövare".
+
+Meddelandet när platsen är full
 nämner klanens egen bostad: "Ingen plats – bygg en Lya".
 
 **Örtstugan och Bytesboden** (fas F2, 2026-12-24; användaren godkände
@@ -512,15 +545,18 @@ värdena med "Ja på allt, merga och kör F2"; de ligger i
 med skiffertak i lagfärg, skorsten, ljus i fönstren och två örtsängar
 med lila blommor och en bikupa på gården.
 - **Den läker sidans egna enheter**: varje skadad enhet som står högst 4
-  rutor från stugans mitt får tillbaka 2 liv per sekund, upp till sitt
-  fulla liv. Det gäller Samlare, Ramkrigare och Ramkastare, hur många
+  rutor från stugans mitt får tillbaka 3 liv per sekund (2 före fas
+  S1), upp till sitt fulla liv. Det gäller Samlare, Ramkrigare och Ramkastare, hur många
   som helst på en gång, och det kostar ingenting.
 - **Även under strid.** En Ramkrigare som slåss mot en annan Ramkrigare
-  intill stugan står 16,9 s i stället för 13,3 s (27 % längre), en
-  Ramkastare 8,5 s i stället för 6,1 s, en Samlare 4,9 s i stället för
-  3,7 s. Från 1 liv till 100 tar 49,5 s.
+  intill stugan står 20,5 s i stället för 13,3 s (54 % längre), en
+  Ramkastare 9,7 s i stället för 6,1 s, en Samlare 6,1 s i stället för
+  3,7 s. Från 1 liv till 100 tar 33 s. (Före fas S1, med 2 liv per
+  sekund: 16,9 s, 8,5 s och 4,9 s, och 49,5 s från 1 till 100. Vid
+  tigrarnas Balsamhydda, som läker 2 liv per sekund, står en Glödklo
+  9,7 s i stället för 7,3 s mot en Ramkrigare.)
 - **Flera stugor läggs inte ihop.** En enhet inom räckhåll för två
-  stugor får 2 liv per sekund, inte 4.
+  stugor får 3 liv per sekund, inte 6.
 - **Den läker inte** byggnader, fiendens enheter eller en enhet som har
   kapitulerat och är på väg till en grotta. En stuga som håller på att
   byggas gör ingenting.
@@ -528,7 +564,7 @@ med lila blommor och en bikupa på gården.
   tjockt, med mörk kant) 8 px över sin livstapel, så länge den får liv.
   En markerad egen stuga har en grön ring på marken som visar de 4
   rutorna, och samma ring visas när stugan placeras. Ringen är grön där
-  tornets är gul. Markeringspanelen visar "Liv 350/350 · Läker 2 liv/s ·
+  tornets är gul. Markeringspanelen visar "Liv 350/350 · Läker 3 liv/s ·
   Räckvidd 4".
 
 **Bytesboden** ligger under fliken Ekonomi. Det är en timmerbod under

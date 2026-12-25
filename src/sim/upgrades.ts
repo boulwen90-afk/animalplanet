@@ -1,6 +1,7 @@
 import { BUILDING_DEFS, type AttackDef, type BuildingType } from '../data/buildings';
 import { UNIT_DEFS, type UnitType } from '../data/units';
 import {
+  fortifyBonus,
   isBuildingUpgrade,
   UPGRADE_DEFS,
   UPGRADE_TYPES,
@@ -101,10 +102,11 @@ export function fortification(levels: UpgradeLevels, type: BuildingType): Fortif
     for (let i = 0; i < reached; i++) {
       const level = def.levels[i];
       if (!level) continue;
-      sum.hpFactor *= level.hpFactor;
-      sum.armor += level.armor;
-      sum.damage += level.damage;
-      sum.range += level.range;
+      const bonus = fortifyBonus(level, type);
+      sum.hpFactor *= bonus.hpFactor;
+      sum.armor += bonus.armor;
+      sum.damage += bonus.damage;
+      sum.range += bonus.range;
       sum.look = def.look;
     }
   }

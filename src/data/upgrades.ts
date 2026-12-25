@@ -51,8 +51,8 @@ export interface UnitUpgradeDef {
   levels: readonly UpgradeLevel[];
 }
 
-/** A level of an upgrade for buildings: what it does to each building it holds for. */
-export interface FortifyLevel extends UpgradeStep {
+/** What a level of an upgrade for buildings does to a building. */
+export interface FortifyBonus {
   /** The building's full life is this many times what it was: 2 for twice as much. */
   hpFactor: number;
   /** Added to what is taken off every strike and shot against the building. */
@@ -61,6 +61,21 @@ export interface FortifyLevel extends UpgradeStep {
   damage: number;
   /** Added to how far the building shoots, in tiles, for one that shoots. */
   range: number;
+}
+
+/** A level of an upgrade for buildings: what it does to each building it holds for. */
+export interface FortifyLevel extends UpgradeStep, FortifyBonus {
+  /**
+   * What the level does to a building type in place of the above, for the
+   * types it gives something else: only what differs is named.
+   */
+  for?: Partial<Record<BuildingType, Partial<FortifyBonus>>>;
+}
+
+/** What a level of an upgrade for buildings does to a building type. */
+export function fortifyBonus(level: FortifyLevel, type: BuildingType): FortifyBonus {
+  const { hpFactor, armor, damage, range } = level;
+  return { hpFactor, armor, damage, range, ...level.for?.[type] };
 }
 
 /**
@@ -134,7 +149,16 @@ export const UPGRADE_DEFS: Record<UnitUpgradeType, UnitUpgradeDef> &
     buildings: ['vakttorn', 'bambutorn'],
     look: 'stone',
     levels: [
-      { cost: { food: 100, wood: 150 }, time: 50, hpFactor: 1.6, armor: 0, damage: 3, range: 1 },
+      {
+        cost: { food: 100, wood: 150 },
+        time: 50,
+        hpFactor: 1.6,
+        armor: 0,
+        damage: 3,
+        range: 1,
+        // The bears are best at defence: their tower of stone takes 14 a shot.
+        for: { vakttorn: { damage: 4 } },
+      },
     ],
   },
 };

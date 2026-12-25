@@ -337,6 +337,51 @@ test.describe('playing as the tigers', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the tigers defend less well than the bears: their tower, hut and forge show their own values', async ({
+    page,
+  }) => {
+    test.slow();
+    const errors = trackConsoleErrors(page);
+    await openGame(page, '&ai=0&fog=0&race=tiger');
+    const TOWER = BUILDING_DEFS.bambutorn;
+    const HUT = BUILDING_DEFS.balsamhydda;
+    const FORGE = BUILDING_DEFS.glodhard;
+    await stockUp(page, TOWER.cost.wood! + HUT.cost.wood! + FORGE.cost.wood!);
+    const built = async (
+      type: 'bambutorn' | 'balsamhydda' | 'glodhard',
+      side: 'behind' | 'front',
+    ) => {
+      const { buildingId } = await buildNearHome(page, type, side);
+      return buildingsOf(await getState(page), 0).find((building) => building.id === buildingId)!;
+    };
+    // The hut behind the main building, so that the tall tower does not stand in front of it.
+    const hut = await built('balsamhydda', 'behind');
+    const forge = await built('glodhard', 'front');
+    const tower = await built('bambutorn', 'front');
+
+    // The bears' tower takes 10 a shot and their hut heals 3 a second.
+    await select(page, tower);
+    expect(await hud(page)).toMatchObject({
+      title: 'Bambutorn',
+      detail: 'Liv 375/375 · Skada 9 · Räckvidd 6',
+    });
+    await select(page, hut);
+    expect(await hud(page)).toMatchObject({
+      title: 'Balsamhydda',
+      detail: 'Liv 263/263 · Läker 2 liv/s · Räckvidd 4',
+    });
+    // The forge tells what the upgrades give the tigers: their own worker, and 3 for the tower.
+    await select(page, forge);
+    expect((await commandPanel(page)).buttons.map((b) => [b.label, b.info])).toEqual([
+      ['Vapen I', '+2 skada, soldater'],
+      ['Rustning I', '+1 rustning, alla'],
+      ['Verktyg I', '+20 % fart, Strövare'],
+      ['Stenmur', '+100 % liv, +2 rustning'],
+      ['Stentorn', '+60 % liv, +3 skada, +1 räckvidd'],
+    ]);
+    expect(errors).toEqual([]);
+  });
+
   test('when the room is full the message names the Lya, and a Lya gives room for five more', async ({
     page,
   }) => {

@@ -129,7 +129,7 @@ test.describe('the Örtstuga', () => {
     expect(errors).toEqual([]);
   });
 
-  test('gives a hurt unit near it 2 life a second and marks it with a green cross, but not one far off', async ({
+  test('gives a hurt unit near it 3 life a second and marks it with a green cross, but not one far off', async ({
     page,
   }) => {
     const errors = trackConsoleErrors(page);

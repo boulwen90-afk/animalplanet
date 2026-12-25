@@ -29,22 +29,28 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   och tretton byggnader, och val av egen klan och motståndare på
   startskärmen. Mergad (pull request 34). Användaren godkände de
   bärnstensfärgade taken ("Ja på allt, merga och kör R1b")
-- **Senaste ändring (2026-12-24):** fas R1b, balansen mellan tigrar och
+- **Ändring 2026-12-24:** fas R1b, balansen mellan tigrar och
   björnar. Ett värde ändrat: Gnistkastaren har 50 liv i stället för 45.
-  Tigrarna vinner 42–50 % på de fyra banorna över 48 matcher var. Se
-  "Efter MVP:n". Om den är mergad står i GitHub
+  Tigrarna vann 42–50 % på de fyra banorna över 48 matcher var. Mergad
+  (pull request 35)
 - **Önskemål från användaren 2026-12-24:** "Olika raser bör ha olika
   styrkor. En ras kan vara bättre på att skaffa förnödenheter, en är
-  bättre på försvar etc". Ett förslag med värden står sist i
-  `implementation-plan.md` ("Rasernas styrkor") och är **inte godkänt**
-  än. Inget av det är byggt
+  bättre på försvar etc". Förslaget "Rasernas styrkor" (GDD:t avsnitt 5
+  och sist i `implementation-plan.md`) **godkändes 2026-12-25** med "Ja
+  på allt": björnar bäst på försvar, tigrar på anfall, apor på
+  förnödenheter, vargar på räder. Godkänd ordning: S1, R2, aporna,
+  vargarna
+- **Senaste ändring (2026-12-25):** fas S1, björnarnas försvar:
+  Vakttornet gör 10 i skada (9) och 14 som Stentorn (12), Örtstugan
+  läker 3 liv per sekund (2). Tigrarnas torn och hydda har kvar de gamla
+  värdena. Tigrarna vinner 42–50 % på de fyra banorna över 48 matcher
+  var (45 % av alla; 48 % före fasen). Se "Efter MVP:n". Om den är
+  mergad står i GitHub
+- **Nästa fas enligt den godkända ordningen:** R2, tigrarnas bakhåll
 - **Godkänt av användaren 2026-12-24** ("Kör som rekommenderas"):
   tigrarnas namn; motsvarigheter till Örtstuga och Bytesbod med samma
   värden; samma fem uppgraderingar; björnarnas former i tigrarnas
   färger; och uppdelningen av R1 i R1a (går att spela) och R1b (balans)
-- **Nästa fas** beror på svaret om rasernas styrkor: antingen en liten
-  fas för björnarnas försvar och därefter R2, eller R2 (tigrarnas
-  bakhåll) direkt. Inte påbörjad
 - **Godkänt av användaren 2026-12-24** ("Ja på allt, merga och kör
   försvarsfasen"): Stenmur och Stentorn som uppgraderingar i Smedjan
   utan ny resurs, med tabellens värden; de nya byggnaderna Örtstuga
@@ -930,6 +936,142 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas S1: björnarnas försvar (2026-12-25)
+
+Användaren godkände förslaget "Rasernas styrkor" med **"Ja på allt"**
+(värdena, och ordningen: först en liten fas för björnarnas försvar,
+sedan R2, sedan aporna före vargarna). Det här är den lilla fasen.
+Förslaget står i `implementation-plan.md` och i GDD:t avsnitt 5.
+
+**Skärmdumpar** (1280×720, frö 3):
+`docs/screenshots/forsvar-s1-stentorn.png` (ett markerat Stentorn med
+"Liv 800/800 · Skada 14 · Räckvidd 7", Smedjan och Örtstugan intill),
+`docs/screenshots/forsvar-s1-smedja.png` (Smedjans knappar, Stentorn
+med "+60 % liv, +4 skada, +1 räckvidd", och en skadad Ramkrigare som
+läks) och `docs/screenshots/forsvar-s1-glodhard.png` (tigrarnas
+Glödhärd med "+3 skada" och "+20 % fart, Strövare").
+
+**Vad som är gjort**
+
+| | Björnar före | Björnar nu | Tigrar (oförändrat) |
+|---|---|---|---|
+| Tornets skada per skott | 9 | **10** | 9 |
+| Tornets skada som Stentorn | 12 | **14** | 12 |
+| Stugans läkning | 2 liv/s | **3 liv/s** | 2 liv/s |
+
+- **Vakttornet** gör 10 i skada. En Glödklo som går fram till tornet
+  är slagen efter sju skott (9,3 s), en Gnistkastare efter fem, en
+  Strövare efter tre och en Ramkrigare efter tolv (16,8 s; mot
+  tigrarnas Bambutorn tretton skott, 18,3 s).
+- **Stentorn** ger björnarnas torn 4 i skada och tigrarnas 3. Knappen
+  säger det: "+60 % liv, +4 skada, +1 räckvidd" i Smedjan och "+3
+  skada" i Glödhärden. Priset, tiden, livet och räckvidden är desamma.
+- **Örtstugan** läker 3 liv per sekund. En Ramkrigare som slåss mot en
+  annan intill stugan står 20,5 s i stället för 13,3 s utan stuga (16,9
+  s med 2 liv per sekund). Från 1 liv till 100 tar 33 s (49,5 s förut).
+- **Tigrarnas Bambutorn och Balsamhydda** har kvar 9, 12 och 2 liv per
+  sekund. De skriver nu ut värdena själva i datan i stället för att
+  följa björnarnas.
+- **Rättat i förbifarten:** på knappen för Verktyg stod "+20 % fart,
+  Samlare" också i tigrarnas Glödhärd, fast uppgraderingen där gäller
+  Strövare. Knappen namnger nu rasens egen arbetare. Det är samma kod
+  som väljer "+4" eller "+3" för Stentorn.
+
+**Rättelse av förslaget.** I förslaget som användaren godkände skrev
+jag Vakttornets dåvarande skada som 8. Den var 9. Målvärdena (10 och
+14) är de godkända och är de som är byggda, men steget är alltså +1 och
++2, inte +2 och +2. Eftersom uppgraderingen Stentorn gav +3 åt båda
+raserna krävde 14 för björnarna och 12 för tigrarna att uppgraderingen
+kan ge olika per byggnadstyp; det är nytt i datan (`FortifyLevel.for`).
+
+**Balansen, mätt om**
+
+Samma mått som i fas R1b: två datorspelare på Medel, en av varje ras,
+24 frön per bana, varje frö från båda sidor (48 matcher per bana, 192
+i allt). Ingen match slutade oavgjord. Tigrarna vann 45 gånger som
+spelare ett och 42 som spelare två.
+
+| Tigrarnas vinster | Bärnstensdjungeln | Dimsjöarna | Granheden | Vindstäppen | Alla |
+|---|---|---|---|---|---|
+| Före fasen, alla 24 frön | 24 av 48 (50 %) | 24 (50 %) | 24 (50 %) | 20 (42 %) | 92 av 192 (48 %) |
+| **Nu, frö 1–12** | 11 av 24 (46 %) | 9 (38 %) | 14 (58 %) | 8 (33 %) | 42 av 96 (44 %) |
+| **Nu, frö 13–24** | 11 (46 %) | 12 (50 %) | 10 (42 %) | 12 (50 %) | 45 av 96 (47 %) |
+| **Nu, alla 24 frön** | 22 av 48 (46 %) | 21 (44 %) | 24 (50 %) | 20 (42 %) | 87 av 192 (45 %) |
+
+Datorspelaren bygger ett Vakttorn på Medel men ingen Örtstuga, och den
+köper inte Stentorn. **Mätningen prövar därför bara tornets 10 i skada.**
+Örtstugans 3 liv per sekund och Stentornets 14 är inte med i den.
+
+**Avstämning mot det godkända**
+
+| Godkänt | Utfall |
+|---|---|
+| Vakttornet gör 10 i skada | Gjort |
+| Stentornet gör 14 | Gjort |
+| Örtstugan läker 3 liv/s | Gjort |
+| Bambutornet och Balsamhyddan behåller sina värden | Gjort: 9 (12 i sten) och 2 liv/s. Förslaget sade 8 för tornet; det var fel, se rättelsen |
+| Ny mätning av balansen | Gjord, 192 matcher |
+| Målet 40–60 % för vardera på varje bana | **Uppfyllt över 48 matcher per bana** (tigrarna 42–50 %). **Inte uppfyllt i varje halva:** på frö 1–12, som är målets egna tolv frön, vinner tigrarna 38 % på Dimsjöarna och 33 % på Vindstäppen |
+
+**Prövat och inte infört** (alla 24 frön)
+
+| Ändring för tigrarna | Tigrarnas vinster | Varför inte |
+|---|---|---|
+| Gnistkastaren kastar för 10 (9) | 96 av 192 (50 %); 56 %, 46 %, 56 %, 42 % per bana | Vindstäppen rör sig inte, och på frö 1–12 hamnar två banor över målet i stället (67 % och 63 %) |
+| Glödklon går 3,1 rutor/s (2,9) | 87 av 192 (45 %); 58 %, 40 %, 38 %, 46 % per bana | Samma snitt, Granheden under målet, och Dimsjöarna 17 % på frö 1–12 |
+
+**Saknas, avviker eller är osäkert**
+
+- **Tigrarna har tappat fem vinster av 192** (48 % → 45 %), och två
+  banor ligger under 40 % på frö 1–12. Med 24 matcher är osäkerheten
+  ungefär tio procentenheter åt vardera hållet, så halvorna säger lite
+  var för sig: en liten ändring av Glödklons fart flyttar Dimsjöarna
+  från 38 % till 17 % på samma frön utan att snittet ändras. Jag har
+  därför inte ändrat något av tigrarnas värden. Bakhållet i fas R2
+  stärker tigrarna, och då mäts allt om.
+- **Vindstäppen ligger kvar på 42 %**, i målets nedre kant, som i fas
+  R1b.
+- **Örtstugan och Stentornet är inte med i mätningen**, se ovan. Hur
+  mycket de betyder mot en människa är inte mätt.
+- **Matcher mellan björnar är ändrade**: tornet skjuter hårdare för
+  båda sidor, också för datorspelaren på alla tre nivåerna.
+  Enhetstesterna för nivåerna går igenom, men hur svår datorn är för en
+  människa är inte mätt om.
+- **Bara Medel är mätt**, som i fas R1b.
+- **Apornas och vargarnas värden** i tabellen är inte byggda eller
+  mätta; de är startvärden för sina faser.
+
+**Sådant jag har bestämt**
+
+1. **Stentornets skada skiljs per byggnadstyp i samma uppgradering**
+   (`FortifyLevel.for`), inte med en egen uppgradering för tigrarna.
+2. **Smedjans knapp visar värdena för den ras som äger byggnaden**, och
+   namnger rasens egen arbetare på Verktyg.
+3. **Inget av tigrarnas stridsvärden är ändrat**, av skälen ovan.
+4. **Fasen heter S1** ("styrkor"); den fanns inte i fastabellen förut.
+
+**Tester**
+
+- Lint utan anmärkning. Enhetstester: 1253 av 1253 (fyra nya: tigrarnas
+  torn och hydda mot björnarnas, Balsamhyddans 2 liv per sekund,
+  tigrarnas värden i markeringspanelen och Glödhärdens knappar; ett
+  femtontal ändrade till de nya värdena).
+- Webbläsartester (Chromium): 230 av 230, varav ett nytt (tigrarnas
+  torn, hydda och Glödhärd visar sina egna värden). **Första körningen
+  gav 229 av 230:** testet för Stentorn räknade själv med 12 i skada per
+  pil på en rad som jag hade missat. Spelet gjorde rätt (14); testet är
+  rättat och går igenom, också med processorn strypt åtta gånger. Den
+  strypta körningen av hela sviten gav 229 av 230 med samma test, före
+  rättelsen; efter den är bara det testet kört om strypt, inte hela
+  sviten.
+- Mutationskontroll: sju ändringar införda en i taget i en kopia
+  (tornet tillbaka till 9, stugan till 2, uppgraderingen utan
+  `for`, Bambutornet och Balsamhyddan utan egna värden, knappen utan
+  rasens bonus, knappen utan rasens arbetare). Varje fälldes av tre
+  till sju enhetstester.
+- Spelet startar i en headless-webbläsare utan konsolfel som björnar
+  och som tigrar; skärmdumparna ovan är tagna och granskade.
 
 ### Fas R1b: balansen mellan tigrar och björnar (2026-12-24)
 

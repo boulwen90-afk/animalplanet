@@ -245,7 +245,9 @@ const BEAR_BUILDINGS: Record<BearBuildingType, BuildingDef> = {
   },
   /**
    * A watchtower. It shoots by itself at the nearest enemy unit within its
-   * range, and sees far. It stands on a single tile.
+   * range, and sees far. It stands on a single tile. The bears are the race
+   * that is best at defence: their tower shoots harder than the others'
+   * (10 since phase S1, 9 before).
    */
   vakttorn: {
     menu: 'defence',
@@ -259,7 +261,7 @@ const BEAR_BUILDINGS: Record<BearBuildingType, BuildingDef> = {
     armor: 0,
     housing: 0,
     walkable: false,
-    attack: { damage: 9, range: 6, cooldown: 1.5, projectileSpeed: 12, projectile: 'arrow' },
+    attack: { damage: 10, range: 6, cooldown: 1.5, projectileSpeed: 12, projectile: 'arrow' },
   },
   /**
    * A smithy. Upgrades are worked out here: bought once, they hold for all
@@ -336,7 +338,8 @@ const BEAR_BUILDINGS: Record<BearBuildingType, BuildingDef> = {
   },
   /**
    * A herb hut: a small log hut with beds of healing herbs. Hurt units of
-   * its own side that stand near it get their life back.
+   * its own side that stand near it get their life back, faster than at the
+   * other races' huts (3 a second since phase S1, 2 before).
    */
   ortstuga: {
     menu: 'defence',
@@ -350,7 +353,7 @@ const BEAR_BUILDINGS: Record<BearBuildingType, BuildingDef> = {
     armor: 0,
     housing: 0,
     walkable: false,
-    heals: { hpPerSecond: 2, range: 4 },
+    heals: { hpPerSecond: 3, range: 4 },
   },
   /**
    * A trading booth: wood is traded for food here and food for wood, two
@@ -391,8 +394,12 @@ const TIGER_BUILDINGS: Record<TigerBuildingType, BuildingDef> = {
   fruktlund: { ...BEAR_BUILDINGS.odling, hp: 150 },
   /** Fishing pier. */
   fiskebrygga: { ...BEAR_BUILDINGS.fiskehytta, hp: 263 },
-  /** Watchtower. */
-  bambutorn: { ...BEAR_BUILDINGS.vakttorn, hp: 375 },
+  /** Watchtower. It shoots as the bears' did before theirs was made the stronger one. */
+  bambutorn: {
+    ...BEAR_BUILDINGS.vakttorn,
+    hp: 375,
+    attack: { ...BEAR_BUILDINGS.vakttorn.attack!, damage: 9 },
+  },
   /** Where upgrades are worked out. */
   glodhard: { ...BEAR_BUILDINGS.smedja, hp: 450 },
   /** Throwing yard. */
@@ -401,8 +408,12 @@ const TIGER_BUILDINGS: Record<TigerBuildingType, BuildingDef> = {
   bambuvall: { ...BEAR_BUILDINGS.palissad, hp: 188 },
   /** A gate, put into a wall of the tigers' own. */
   bambuport: { ...BEAR_BUILDINGS.port, hp: 300, replaces: ['bambuvall'] },
-  /** Heals. */
-  balsamhydda: { ...BEAR_BUILDINGS.ortstuga, hp: 263 },
+  /** Heals, at the pace the bears' hut did before theirs was made the faster one. */
+  balsamhydda: {
+    ...BEAR_BUILDINGS.ortstuga,
+    hp: 263,
+    heals: { ...BEAR_BUILDINGS.ortstuga.heals!, hpPerSecond: 2 },
+  },
   /** Trades. */
   bytestalt: { ...BEAR_BUILDINGS.bytesbod, hp: 263 },
 };
