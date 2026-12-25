@@ -370,7 +370,7 @@ test.describe('the upgrade Stentorn', () => {
     const stone = (await commandPanel(page)).buttons.find((b) => b.label === 'Stentorn');
     expect([stone?.cost, stone?.info]).toEqual([
       '100 mat, 150 trä',
-      '+60 % liv, +3 skada, +1 räckvidd',
+      '+60 % liv, +4 skada, +1 räckvidd',
     ]);
     await order(page, 'Stentorn');
     const paid = stock(await getState(page));
@@ -395,11 +395,11 @@ test.describe('the upgrade Stentorn', () => {
       .poll(() => sprite(page, tower!.id))
       .toEqual({ frame: 'stone_complete', texture: 'building-bear_tower-player-0' });
 
-    // Now it reaches the Samlare, and each arrow takes 12.
+    // Now it reaches the Samlare, and each arrow takes 14.
     await advance(page, 2 * SECOND);
     const lost = UNIT_DEFS.samlare.hp - (await lifeOf());
     expect(lost).toBeGreaterThan(0);
-    expect(lost % (12 - UNIT_DEFS.samlare.armor)).toBe(0);
+    expect(lost % (14 - UNIT_DEFS.samlare.armor)).toBe(0);
 
     await lookAt(page, tower!.x + 0.5, tower!.y + 0.5);
     const at = await tileToScreen(page, tower!.x + 0.5, tower!.y + 0.5);
@@ -407,7 +407,7 @@ test.describe('the upgrade Stentorn', () => {
     expect(await getSelection(page)).toEqual([tower!.id]);
     await expect
       .poll(() => hud(page))
-      .toMatchObject({ title: 'Vakttorn', detail: 'Liv 800/800 · Skada 12 · Räckvidd 7' });
+      .toMatchObject({ title: 'Vakttorn', detail: 'Liv 800/800 · Skada 14 · Räckvidd 7' });
     expect(errors).toEqual([]);
   });
 });

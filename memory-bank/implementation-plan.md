@@ -770,6 +770,7 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | F2 (genomförd 2026-12-24) | Försvarsfasen, del 2: byggnaderna Örtstuga (110 trä, 350 liv, 2×2, 25 s, fliken Försvar; läker egna enheter inom 4 rutor med 2 liv per sekund) och Bytesbod (100 trä, 350 liv, 2×2, 25 s, fliken Ekonomi; byter 100 trä mot 50 mat och 100 mat mot 50 trä) | Ja | Ett arbetspass |
 | R1a (genomförd 2026-12-24) | Tigrarna går att spela: enheter och byggnader som data med de godkända namnen, två nya figurer (Strövare, Gnistkastare), tretton byggnader i tigrarnas färger, val av klan och motståndare på startskärmen | Ja | Ett arbetspass |
 | R1b (genomförd 2026-12-24) | Balansen mellan tigrar och björnar: två datorspelare på Medel, en av varje ras, ska vinna mellan 40 och 60 % var över tolv frön på varje bana. Ett värde ändrat: Gnistkastaren 50 liv (45) | Ja | Ett arbetspass |
+| S1 (genomförd 2026-12-25) | Björnarnas försvar, första delen av "Rasernas styrkor" nedan: Vakttornet gör 10 i skada (9) och 14 som Stentorn (12); Örtstugan läker 3 liv/s (2). Tigrarnas torn och hydda behåller de gamla värdena. Balansen mäts om | Ja | Ett arbetspass |
 | R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
 | R4 | Aporna, billiga och många, med slungor | Ja | Som R3 |
@@ -871,18 +872,18 @@ sig. Fyra andra ändringar prövades och förkastades, se `progress.md`.
 Det viktigaste fyndet är hur känslig balansen är: 5 liv till för
 Glödklon ger 78 % i stället för 44.
 
-### Rasernas styrkor (förslag, inte godkänt)
+### Rasernas styrkor (godkänt 2026-12-25)
 
 Användaren skrev 2026-12-24, under fas R1b: "Olika raser bör ha olika
 styrkor. En ras kan vara bättre på att skaffa förnödenheter, en är
-bättre på försvar etc". I dag skiljer sig björnar och tigrar bara i
-strid och i byggnadernas liv. Förslaget är att varje ras är bäst på en
-sak och sämst på en annan, uttryckt i värden i `src/data/`:
+bättre på försvar etc". Förslaget nedan godkändes 2026-12-25 med "Ja på
+allt", med värdena och ordningen. Varje ras är bäst på en sak och sämst
+på en annan, uttryckt i värden i `src/data/`:
 
 | Ras | Bäst på | Sämst på | Finns redan | Läggs till |
 |---|---|---|---|---|
-| Björnar (Järnramarna) | Försvar | Fart | Mest liv, rustning, byggnader med fullt liv | Vakttornet gör 10 i skada (8) och Stentornet 14 (12); Örtstugan läker 3 liv/s (2) |
-| Tigrar (Glödklorna) | Anfall | Försvar | Snabbast, hårdast slag; byggnader med 75 % liv | Bakhåll (fas R2). Bambutornet behåller 8 i skada och Balsamhyddan 2 liv/s |
+| Björnar (Järnramarna) | Försvar | Fart | Mest liv, rustning, byggnader med fullt liv | Vakttornet gör 10 i skada (9) och Stentornet 14 (12); Örtstugan läker 3 liv/s (2). *Byggt i fas S1* |
+| Tigrar (Glödklorna) | Anfall | Försvar | Snabbast, hårdast slag; byggnader med 75 % liv | Bakhåll (fas R2). Bambutornet behåller 9 i skada (12 i sten) och Balsamhyddan 2 liv/s. *Tornet och hyddan gjorda i fas S1* |
 | Apor (Lianbrödraskapet) | Förnödenheter | Närstrid | Inte byggd | Arbetaren samlar 1,25 per sekund (1,0) och bär 12 (10); byggnader byggs 25 % fortare; enheter 20 % billigare med mindre liv; slungor |
 | Vargar (Månflocken) | Räder och rörlighet | Byggnader | Inte byggd | Flockbonus nära varandra; snabbaste soldaterna; byggnader med 60 % liv |
 
@@ -890,10 +891,28 @@ Värdena är startvärden. Målet för balansen är detsamma (40–60 % mellan
 varje par av raser på varje bana), och fas R1b visade att varje sådan
 ändring måste mätas om.
 
-**Föreslagen ordning:** en liten fas för björnarnas försvar (tornens
+**Rättelse:** i förslaget som användaren godkände stod Vakttornets
+dåvarande skada som 8. Den var 9 (och 12 som Stentorn). Målvärdena 10
+och 14 är de godkända och är de som är byggda; Bambutornet har kvar 9
+och 12.
+
+**Godkänd ordning:** en liten fas för björnarnas försvar (S1, tornens
 skada och Örtstugans läkning, med ny mätning), därefter R2 (tigrarnas
-bakhåll), sedan aporna före vargarna, eftersom aporna är rasen som är
-bäst på förnödenheter.
+bakhåll), sedan aporna (R4) före vargarna (R3), eftersom aporna är
+rasen som är bäst på förnödenheter.
+
+**Utfall i fas S1 (2026-12-25).** Vakttornet gör 10 i skada och 14 som
+Stentorn, Örtstugan läker 3 liv per sekund; Bambutornet gör 9 och 12
+och Balsamhyddan läker 2. Uppgraderingen Stentorn ger därför björnarnas
+torn 4 i skada och tigrarnas 3, och knappen i Smedjan respektive
+Glödhärden säger det. Balansen är mätt om med samma mått som i fas R1b
+(24 frön, båda sidor, 48 matcher per bana): tigrarna vinner 46 % på
+Bärnstensdjungeln, 44 % på Dimsjöarna, 50 % på Granheden och 42 % på
+Vindstäppen, 45 % av alla 192 (48 % före fasen). Det är inom målet på
+alla fyra banor över 48 matcher, men **inte i varje halva av fröna**:
+på frö 1–12 vinner tigrarna 38 % på Dimsjöarna och 33 % på Vindstäppen.
+Inget av tigrarnas värden är ändrat; två ändringar prövades och gav
+inget bättre. Hela avstämningen står i `progress.md`.
 
 ### Hur det hänger ihop med multiplayer
 
@@ -904,7 +923,11 @@ förslaget är B1, R0 och R1 före M3.
 ### Öppet
 
 - Om förslaget "Rasernas styrkor" ovan godkänns, med vilka värden och i
-  vilken ordning. *Väntar på användarens svar.*
+  vilken ordning. *Besvarat 2026-12-25: "Ja på allt". Första delen är
+  byggd i fas S1.*
+- Om tigrarna ska få något tillbaka för björnarnas starkare torn redan
+  nu, eller om det får vänta på bakhållet i fas R2, som stärker
+  tigrarna. *Inte besvarat. Fas S1 ändrade inget av tigrarnas värden.*
 - Om tigrarnas byggnader ska vara björnarnas former i tigrarnas färger
   och med tigrarnas sigill (litet arbete), eller egna former (stort).
   *Tolkat 2026-12-24 som det första, se överst. Bekräftat samma dag

@@ -3,7 +3,7 @@ import { AI_LEVELS, DIFFICULTIES } from '../../data/ai';
 import { BUILDING_DEFS, CONSTRUCTION_CONFIG, type BuildingType } from '../../data/buildings';
 import { SIM_CONFIG } from '../../data/sim';
 import { UNIT_DEFS } from '../../data/units';
-import { isBuildingUpgrade, UPGRADE_DEFS, UPGRADE_TYPES } from '../../data/upgrades';
+import { fortifyBonus, isBuildingUpgrade, UPGRADE_DEFS, UPGRADE_TYPES } from '../../data/upgrades';
 import { checksum } from '../checksum';
 import { applyCommand } from '../commands';
 import { createBuilding, createUnit } from '../entities';
@@ -69,13 +69,33 @@ describe('the data', () => {
     expect(buildingMaxHp({ ...noUpgrades(), stoneWalls: 1 }, 'port')).toBe(800);
   });
 
-  it('Stentorn: 100 food and 150 wood, 50 s; a watchtower of 800 life that takes 12 at 7 tiles', () => {
+  it('Stentorn: 100 food and 150 wood, 50 s; a watchtower of 800 life that takes 14 at 7 tiles', () => {
     expect(STONE_TOWERS.buildings).toEqual(['vakttorn', 'bambutorn']);
     expect(STONE_TOWERS.levels[0]!.cost).toEqual({ food: 100, wood: 150 });
     expect(STONE_TOWERS.levels[0]!.time).toBe(50);
     const levels = { ...noUpgrades(), stoneTowers: 1 };
     expect(buildingMaxHp(levels, 'vakttorn')).toBe(800);
-    expect(attackOf(levels, 'vakttorn')).toEqual({ ...TOWER.attack!, damage: 12, range: 7 });
+    // The bears' tower takes 10 a shot (9 before phase S1) and gains 4 in
+    // stone; the tigers' takes 9 and gains 3.
+    expect(TOWER.attack!.damage).toBe(10);
+    expect(attackOf(levels, 'vakttorn')).toEqual({ ...TOWER.attack!, damage: 14, range: 7 });
+    expect(attackOf(levels, 'bambutorn')).toEqual({
+      ...BUILDING_DEFS.bambutorn.attack!,
+      damage: 12,
+      range: 7,
+    });
+    expect(fortifyBonus(STONE_TOWERS.levels[0]!, 'vakttorn')).toEqual({
+      hpFactor: 1.6,
+      armor: 0,
+      damage: 4,
+      range: 1,
+    });
+    expect(fortifyBonus(STONE_TOWERS.levels[0]!, 'bambutorn')).toEqual({
+      hpFactor: 1.6,
+      armor: 0,
+      damage: 3,
+      range: 1,
+    });
     // It still sees further than it shoots, so it never shoots at what it cannot see.
     expect(TOWER.sight).toBeGreaterThan(attackOf(levels, 'vakttorn')!.range);
   });
@@ -332,7 +352,7 @@ describe('working out Stentorn', () => {
     expect(shootingTarget(state, tower)).toBeUndefined();
   });
 
-  it('takes 12 with each shot, less the armour of what it hits', () => {
+  it('takes 14 with each shot, less the armour of what it hits', () => {
     const lost = (stone: boolean) => {
       const { state } = setup();
       createBuilding(state, 'vakttorn', 0, 14, 14);
@@ -344,7 +364,7 @@ describe('working out Stentorn', () => {
       return (UNIT_DEFS.ramkrigare.hp - enemy.hp) / hits.length;
     };
     expect(lost(false)).toBe(TOWER.attack!.damage - UNIT_DEFS.ramkrigare.armor);
-    expect(lost(true)).toBe(12 - UNIT_DEFS.ramkrigare.armor);
+    expect(lost(true)).toBe(14 - UNIT_DEFS.ramkrigare.armor);
   });
 
   it('does not change how often a tower shoots', () => {

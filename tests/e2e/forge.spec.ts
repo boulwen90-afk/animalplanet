@@ -125,7 +125,7 @@ test.describe('the smithy', () => {
       ['Rustning I', '75 mat, 75 trä', '+1 rustning, alla'],
       ['Verktyg I', '100 mat, 50 trä', '+20 % fart, Samlare'],
       ['Stenmur', '150 mat, 200 trä', '+100 % liv, +2 rustning'],
-      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +3 skada, +1 räckvidd'],
+      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +4 skada, +1 räckvidd'],
     ]);
     expect(panel.tabs).toEqual([]);
     expect(panel.queue).toEqual([]);

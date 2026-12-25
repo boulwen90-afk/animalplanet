@@ -590,6 +590,13 @@ motsvarande längre tid.
   - `fortification(levels, type)` summerar vad sidans nivåer ger en
     byggnadstyp (`hpFactor`, `armor`, `damage`, `range`, `look`); utan
     uppgradering är det 1, 0, 0, 0 och inget utseende.
+  - **En nivå kan ge en byggnadstyp något annat (fas S1).**
+    `FortifyLevel.for` namnger, per byggnadstyp, de värden som avviker,
+    och `fortifyBonus(level, type)` i `src/data/upgrades.ts` ger det
+    som gäller för typen. Stentorn har `damage: 3` och `for: { vakttorn:
+    { damage: 4 } }`: björnarnas torn får 4, tigrarnas 3. Både
+    `fortification` och Smedjans knapptext går genom `fortifyBonus`, så
+    spelet och texten kan inte gå isär.
   - **Skada, räckvidd och rustning räknas ut vid användningen**, som för
     enheter: `buildingAttack(state, building)` används av
     `shootingTarget`, `shootFromBuildings` och datorspelarens bedömning
@@ -640,7 +647,8 @@ motsvarande längre tid.
 ### Byggnader som läker (`systems/healing.ts`, fas F2)
 
 - En byggnad läker om den har `heals` i `BUILDING_DEFS`: `hpPerSecond`
-  och `range`. Bara Örtstugan har det (2 och 4).
+  och `range`. Örtstugan har det (3 och 4 sedan fas S1, 2 och 4 före)
+  och tigrarnas Balsamhydda (2 och 4).
 - `healUnits` körs efter `resolveSurrenders` och före `moveUnits`, så
   en enhet som just har besegrats har redan kapitulerat och får inget.
   För varje enhet frågas `healingOf`: det högsta `hpPerSecond` bland
@@ -2788,6 +2796,10 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | R1a | Klanvalet laddar om sidan, som valet av bana | Start, bilder och datorspelare byggs kring matchens raser. Samma väg som redan finns och är prövad |
 | R1a | Två knappar som bläddrar, inte en rad knappar per klan | Samma mönster som banan. Fyra klaner ska få plats på en telefon utan ny layout |
 | R1b | Balansen ställs in med ett enda värde (Gnistkastarens liv 45 → 50), inte med Glödklons | Glödklons liv, skada och slagtakt ligger intill trösklar: 5 liv till (ett slag mer att tåla från en Ramkrigare) ger 78 % vinst i stället för 44, och 5 % tätare slag 59 %. Gnistkastarens liv flyttar bara tröskeln mot Ramkastarens kast (sju i stället för sex) och ger 48 % |
+| S1 | Tigrarnas torn och hydda skriver ut sina egna värden (`attack.damage: 9`, `heals.hpPerSecond: 2`) ovanpå kopian av björnarnas | Samma mönster som för tigrarnas enheter: skillnaden syns i datan, och en ändring av björnarnas torn följer inte med av misstag |
+| S1 | Stentornets skada skiljs per byggnadstyp med `FortifyLevel.for`, inte med en egen uppgradering för tigrarna | Uppgraderingen, priset, kön och knappen är desamma för båda raserna (godkänt i fas R1a). Bara ett värde skiljer, och det står på ett ställe i datan |
+| S1 | Smedjans knapp visar vad uppgraderingen ger den ras som har byggnaden (`raceWithBuilding`), och namnger rasens egna enheter | Björnar ska se "+4 skada" och tigrar "+3 skada". Tidigare stod "Samlare" på Verktyg också i tigrarnas Glödhärd, fast uppgraderingen gäller Strövare: det är rättat med samma kod |
+| S1 | Inget av tigrarnas stridsvärden ändras för att väga upp björnarnas starkare torn | Balansen ligger kvar inom målet över 48 matcher per bana, de två ändringar som prövades gav inget bättre, och fas R2 (bakhåll) stärker tigrarna och kräver ändå en ny mätning |
 | R1b | Balansen mäts med skript utanför repot, inte med ett test i sviten | 192 hela matcher tar tio minuter på fyra kärnor. Värdet och trösklarna det vilar på hålls av enhetstester i `tigers.test.ts`; själva mätningen står i `progress.md` |
 | R1a | Ett långt namn på en kommandoknapp ritas mindre (som sämst 75 %), som beskrivningsraden redan gjorde | "Bygg Djungelgömma" är 151 px brett och knappen har rum för 135 på en dator och 120 på den minsta telefonen. Björnarnas namn fick plats, så raden hade ingen sådan regel |
 | R1a | Djuret står i en rubrik över knappen ("Din klan: tigrar"), klanens namn på knappen | "Glödklorna" säger inte att det är tigrar. Båda på knappen fick inte plats på en telefon; rubriken är samma mönster som banans ("Bana: skog och sjöar") |

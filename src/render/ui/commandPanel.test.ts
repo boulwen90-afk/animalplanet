@@ -248,6 +248,19 @@ describe('describeCommandPanel', () => {
     }
   });
 
+  it('shows what the upgrades give the tigers at their Glödhärd: their own worker, and 3 more for the tower', () => {
+    const state = openState(14, 14);
+    const forge = createBuilding(state, 'glodhard', 0, 6, 6);
+    const info = describeCommandPanel(state.entities, new Set([forge.id]), 0)!;
+    expect(info.buttons.map((b) => [b.label, b.cost, b.info])).toEqual([
+      ['Vapen I', '100 mat, 50 trä', '+2 skada, soldater'],
+      ['Rustning I', '75 mat, 75 trä', '+1 rustning, alla'],
+      ['Verktyg I', '100 mat, 50 trä', '+20 % fart, Strövare'],
+      ['Stenmur', '150 mat, 200 trä', '+100 % liv, +2 rustning'],
+      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +3 skada, +1 räckvidd'],
+    ]);
+  });
+
   it('shows a button for each upgrade for the selected Smedja: the next level, its price and what it gives', () => {
     const state = openState(14, 14);
     const forge = createBuilding(state, 'smedja', 0, 6, 6);
@@ -282,7 +295,7 @@ describe('describeCommandPanel', () => {
           action: { kind: 'research', upgrade: 'stoneTowers' },
           label: 'Stentorn',
           cost: '100 mat, 150 trä',
-          info: '+60 % liv, +3 skada, +1 räckvidd',
+          info: '+60 % liv, +4 skada, +1 räckvidd',
         },
       ],
       queue: [],
@@ -307,7 +320,7 @@ describe('describeCommandPanel', () => {
       ['Rustning I', '', 'Pågår', true],
       ['Verktyg I', '100 mat, 50 trä', '+20 % fart, Samlare', undefined],
       ['Stenmur', '150 mat, 200 trä', '+100 % liv, +2 rustning', undefined],
-      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +3 skada, +1 räckvidd', undefined],
+      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +4 skada, +1 räckvidd', undefined],
     ]);
   });
 
@@ -339,7 +352,7 @@ describe('describeCommandPanel', () => {
       ['Verktyg II', '', 'Fullt utvecklad', true],
       // An upgrade with a single level goes by its name alone.
       ['Stenmur', '150 mat, 200 trä', '+100 % liv, +2 rustning', undefined],
-      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +3 skada, +1 räckvidd', undefined],
+      ['Stentorn', '100 mat, 150 trä', '+60 % liv, +4 skada, +1 räckvidd', undefined],
     ]);
     expect(panel({ stoneWalls: 1 })[3]).toEqual(['Stenmur', '', 'Fullt utvecklad', true]);
   });

@@ -194,7 +194,7 @@ describe('describeSelection for a building that shoots', () => {
     const tower = createBuilding(state, 'vakttorn', 0, 5, 5);
     expect(describeSelection(state.entities, new Set([tower.id]), 0)).toEqual({
       title: 'Vakttorn',
-      detail: 'Liv 500/500 · Skada 9 · Räckvidd 6',
+      detail: 'Liv 500/500 · Skada 10 · Räckvidd 6',
     });
   });
 
@@ -215,13 +215,32 @@ describe('describeSelection for a building that shoots', () => {
     const levels = state.players.map((side) => side.upgrades);
     expect(describeSelection(state.entities, new Set([tower.id]), 0, levels)).toEqual({
       title: 'Vakttorn',
-      detail: 'Liv 800/800 · Skada 12 · Räckvidd 7',
+      detail: 'Liv 800/800 · Skada 14 · Räckvidd 7',
     });
     // The other side's towers are as they were.
     const theirs = createBuilding(state, 'vakttorn', 1, 9, 9);
     expect(describeSelection(state.entities, new Set([theirs.id]), 1, levels)?.detail).toBe(
-      'Liv 500/500 · Skada 9 · Räckvidd 6',
+      'Liv 500/500 · Skada 10 · Räckvidd 6',
     );
+  });
+
+  it('shows the tigers` tower and hut with their own, lesser values', () => {
+    const state = openState(12, 12);
+    const tower = createBuilding(state, 'bambutorn', 0, 5, 5);
+    const hut = createBuilding(state, 'balsamhydda', 0, 8, 8);
+    const detail = (id: number) =>
+      describeSelection(
+        state.entities,
+        new Set([id]),
+        0,
+        state.players.map((side) => side.upgrades),
+      )?.detail;
+    expect(detail(tower.id)).toBe('Liv 375/375 · Skada 9 · Räckvidd 6');
+    expect(detail(hut.id)).toBe('Liv 263/263 · Läker 2 liv/s · Räckvidd 4');
+    // One built once the side has Stentorn.
+    state.players[0]!.upgrades.stoneTowers = 1;
+    const stone = createBuilding(state, 'bambutorn', 0, 2, 2);
+    expect(detail(stone.id)).toBe('Liv 600/600 · Skada 12 · Räckvidd 7');
   });
 
   it('shows the armour of a stone wall and a stone gate, and none for those of wood', () => {
@@ -246,7 +265,7 @@ describe('describeSelection for a building that shoots', () => {
     const hut = createBuilding(state, 'ortstuga', 0, 5, 5);
     expect(describeSelection(state.entities, new Set([hut.id]), 0)).toEqual({
       title: 'Örtstuga',
-      detail: 'Liv 350/350 · Läker 2 liv/s · Räckvidd 4',
+      detail: 'Liv 350/350 · Läker 3 liv/s · Räckvidd 4',
     });
     hut.complete = false;
     hut.hp = 35;

@@ -211,7 +211,7 @@ test.describe('the watchtower', () => {
     expect(await getSelection(page)).toEqual([tower.id]);
     await expect
       .poll(() => page.evaluate(() => window.__TEST__!.getHud()))
-      .toMatchObject({ title: 'Vakttorn', detail: 'Liv 500/500 · Skada 9 · Räckvidd 6' });
+      .toMatchObject({ title: 'Vakttorn', detail: 'Liv 500/500 · Skada 10 · Räckvidd 6' });
     await expect
       .poll(() => page.evaluate(() => window.__TEST__!.getRangeRings()))
       .toEqual([tower.id]);

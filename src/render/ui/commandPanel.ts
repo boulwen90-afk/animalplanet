@@ -9,7 +9,9 @@ import { RESOURCE_TYPES, type Cost, type ResourceType } from '../../data/resourc
 import { STRINGS } from '../../data/strings';
 import { UNIT_DEFS, type UnitType } from '../../data/units';
 import { SIM_CONFIG } from '../../data/sim';
+import { raceWithBuilding, RACES } from '../../data/races';
 import {
+  fortifyBonus,
   isBuildingUpgradeType,
   UPGRADE_DEFS,
   type UpgradeStep,
@@ -191,20 +193,34 @@ export function upgradeLabel(upgrade: UpgradeType, level: number): string {
   return UPGRADE_DEFS[upgrade].levels.length > 1 ? STRINGS.hud.upgradeLevel(name, level) : name;
 }
 
-/** What the level of an upgrade after `reached` gives, in a few words; empty when there is none. */
-function upgradeInfo(upgrade: UpgradeType, reached: number): string {
+/**
+ * What the level of an upgrade after `reached` gives, in a few words; empty
+ * when there is none. An upgrade for buildings may give the races' buildings
+ * different things: what is told is what it gives the race that has the
+ * building the upgrade is worked out in.
+ */
+function upgradeInfo(upgrade: UpgradeType, reached: number, forge: BuildingType): string {
+  const race = raceWithBuilding(forge);
   if (!isBuildingUpgradeType(upgrade)) {
+    const units = UPGRADE_DEFS[upgrade].units;
     const level = UPGRADE_DEFS[upgrade].levels[reached];
-    return level ? STRINGS.upgradeInfo[upgrade](level.bonus) : '';
+    // The units it holds for are named as the race's own: Samlare or Strövare.
+    const names = units
+      .filter((type) => !race || RACES[race].units.includes(type))
+      .map((type) => STRINGS.units[type]);
+    return level ? STRINGS.upgradeInfo[upgrade](level.bonus, names.join(', ')) : '';
   }
-  const level = UPGRADE_DEFS[upgrade].levels[reached];
+  const def = UPGRADE_DEFS[upgrade];
+  const level = def.levels[reached];
   if (!level) return '';
+  const own = race ? def.buildings.find((type) => RACES[race].buildings.includes(type)) : undefined;
+  const bonus = own ? fortifyBonus(level, own) : level;
   const parts: string[] = [];
-  const life = Math.round((level.hpFactor - 1) * 100);
+  const life = Math.round((bonus.hpFactor - 1) * 100);
   if (life > 0) parts.push(STRINGS.fortifyInfo.life(life));
-  if (level.armor > 0) parts.push(STRINGS.fortifyInfo.armor(level.armor));
-  if (level.damage > 0) parts.push(STRINGS.fortifyInfo.damage(level.damage));
-  if (level.range > 0) parts.push(STRINGS.fortifyInfo.range(level.range));
+  if (bonus.armor > 0) parts.push(STRINGS.fortifyInfo.armor(bonus.armor));
+  if (bonus.damage > 0) parts.push(STRINGS.fortifyInfo.damage(bonus.damage));
+  if (bonus.range > 0) parts.push(STRINGS.fortifyInfo.range(bonus.range));
   return parts.join(', ');
 }
 
@@ -243,7 +259,12 @@ function researchPanel(
     if (ordered.has(upgrade)) {
       return { action, label, cost: '', info: STRINGS.hud.upgradeInProgress, disabled: true };
     }
-    return { action, label, cost: formatCost(next.cost), info: upgradeInfo(upgrade, reached) };
+    return {
+      action,
+      label,
+      cost: formatCost(next.cost),
+      info: upgradeInfo(upgrade, reached, building.type),
+    };
   });
   const [current] = building.research;
   const level = current ? UPGRADE_DEFS[current].levels[levels[current]] : undefined;

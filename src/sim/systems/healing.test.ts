@@ -38,15 +38,16 @@ describe('the data', () => {
       buildTime: 25,
       walkable: false,
     });
-    expect(HUT.heals).toEqual({ hpPerSecond: 2, range: 4 });
+    // The bears are the race that is best at defence: 3 a second since phase S1, 2 before.
+    expect(HUT.heals).toEqual({ hpPerSecond: 3, range: 4 });
     expect(UNIT_DEFS.samlare.builds).toContain('ortstuga');
     expect(RACES.bear.buildings).toContain('ortstuga');
   });
 
-  it('no other building heals, but the Balsamhydda of the tigers, which heals the same', () => {
+  it('no other building heals, but the Balsamhydda of the tigers, which heals 2 a second as far', () => {
     const healing = Object.entries(BUILDING_DEFS).filter(([, def]) => def.heals);
     expect(healing.map(([type]) => type)).toEqual(['ortstuga', 'balsamhydda']);
-    expect(BUILDING_DEFS.balsamhydda.heals).toEqual(BUILDING_DEFS.ortstuga.heals);
+    expect(BUILDING_DEFS.balsamhydda.heals).toEqual({ hpPerSecond: 2, range: 4 });
   });
 });
 
@@ -77,14 +78,24 @@ describe('pointsThisStep', () => {
 });
 
 describe('healing at the Örtstuga', () => {
-  it('gives a hurt unit near it 2 life a second', () => {
+  it('gives a hurt unit near it 3 life a second', () => {
     const { state } = setup();
     const soldier = hurt(state, 13, 11, 40);
+    expect(healingOf(state.entities, soldier)).toBe(3);
+    advance(state, 10 * SECOND);
+    expect(soldier.hp).toBe(70);
+    advance(state, 5 * SECOND);
+    expect(soldier.hp).toBe(85);
+  });
+
+  it('the Balsamhydda of the tigers gives 2 life a second', () => {
+    const state = openState(30, 30);
+    createBuilding(state, 'balsamhydda', 0, 10, 10);
+    const soldier = createUnit(state, 'glodklo', 0, 13, 11);
+    soldier.hp = 20;
     expect(healingOf(state.entities, soldier)).toBe(2);
     advance(state, 10 * SECOND);
-    expect(soldier.hp).toBe(60);
-    advance(state, 5 * SECOND);
-    expect(soldier.hp).toBe(70);
+    expect(soldier.hp).toBe(40);
   });
 
   it('stops when the unit is whole, and does nothing for one that is', () => {
@@ -108,17 +119,17 @@ describe('healing at the Örtstuga', () => {
     edge.y = 15;
     expect(Math.hypot(near.x - 11, near.y - 11)).toBeLessThan(4);
     expect(Math.hypot(far.x - 11, far.y - 11)).toBeGreaterThan(4);
-    expect(healingOf(state.entities, near)).toBe(2);
+    expect(healingOf(state.entities, near)).toBe(3);
     // Exactly 4 tiles away is within reach.
-    expect(healingOf(state.entities, edge)).toBe(2);
+    expect(healingOf(state.entities, edge)).toBe(3);
     expect(healingOf(state.entities, far)).toBe(0);
     healUnits(state);
     for (let i = 0; i < 5 * SECOND; i++) {
       healUnits(state);
       state.tick++;
     }
-    expect(near.hp).toBe(60);
-    expect(edge.hp).toBe(60);
+    expect(near.hp).toBe(65);
+    expect(edge.hp).toBe(65);
     expect(far.hp).toBe(50);
   });
 
@@ -129,8 +140,8 @@ describe('healing at the Örtstuga', () => {
     worker.hp = 10;
     thrower.hp = 10;
     advance(state, 5 * SECOND);
-    expect(worker.hp).toBe(20);
-    expect(thrower.hp).toBe(20);
+    expect(worker.hp).toBe(25);
+    expect(thrower.hp).toBe(25);
   });
 
   it('does not heal the other side`s units', () => {
@@ -168,16 +179,16 @@ describe('healing at the Örtstuga', () => {
     const hut = state.entities.find((e) => e.kind === 'building' && e.type === 'ortstuga')!;
     expect(hut.kind === 'building' && hut.complete).toBe(true);
     expect(soldier.hp).toBeGreaterThan(40);
-    expect(soldier.hp).toBeLessThanOrEqual(52);
+    expect(soldier.hp).toBeLessThanOrEqual(58);
   });
 
   it('two huts do not heal faster than one', () => {
     const { state } = setup();
     createBuilding(state, 'ortstuga', 0, 14, 10);
     const soldier = hurt(state, 13, 12, 40);
-    expect(healingOf(state.entities, soldier)).toBe(2);
+    expect(healingOf(state.entities, soldier)).toBe(3);
     advance(state, 10 * SECOND);
-    expect(soldier.hp).toBe(60);
+    expect(soldier.hp).toBe(70);
   });
 
   it('does not bring back a unit that has given up and is on its way to a cave', () => {
@@ -228,7 +239,7 @@ describe('healing at the Örtstuga', () => {
     };
     const alone = fight(false);
     const healed = fight(true);
-    // A soldier takes 9 at a strike; 2 a second back makes the 100 life last clearly longer.
+    // A soldier takes 9 at a strike; 3 a second back makes the 100 life last clearly longer.
     expect(healed).toBeGreaterThan(alone * 1.2);
   });
 

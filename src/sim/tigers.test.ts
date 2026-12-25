@@ -148,21 +148,33 @@ describe('the buildings of the tigers', () => {
   });
 
   it.each(COUNTERPARTS)(
-    '%s: three quarters of the life of the %s, and the same in all else',
+    '%s: three quarters of the life of the %s, and the same in all else but how well it defends',
     (tiger, bear) => {
       const mine = BUILDING_DEFS[tiger];
       const theirs = BUILDING_DEFS[bear];
       expect(mine.hp).toBe(Math.round(theirs.hp * 0.75));
-      // What it trains and replaces are the tigers' own; the rest is the same.
-      expect({ ...mine, hp: 0, trains: [], replaces: undefined }).toEqual({
-        ...theirs,
+      // What it trains and replaces are the tigers' own. How hard a tower
+      // shoots and how fast a hut heals are told apart below: the bears are
+      // the better at defence. The rest is the same.
+      const rest = (def: typeof mine) => ({
+        ...def,
         hp: 0,
         trains: [],
         replaces: undefined,
+        attack: def.attack && { ...def.attack, damage: 0 },
+        heals: def.heals && { ...def.heals, hpPerSecond: 0 },
       });
+      expect(rest(mine)).toEqual(rest(theirs));
       expect(mine.trains).toHaveLength(theirs.trains.length);
     },
   );
+
+  it('defend less well than the bears`: the tower takes 9 a shot to their 10, the hut heals 2 a second to their 3', () => {
+    expect(BUILDING_DEFS.bambutorn.attack!.damage).toBe(9);
+    expect(BUILDING_DEFS.vakttorn.attack!.damage).toBe(10);
+    expect(BUILDING_DEFS.balsamhydda.heals!.hpPerSecond).toBe(2);
+    expect(BUILDING_DEFS.ortstuga.heals!.hpPerSecond).toBe(3);
+  });
 
   it('have names and descriptions of their own, and so have the units', () => {
     const names = new Set<string>();
@@ -222,7 +234,9 @@ describe('the upgrades', () => {
     // The tower's life is three quarters of the bears' stone tower's.
     expect(buildingMaxHp(stone, 'bambutorn')).toBe(600);
     expect(buildingMaxHp(stone, 'bambutorn')).toBe(0.75 * buildingMaxHp(stone, 'vakttorn'));
-    expect(attackOf(stone, 'bambutorn')).toEqual(attackOf(stone, 'vakttorn'));
+    // In stone it reaches as far as the bears' and takes 12 a shot to their 14.
+    expect(attackOf(stone, 'bambutorn')).toEqual({ ...attackOf(stone, 'vakttorn')!, damage: 12 });
+    expect(attackOf(stone, 'vakttorn')!.damage).toBe(14);
   });
 });
 

@@ -120,8 +120,8 @@ export const STRINGS = {
   upgradeInfo: {
     weapons: (bonus: number) => `+${bonus} skada, soldater`,
     armor: (bonus: number) => `+${bonus} rustning, alla`,
-    gathering: (bonus: number) => `+${Math.round(bonus * 100)} % fart, Samlare`,
-  } satisfies Record<UnitUpgradeType, (bonus: number) => string>,
+    gathering: (bonus: number, worker: string) => `+${Math.round(bonus * 100)} % fart, ${worker}`,
+  } satisfies Record<UnitUpgradeType, (bonus: number, units: string) => string>,
   /**
    * What a level of an upgrade for buildings gives, a part at a time; the
    * parts that give something are put after one another.
