@@ -1,4 +1,5 @@
 import { START_CONFIG, type StartDef } from './setup';
+import type { Terrain } from './terrain';
 import type { BuildingType, UnitType } from './types';
 
 /**
@@ -15,6 +16,29 @@ export type RaceName = (typeof RACE_NAMES)[number];
 /** The race a side has when nothing else is said. */
 export const DEFAULT_RACE: RaceName = 'bear';
 
+/**
+ * Ambush: the units of a race are hard to catch sight of beside a kind of
+ * terrain. The other sides see such a unit only from near by, whatever else
+ * they see of the ground it stands on.
+ */
+export interface AmbushDef {
+  /**
+   * The terrain a unit hides beside: it is hidden while a tile of this kind
+   * is among the eight around the tile it is on.
+   */
+  cover: Terrain;
+  /**
+   * Another side sees a hidden unit only when one of its own units or
+   * buildings is this near it, in tiles, measured as sight is.
+   */
+  seenWithin: number;
+  /**
+   * How long a unit that has struck or thrown stands in plain sight, in
+   * seconds: it cannot fight from hiding.
+   */
+  exposedSeconds: number;
+}
+
 export interface RaceDef {
   /** The unit types of the race. */
   units: readonly UnitType[];
@@ -28,6 +52,8 @@ export interface RaceDef {
    * race's main building: the side that loses it has lost.
    */
   start: StartDef;
+  /** How the units of the race hide, for a race that lies in ambush. */
+  ambush?: AmbushDef;
 }
 
 export const RACES: Record<RaceName, RaceDef> = {
@@ -74,6 +100,9 @@ export const RACES: Record<RaceName, RaceDef> = {
       units: [{ type: 'strovare', count: 3 }],
       resources: { ...START_CONFIG.resources },
     },
+    // The tigers' own: beside forest they are seen only from 3 tiles, and
+    // one that has struck or thrown is in plain sight for 3 seconds.
+    ambush: { cover: 'tree', seenWithin: 3, exposedSeconds: 3 },
   },
 };
 

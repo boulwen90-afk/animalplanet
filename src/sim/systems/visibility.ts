@@ -1,8 +1,11 @@
 import { BUILDING_DEFS, CONSTRUCTION_CONFIG } from '../../data/buildings';
+import type { AmbushDef } from '../../data/races';
+import { SIM_CONFIG } from '../../data/sim';
 import { UNIT_DEFS } from '../../data/units';
 import { buildingCentre, buildingTiles, hasSurrendered, isUnit, unitTile } from '../entities';
 import { inBounds, tileIndex } from '../map/grid';
 import type { MapSize } from '../map/iso';
+import { raceOf } from '../races';
 import {
   EXPLORED,
   UNEXPLORED,
@@ -10,6 +13,7 @@ import {
   type Entity,
   type GameState,
   type PlayerId,
+  type Unit,
 } from '../state';
 
 /**
@@ -50,6 +54,109 @@ export function updateVisibility(state: GameState): void {
       else if (tiles[i] === VISIBLE) tiles[i] = EXPLORED;
     }
   });
+  hideUnits(state);
+}
+
+/** How far an entity sees, in tiles; nothing for a unit that has surrendered. */
+function sightOf(entity: Entity): number {
+  if (isUnit(entity)) return hasSurrendered(entity) ? 0 : UNIT_DEFS[entity.type].sight;
+  return entity.complete ? BUILDING_DEFS[entity.type].sight : CONSTRUCTION_CONFIG.sight;
+}
+
+/**
+ * True if a unit stands beside the terrain its race hides by: a tile of it
+ * is among the eight around the unit's own.
+ */
+export function isInCover(state: GameState, unit: Unit, ambush: AmbushDef): boolean {
+  const { map } = state;
+  const here = unitTile(unit);
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (dx === 0 && dy === 0) continue;
+      const x = here.x + dx;
+      const y = here.y + dy;
+      if (inBounds(x, y, map) && map.terrain[tileIndex(x, y, map)] === ambush.cover) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Works out which units lie in ambush and whom they are hidden from (see
+ * RaceDef.ambush). A unit of such a race is hidden while it stands beside
+ * its cover, has not surrendered and has not struck or thrown of late. It
+ * is then hidden from every other side that has none of its own units or
+ * buildings within `seenWithin` tiles of it, measured as sight is: from the
+ * middle of the looker's tile, or of the building, to the middle of the
+ * unit's tile, and never further than the looker sees.
+ *
+ * This holds for a side played by the computer too, and with the fog of
+ * war off: an ambush is not a matter of knowing the ground.
+ */
+export function hideUnits(state: GameState): void {
+  const { map } = state;
+  // Around what each side has, to as far as it would see a hidden unit; made when asked for.
+  const near = new Map<string, Uint8Array>();
+  const nearOf = (player: PlayerId, within: number): Uint8Array => {
+    const key = `${player}:${within}`;
+    let marks = near.get(key);
+    if (!marks) {
+      marks = new Uint8Array(map.width * map.height);
+      for (const entity of state.entities) {
+        if (entity.owner !== player) continue;
+        const radius = Math.min(sightOf(entity), within);
+        if (radius <= 0) continue;
+        if (isUnit(entity)) {
+          const here = unitTile(entity);
+          reveal(map, marks, here.x + 0.5, here.y + 0.5, radius);
+        } else {
+          const centre = buildingCentre(entity);
+          reveal(map, marks, centre.x, centre.y, radius);
+        }
+      }
+      near.set(key, marks);
+    }
+    return marks;
+  };
+
+  for (const unit of state.entities) {
+    if (!isUnit(unit)) continue;
+    if (unit.exposedTicks > 0) unit.exposedTicks--;
+    const ambush = raceOf(state, unit.owner).ambush;
+    if (
+      !ambush ||
+      unit.exposedTicks > 0 ||
+      hasSurrendered(unit) ||
+      !isInCover(state, unit, ambush)
+    ) {
+      unit.hiddenFrom = 0;
+      continue;
+    }
+    const here = unitTile(unit);
+    const index = tileIndex(here.x, here.y, map);
+    let hidden = 0;
+    for (let player = 0; player < state.players.length; player++) {
+      if (player === unit.owner) continue;
+      if (nearOf(player as PlayerId, ambush.seenWithin)[index] !== 1) hidden |= 1 << player;
+    }
+    unit.hiddenFrom = hidden;
+  }
+}
+
+/**
+ * Brings a unit that has struck or thrown into plain sight for a while, if
+ * its race lies in ambush: it cannot fight from hiding.
+ */
+export function exposeUnit(state: GameState, unit: Unit): void {
+  const ambush = raceOf(state, unit.owner).ambush;
+  if (!ambush) return;
+  unit.exposedTicks = Math.round(ambush.exposedSeconds * SIM_CONFIG.ticksPerSecond);
+  unit.hiddenFrom = 0;
+}
+
+/** True if a unit lies in ambush and a side cannot see it for that. */
+export function isHiddenFrom(unit: Unit, player: PlayerId): boolean {
+  return (unit.hiddenFrom & (1 << player)) !== 0;
 }
 
 /**
@@ -106,10 +213,14 @@ export function isTileExplored(state: GameState, player: PlayerId, x: number, y:
 
 /**
  * True if a side can see an entity right now: its own always, others when
- * they stand on a visible tile (for a building, when any of its tiles is visible).
+ * they stand on a visible tile (for a building, when any of its tiles is
+ * visible). A unit that lies in ambush is seen by nobody it is hidden from,
+ * not even by a side that sees the whole map.
  */
 export function isEntityVisibleTo(state: GameState, player: PlayerId, entity: Entity): boolean {
-  if (entity.owner === player || !state.fogEnabled || state.players[player]?.ai) return true;
+  if (entity.owner === player) return true;
+  if (isUnit(entity) && isHiddenFrom(entity, player)) return false;
+  if (!state.fogEnabled || state.players[player]?.ai) return true;
   if (isUnit(entity)) {
     const tile = unitTile(entity);
     return isTileVisible(state, player, tile.x, tile.y);

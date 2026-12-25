@@ -757,6 +757,7 @@ export class GameScene extends Scene implements HudSource {
       getProjectiles: () => this.projectileView.describe(),
       getRangeRings: () => this.entityView.describeRangeRings(),
       getHealed: () => this.entityView.describeHealed(),
+      getAmbushed: () => this.entityView.describeAmbushed(),
       getPointer: () => ({
         shown: this.pointerShown,
         css: this.game.canvas.style.cursor,

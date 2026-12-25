@@ -186,6 +186,17 @@ export interface Unit {
   carryLoad: LoadKind | null;
   /** Simulation steps until the unit may strike or throw again. */
   attackCooldown: number;
+  /**
+   * Simulation steps left in which a unit of a race that lies in ambush
+   * stands in plain sight after it struck or threw. See RaceDef.ambush.
+   */
+  exposedTicks: number;
+  /**
+   * The sides the unit is hidden from as it lies in ambush, as of the
+   * latest step: bit n is set for side n. 0 for a unit that all can see
+   * who see its tile. See hideUnits.
+   */
+  hiddenFrom: number;
 }
 
 export interface Building {

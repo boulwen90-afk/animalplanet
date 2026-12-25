@@ -18,8 +18,9 @@ import { createGame } from '../game';
 import { tileDistance } from '../map/grid';
 import { resourceAmountAt, resourceAt, takeFromSource } from '../resources';
 import type { Building, GameState, Unit } from '../state';
-import { isEntityVisibleTo, visibilityAt } from '../systems/visibility';
+import { exposeUnit, isEntityVisibleTo, visibilityAt } from '../systems/visibility';
 import { VISIBLE } from '../state';
+import { stateFromRows } from '../testUtils';
 import { advance, tick } from '../tick';
 import { runAi, waveAt } from './ai';
 
@@ -389,6 +390,92 @@ describe('defending the base', () => {
     }
     advance(state, MINUTE);
     expect(hasSurrendered(intruder) || !state.entities.includes(intruder)).toBe(true);
+  });
+
+  it('does not count a tiger that lies in ambush near the base as an intruder, until the tiger shows itself', () => {
+    const state = createGame(1, undefined, undefined, { races: ['tiger', 'bear'] });
+    advance(state, MINUTE);
+    const base = buildingsOf(state, 1, 'storide')[0]!;
+    const centre = buildingCentre(base);
+    base.hp = BUILDING_DEFS.storide.hp / 2;
+    state.players[1]!.resources.wood = 300;
+    const guards = [
+      createUnit(state, 'ramkrigare', 1, base.x - 2, base.y + 1),
+      createUnit(state, 'ramkrigare', 1, base.x - 2, base.y),
+    ];
+    // A tile beside a tree inside the defended area, further from everything
+    // the computer has than its soldiers notice enemies from.
+    const { map } = state;
+    const theirs = state.entities.filter((e) => e.owner === 1);
+    let spot: { x: number; y: number } | undefined;
+    for (let y = 1; y < map.height - 1 && !spot; y++) {
+      for (let x = 1; x < map.width - 1 && !spot; x++) {
+        if (map.terrain[y * map.width + x] !== 'grass') continue;
+        if (map.terrain[y * map.width + x + 1] !== 'tree') continue;
+        if (tileDistance(x + 0.5, y + 0.5, centre.x, centre.y) > AI_CONFIG.defendRadius) continue;
+        const far = theirs.every(
+          (e) => tileDistance(x + 0.5, y + 0.5, e.x, e.y) > UNIT_DEFS.ramkrigare.aggroRadius + 2,
+        );
+        if (far) spot = { x, y };
+      }
+    }
+    expect(spot).toBeDefined();
+    const tiger = createUnit(state, 'strovare', 0, spot!.x, spot!.y);
+    const repairers = () =>
+      state.entities.filter((e) => e.kind === 'unit' && e.owner === 1 && e.task.kind === 'repair');
+
+    // Hidden, it does not keep the computer from mending its base, and nobody goes for it.
+    advance(state, 2 * SECOND);
+    expect(tiger.hiddenFrom).toBe(0b10);
+    expect(repairers()).toHaveLength(AI_CONFIG.repair.workers);
+    for (const guard of guards) expect(guard.task.kind).toBe('idle');
+
+    // A tiger that has struck stands in plain sight: the mending stops and the soldiers go for it.
+    exposeUnit(state, tiger);
+    advance(state, SECOND + 1);
+    expect(repairers()).toHaveLength(0);
+    for (const guard of guards) {
+      expect(guard.task).toMatchObject({ kind: 'attack', targetId: tiger.id });
+    }
+  });
+
+  it('a soldier in a wave goes on to the main building past a tiger that lies in ambush within its reach', () => {
+    const rows = Array.from({ length: 14 }, () => '.'.repeat(40));
+    rows[4] = `${'.'.repeat(20)}T${'.'.repeat(19)}`;
+    const state = stateFromRows(rows);
+    state.players[0]!.race = 'tiger';
+    state.players[1]!.ai = {
+      level: 'medium',
+      attackers: [],
+      waveTicks: [],
+      towersPlaced: 0,
+      woodSurplus: false,
+    };
+    const home = createBuilding(state, 'glodhov', 0, 2, 6);
+    createBuilding(state, 'storide', 1, 35, 6);
+    // A Glödklo beside the tree, 5 tiles from the soldier: within the 6 it
+    // notices enemies from, further off than the 3 it sees a hidden one from.
+    const tiger = createUnit(state, 'glodklo', 0, 20, 5);
+    const soldier = createUnit(state, 'ramkrigare', 1, 25, 5);
+    tiger.task = { kind: 'idle' };
+    state.players[1]!.ai!.attackers.push(soldier.id);
+    // The tiger is kept from turning on the soldier, and the soldier where it stands.
+    const stay = () => {
+      tiger.task = { kind: 'idle' };
+      tiger.path = [];
+      tiger.x = 20.5;
+      tiger.y = 5.5;
+      tiger.exposedTicks = 0;
+    };
+    for (let i = 0; i < SECOND + 1; i++) {
+      stay();
+      tick(state);
+      soldier.x = 25.5;
+      soldier.y = 5.5;
+      soldier.path = [];
+    }
+    expect(tiger.hiddenFrom).toBe(0b10);
+    expect(soldier.task).toMatchObject({ kind: 'attack', targetId: home.id });
   });
 
   it('gets its Krigshall finished even if the builder is lost', () => {

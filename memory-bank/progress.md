@@ -40,13 +40,20 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   på allt": björnar bäst på försvar, tigrar på anfall, apor på
   förnödenheter, vargar på räder. Godkänd ordning: S1, R2, aporna,
   vargarna
-- **Senaste ändring (2026-12-25):** fas S1, björnarnas försvar:
+- **Ändring 2026-12-25:** fas S1, björnarnas försvar:
   Vakttornet gör 10 i skada (9) och 14 som Stentorn (12), Örtstugan
   läker 3 liv per sekund (2). Tigrarnas torn och hydda har kvar de gamla
-  värdena. Tigrarna vinner 42–50 % på de fyra banorna över 48 matcher
-  var (45 % av alla; 48 % före fasen). Se "Efter MVP:n". Om den är
-  mergad står i GitHub
-- **Nästa fas enligt den godkända ordningen:** R2, tigrarnas bakhåll
+  värdena. Tigrarna vann 42–50 % på de fyra banorna över 48 matcher
+  var (45 % av alla; 48 % före fasen). Mergad (pull request 36)
+- **Senaste ändring (2026-12-25):** fas R2, tigrarnas bakhåll: en tiger
+  intill skog syns för fienden först på 3 rutors håll och kan inte
+  angripas till dess; den som slår eller kastar syns i 3 sekunder.
+  Gäller också mot datorspelaren. Tigrarna vinner 42–54 % på de fyra
+  banorna över 48 matcher var (47 % av alla). Se "Efter MVP:n". Om den
+  är mergad står i GitHub
+- **Nästa fas enligt den godkända ordningen:** aporna (fas R4), rasen
+  som är bäst på förnödenheter; därefter vargarna (R3). Inte påbörjad,
+  och behöver ett förslag med namn och värden som användaren godkänner
 - **Godkänt av användaren 2026-12-24** ("Kör som rekommenderas"):
   tigrarnas namn; motsvarigheter till Örtstuga och Bytesbod med samma
   värden; samma fem uppgraderingar; björnarnas former i tigrarnas
@@ -78,9 +85,9 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   antingen–eller, och "ja" läser jag som min rekommendation, björnarnas
   former i tigrarnas färger och med tigrarnas sigill till att börja
   med. Frågan vad "etc" avser besvarades senare samma dag, se ovan
-- **Ordningen därefter**, som godkänd: R2 (tigrarnas bakhåll), R3, R4
-  och B2, alla före fas M3. Förslaget om rasernas styrkor föreslår
-  aporna (R4) före vargarna (R3)
+- **Ordningen därefter**, som godkänd 2026-12-25: aporna (R4) före
+  vargarna (R3), sedan B2, alla före fas M3. R2 (tigrarnas bakhåll) är
+  byggd
 - **Mergat 2026-11-18:** prestandafasen (pull request 29), med CI i
   Playwrights avbild
 - **Multiplayer:** planen sist i `implementation-plan.md` är godkänd av
@@ -937,6 +944,128 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
 
 ## Efter MVP:n
 
+### Fas R2: tigrarnas bakhåll (2026-12-25)
+
+Användaren beställde fasen med **"Ja hör det"** på frågan om jag skulle
+merga pull request 36 och fortsätta med R2. Planens rad: "Tigrarnas
+särdrag: bakhåll. En tiger intill skog syns för fienden först på 3
+rutors håll". Pull request 36 (fas S1) mergades när CI var grön.
+
+**Skärmdumpar** (1280×720, frö 3):
+`docs/screenshots/tigrar-r2-bakhall-egna.png` (spelarens tigrar: två
+vid skogsbrynet, blekare och med grönt blad, den markerade med "Liv
+70/70 · I bakhåll"; en ute på ängen utan märke; en fientlig Ramkrigare
+som inte ser de två), `tigrar-r2-bakhall-dold.png` (björnarnas sida av
+samma plats: en fientlig Strövare på ängen syns, den vid skogsbrynet
+inte, fast en Samlare står fem rutor från den) och
+`tigrar-r2-bakhall-synlig.png` (Samlaren har gått fram till tre rutor,
+och Strövaren vid skogsbrynet syns).
+
+**Vad som är gjort**
+
+- **En tiger intill skog är gömd.** "Intill" är en av de åtta rutorna
+  runt tigerns egen. Det gäller Strövare, Glödklo och Gnistkastare,
+  inte byggnader.
+- **Fienden ser den först på 3 rutors håll**, mätt som synfält, från
+  en enhet eller en färdig byggnad. Till dess kan den inte angripas:
+  soldater vänder sig inte mot den, torn skjuter inte, en order att
+  anfalla den avvisas, och den som jagar en tiger tappar den när den
+  når skogen.
+- **Den som slår eller kastar syns i 3 sekunder.**
+- **Det gäller också mot datorspelaren** och med dimman avstängd.
+  Datorspelaren räknar inte en gömd tiger som inkräktare vid sin bas
+  (den fortsätter laga och skickar inga vakter), och en soldat i en våg
+  går vidare förbi en gömd tiger.
+- **Ägaren ser det:** tigern ritas med 65 % opacitet och har ett
+  ljusgrönt blad (13 × 9 px) över livstapeln; panelen visar "I
+  bakhåll".
+- Värdena ligger i `RACES.tiger.ambush` (`cover: 'tree'`,
+  `seenWithin: 3`, `exposedSeconds: 3`).
+
+**Avstämning mot planen**
+
+| Planen | Utfall |
+|---|---|
+| En tiger intill skog syns för fienden först på 3 rutors håll | Gjort. "Intill" och "3 rutor" är preciserade enligt ovan |
+| Testas med enhetstester | 28 nya i `ambush.test.ts`, två i `ai.test.ts`, ett i `selectionInfo.test.ts` |
+| Syns i spelet | Gjort: blad, blekare figur, text i panelen; två webbläsartester |
+| Balansen mäts om (40–60 % på varje bana) | Gjord, se nedan. **Uppfyllt över 48 matcher per bana; Vindstäppen 38 % på frö 1–12** |
+
+**Balansen, mätt om** (samma mått som förut: Medel mot Medel, 24 frön
+från båda sidor, 48 matcher per bana; ingen oavgjord)
+
+| Tigrarnas vinster | Bärnstensdjungeln | Dimsjöarna | Granheden | Vindstäppen | Alla |
+|---|---|---|---|---|---|
+| Före fasen (efter S1), alla 24 frön | 22 av 48 (46 %) | 21 (44 %) | 24 (50 %) | 20 (42 %) | 87 av 192 (45 %) |
+| **Nu, frö 1–12** | 13 av 24 (54 %) | 11 (46 %) | 12 (50 %) | 9 (38 %) | 45 av 96 (47 %) |
+| **Nu, frö 13–24** | 13 (54 %) | 10 (42 %) | 11 (46 %) | 11 (46 %) | 45 av 96 (47 %) |
+| **Nu, alla 24 frön** | 26 av 48 (54 %) | 21 (44 %) | 23 (48 %) | 20 (42 %) | 90 av 192 (47 %) |
+
+Tigrarna vann 46 gånger som spelare ett och 44 som spelare två.
+Skillnaden mot före fasen (tre vinster av 192) är inom mätfelet.
+Datorspelaren ställer sig inte i bakhåll med flit; det den får ut av
+det är att dess tigrar ibland råkar stå eller gå intill träd.
+
+**Saknas, avviker eller är osäkert**
+
+- **Bakhållet är bara mätt mellan datorspelare**, som inte utnyttjar
+  det. Hur starkt det är i händerna på en människa är inte mätt. En
+  människa kan ställa en hel här vid skogsbrynet och få första slaget
+  mot allt som går förbi, och låta Strövare hugga ved osedda.
+- **Tigrarnas arbetare är ofta gömda**, eftersom de hugger ved intill
+  träd. Det följer av regeln och är inte en egen avsikt i planen. En
+  björnspelare som vill störa tigrarnas vedhuggning måste fram till 3
+  rutor.
+- **Vindstäppen** ligger på 42 % (38 % på frö 1–12), i målets nedre
+  kant som förut. Banan har minst skog, så bakhållet gör minst där.
+- **Datorspelaren lär sig inget nytt.** Den lägger sig inte i bakhåll
+  och letar inte efter gömda tigrar; den går som förut mot
+  huvudbyggnaden.
+- **Ingen bild eller ljud när en tiger röjs.** Den blir bara synlig.
+- **På en telefon** är bladet lika stort som på en dator (13 × 9 px);
+  det är inte prövat hur väl det syns där.
+- **Bara Medel är mätt.**
+
+**Sådant jag har bestämt** (planen säger bara en mening)
+
+1. **"Intill skog"** är en trädruta bland de åtta runt enheten.
+2. **Bakhållet gäller mot datorspelaren och med dimman av.** Annars
+   hade det inte gjort något i spelet som det är i dag, där
+   motståndaren alltid är datorn och den ser hela kartan.
+3. **Slag och kast röjer i 3 sekunder.** Utan det kunde en
+   Gnistkastare (räckvidd 6) kasta från skogsbrynet utan att någonsin
+   kunna angripas.
+4. **Alla tre tigerenheterna gömmer sig**, också arbetaren.
+5. **En byggnad under uppförande upptäcker ingen** (den ser 2 rutor),
+   och en kapitulerad enhet varken gömmer sig eller upptäcker.
+6. **Hur det visas:** blad, 65 % opacitet och texten "I bakhåll".
+7. **Inget stridsvärde är ändrat.**
+
+**Tester**
+
+- Lint utan anmärkning. Enhetstester: 1284 av 1284 (31 nya: 28 i
+  `ambush.test.ts`, två för datorspelaren, ett för markeringspanelen).
+- Webbläsartester (Chromium): 232 av 232, varav två nya
+  (`ambush.spec.ts`: en egen tiger vid skogsbrynet är märkt, blek och "I
+  bakhåll" och blir som vanligt ute på ängen; en fientlig tiger vid
+  skogsbrynet ritas inte och går inte att markera förrän en egen enhet
+  är 3 rutor från den). Med processorn strypt åtta gånger: 232 av 232.
+- Mutationskontroll: tolv fel införda ett i taget (gömda enheter syns;
+  4 rutor i stället för 3; slag röjer inte; kast röjer inte; ingen
+  täckning på snedden; en kapitulerad enhet upptäcker; en kapitulerad
+  tiger förblir gömd; ett bygge upptäcker; panelen röjer fiendens
+  bakhåll; 2 sekunder i stället för 3; datorspelarens två filter
+  borttagna). Vart och ett fälldes av minst ett test. **Första
+  försöket med datorspelarens filter fällde inget test:** mitt första
+  test såg ingen skillnad, eftersom ordern mot en gömd tiger ändå
+  avvisas. Testet är omskrivet (lagningen vid basen fortsätter medan
+  tigern är gömd) och ett till är tillagt (en soldat i en våg går
+  vidare), och båda fäller nu var sitt filter.
+- Alla 1253 tidigare enhetstester gick igenom oförändrade med bakhållet
+  inlagt: matcher mellan björnar är desamma som förut.
+- Spelet startar i en headless-webbläsare utan konsolfel som tigrar och
+  som björnar mot tigrar; skärmdumparna ovan är tagna och granskade.
+
 ### Fas S1: björnarnas försvar (2026-12-25)
 
 Användaren godkände förslaget "Rasernas styrkor" med **"Ja på allt"**
@@ -1269,7 +1398,7 @@ och `tigrar-r1a-liggande-startskarm.png` (667×375).
   vann 6 av 12 matcher på Granheden och 4 av 12 på Vindstäppen.
   Bärnstensdjungeln och Dimsjöarna är inte mätta, och målet gäller
   tolv frön.
-- **Tigrarnas särdrag bakhåll finns inte** (fas R2).
+- **Tigrarnas särdrag bakhåll finns inte** (fas R2). *Byggt i fas R2, 2026-12-25.*
 - **Tigrarna har inga egna byggnadsformer**, som godkänt.
 - **Ledarens namn och hemvisten syns inte i spelet**, bara klanens och
   djurets namn. Slutskärmen nämner inte klanerna.

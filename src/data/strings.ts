@@ -189,6 +189,8 @@ export const STRINGS = {
     carrying: (resource: string, carried: number) => `Bär ${carried} ${resource.toLowerCase()}`,
     hp: (current: number, max: number) => `Liv ${current}/${max}`,
     attacking: 'Anfaller',
+    /** A unit that lies in ambush: the other side does not see it from afar. */
+    ambush: 'I bakhåll',
     /** An upgrade with its level in Roman numerals, such as "Vapen II". */
     upgradeLevel: (name: string, level: number) =>
       `${name} ${['I', 'II', 'III'][level - 1] ?? level}`,

@@ -79,7 +79,7 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `src/sim/systems/combat.ts` | `resolveCombat` (upptäcka, förfölja, slå), `orderAttack`, skadeformeln, raserade byggnader och vinnare | 7 |
 | `src/sim/systems/surrender.ts` | `surrender` (kapitulation och val av grotta) och `resolveSurrenders` (gå in i grottan) | 7 |
 | `src/sim/systems/separation.ts` | `separateUnits` (knuffar isär enheter som är för nära) och `settleUnits` (flyttar sysslolösa enheter från upptagna rutor) | Efter MVP |
-| `src/sim/systems/visibility.ts` | `updateVisibility` (synfält per sida) och frågor om vad en sida ser | 8, 9 |
+| `src/sim/systems/visibility.ts` | `updateVisibility` (synfält per sida) och frågor om vad en sida ser. Bakhållet: `hideUnits`, `exposeUnit`, `isInCover`, `isHiddenFrom` | 8, 9, R2 |
 | `src/sim/ai/ai.ts` | `runAi`: datormotståndarens beslut, en gång per sekund | 9 |
 | `src/sim/pathfinding/approach.ts` | `approachPath`: väg till en ruta intill ett mål, spridd mellan flera enheter | 7 |
 | `src/sim/resources.ts` | Resurskällor på kartan: slå upp, ta från, startmängder | 4 |
@@ -894,7 +894,8 @@ och `help`.
   per sekund). Allt den gör går via `applyCommand`, och den betalar samma
   kostnader som spelaren.
 - Dess enda fördel: krigsdimman gäller inte för en sida med `ai` satt
-  (`visibilityAt` och `isEntityVisibleTo` ger alltid synligt).
+  (`visibilityAt` och `isEntityVisibleTo` ger alltid synligt). Undantag
+  sedan fas R2: en enhet i bakhåll ser den inte heller, se "Bakhåll".
 - Varje beslut går igenom samma lista, i den här ordningen:
   1. **Arbetare:** träna en i taget tills den har 10
      (`AI_CONFIG.targetWorkers`; 4 av dem på trä, `woodShare` 0,4).
@@ -1022,6 +1023,42 @@ och `help`.
   spelaren aldrig har sett.
 - Med `fogEnabled: false` räknas allt som synligt. Testkartor från
   `testUtils` har dimman av; `createGame` har den på om inget annat sägs.
+
+### Bakhåll (`systems/visibility.ts`, fas R2)
+
+- En ras kan ha `ambush` i `RACES`: `cover` (terrängen den gömmer sig
+  intill), `seenWithin` (på hur många rutors håll den ändå syns) och
+  `exposedSeconds` (hur länge den som har slagit eller kastat syns).
+  Bara tigrarna har det: träd, 3 och 3.
+- **Två fält på varje enhet**, 0 för alla enheter av en ras utan
+  bakhåll: `exposedTicks` (steg kvar i öppen dager efter ett slag eller
+  kast) och `hiddenFrom` (en bit per sida som inte ser enheten). De är
+  en del av tillståndet och av kontrollsumman.
+- `hideUnits(state)` körs sist i `updateVisibility`, alltså sist i
+  varje steg och när spelet skapas. För varje enhet räknas
+  `exposedTicks` ner; en enhet av en ras med bakhåll som står intill
+  sin terräng (`isInCover`: en av de åtta rutorna runt den), inte har
+  kapitulerat och inte är röjd blir gömd för varje annan sida som inte
+  har något eget inom `seenWithin` rutor. Det sista avgörs med samma
+  `reveal` som synfältet: per sida märks rutorna inom
+  `min(synfält, seenWithin)` från varje enhet och byggnad, och enhetens
+  ruta slås upp. Märkena görs bara när någon enhet behöver dem, så en
+  match mellan björnar betalar en slinga över enheterna och inget mer.
+- `exposeUnit(state, unit)` anropas i `strike` och `pursueOrThrow`.
+- `isEntityVisibleTo` frågar `isHiddenFrom` **före** genvägen för
+  avstängd dimma och för datorspelaren. Allt annat följer av det:
+  `isAttackable` (order, soldaters egna val av mål, tornens mål,
+  förlorade mål) och vad som ritas och går att markera.
+- **Datorspelaren** valde förut mål ur alla fiendens enheter. De två
+  ställen där den gör det (`intrudersNear` och fiendens soldater i
+  `driveAttackers`) går nu genom `isAttackable`, annars hade den gett order
+  som avvisas och blivit stående.
+- **I renderingen** håller `EntityView` reda på vilka visade enheter som
+  har `hiddenFrom` satt: de ritas med `UI_CONFIG.ambushMark.figureAlpha`
+  och får bladet (`drawAmbushMark`). `describeSelection` lägger till "I
+  bakhåll" för spelarens egen enhet. Testkroken `getAmbushed()` ger de
+  märkta enheternas id, och `getUnitSprite(id)` har fått `shown` och
+  `alpha`.
 
 ### Händelser
 
@@ -2800,6 +2837,11 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | S1 | Stentornets skada skiljs per byggnadstyp med `FortifyLevel.for`, inte med en egen uppgradering för tigrarna | Uppgraderingen, priset, kön och knappen är desamma för båda raserna (godkänt i fas R1a). Bara ett värde skiljer, och det står på ett ställe i datan |
 | S1 | Smedjans knapp visar vad uppgraderingen ger den ras som har byggnaden (`raceWithBuilding`), och namnger rasens egna enheter | Björnar ska se "+4 skada" och tigrar "+3 skada". Tidigare stod "Samlare" på Verktyg också i tigrarnas Glödhärd, fast uppgraderingen gäller Strövare: det är rättat med samma kod |
 | S1 | Inget av tigrarnas stridsvärden ändras för att väga upp björnarnas starkare torn | Balansen ligger kvar inom målet över 48 matcher per bana, de två ändringar som prövades gav inget bättre, och fas R2 (bakhåll) stärker tigrarna och kräver ändå en ny mätning |
+| R2 | Bakhållet gäller också mot datorspelaren och med dimman avstängd | Datorn är den enda motståndaren som finns, och den ser hela kartan: ett bakhåll som bara gällde krigsdimman hade inte gjort något alls för den som spelar tigrar |
+| R2 | En tiger som slår eller kastar syns i 3 s | Annars kunde en Gnistkastare (räckvidd 6) kasta från skogsbrynet på mål som aldrig får se den, och ett torn (räckvidd 6) hade aldrig svarat. Bakhållet ska ge första slaget, inte osårbarhet |
+| R2 | "Intill skog" är en av de åtta rutorna runt enheten, prövat varje steg | Enkelt att förklara och att se på kartan. Enheter kan inte stå på en trädruta, så "i skogen" finns inte |
+| R2 | Vad som är gömt lagras på enheten (`hiddenFrom`), räknat en gång per steg | `isEntityVisibleTo` frågas för varje enhet av strid, torn och rendering; att leta betraktare vid varje fråga hade kostat för mycket med 400 enheter. Fältet ingår i kontrollsumman, så två spelare är överens |
+| R2 | Bakhållet är en egenskap hos rasen (`RaceDef.ambush`), inte hos varje enhetstyp | Det är tigrarnas särdrag och gäller alla deras enheter. Vargarnas flockbonus kan läggas bredvid på samma sätt |
 | R1b | Balansen mäts med skript utanför repot, inte med ett test i sviten | 192 hela matcher tar tio minuter på fyra kärnor. Värdet och trösklarna det vilar på hålls av enhetstester i `tigers.test.ts`; själva mätningen står i `progress.md` |
 | R1a | Ett långt namn på en kommandoknapp ritas mindre (som sämst 75 %), som beskrivningsraden redan gjorde | "Bygg Djungelgömma" är 151 px brett och knappen har rum för 135 på en dator och 120 på den minsta telefonen. Björnarnas namn fick plats, så raden hade ingen sådan regel |
 | R1a | Djuret står i en rubrik över knappen ("Din klan: tigrar"), klanens namn på knappen | "Glödklorna" säger inte att det är tigrar. Båda på knappen fick inte plats på en telefon; rubriken är samma mönster som banans ("Bana: skog och sjöar") |

@@ -24,6 +24,7 @@ import { reachableTiles, type PathGrid } from '../pathfinding/astar';
 import { buildPathGrid } from '../pathfinding/passability';
 import { isMainBuilding, raceOf } from '../races';
 import { canGetToAttack, wallInTheWay } from '../systems/breach';
+import { isAttackable } from '../systems/combat';
 import { canPlaceBuilding } from '../systems/construction';
 import { plannedWorkTiles } from '../systems/gathering';
 import { needsRepair } from '../systems/repair';
@@ -890,14 +891,12 @@ function intrudersNear(
   base: Building,
 ): Unit[] {
   const centre = buildingCentre(base);
-  return state.entities
-    .filter(isUnit)
-    .filter(
-      (unit) =>
-        unit.owner !== player &&
-        !hasSurrendered(unit) &&
-        tileDistance(unit.x, unit.y, centre.x, centre.y) <= config.defendRadius,
-    );
+  return state.entities.filter(isUnit).filter(
+    (unit) =>
+      // Those it can see: a unit that lies in ambush is not among them.
+      isAttackable(state, unit, player) &&
+      tileDistance(unit.x, unit.y, centre.x, centre.y) <= config.defendRadius,
+  );
 }
 
 function nearestTo(units: readonly Unit[], to: Unit): Unit | undefined {
@@ -982,10 +981,7 @@ function driveAttackers(
   if (!target) return;
   const enemyFighters = state.entities
     .filter(isUnit)
-    .filter(
-      (unit) =>
-        unit.owner !== player && !hasSurrendered(unit) && UNIT_DEFS[unit.type].aggroRadius > 0,
-    );
+    .filter((unit) => isAttackable(state, unit, player) && UNIT_DEFS[unit.type].aggroRadius > 0);
 
   const enemyTowers = state.entities.filter(
     (entity): entity is Building =>

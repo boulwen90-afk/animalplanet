@@ -79,6 +79,7 @@ export interface TestApiSource {
   getProjectiles(): ProjectileInfo;
   getRangeRings(): number[];
   getHealed(): number[];
+  getAmbushed(): number[];
   getPointer(): PointerInfo;
   getScenery(tileX: number, tileY: number): SceneryInfo;
   getObjectCount(): number;
@@ -174,6 +175,8 @@ export interface TestApi {
   getRangeRings(): number[];
   /** Ids of the units in sight that have the green cross of healing drawn over them. */
   getHealed(): number[];
+  /** Ids of the units in sight that lie in ambush and have the leaf drawn over them. */
+  getAmbushed(): number[];
   /**
    * The mouse pointer: `repair` while it is the hammer shown over a damaged
    * building that the selected units would repair, the CSS cursor of the
@@ -273,6 +276,7 @@ export function installTestApi(source: TestApiSource): TestApi {
     getProjectiles: () => source.getProjectiles(),
     getRangeRings: () => source.getRangeRings(),
     getHealed: () => source.getHealed(),
+    getAmbushed: () => source.getAmbushed(),
     setLife: (id, life) => source.setLife(id, life),
     getPointer: () => source.getPointer(),
     getScenery: (tileX, tileY) => source.getScenery(tileX, tileY),

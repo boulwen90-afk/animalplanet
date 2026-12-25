@@ -90,6 +90,13 @@ export const UI_CONFIG = {
    * life bar its middle is, all in pixels.
    */
   healMark: { color: 0x6fdc8c, size: 9, thickness: 3, above: 8 },
+  /**
+   * The leaf drawn over a unit that lies in ambush, hidden from some other
+   * side: a green lozenge this wide and high, its middle as far above the
+   * unit's life bar as the cross of healing and this far to the left of the
+   * bar's middle, all in pixels. The figure itself is drawn this faint.
+   */
+  ambushMark: { color: 0x8ce99a, width: 13, height: 9, above: 8, aside: 12, figureAlpha: 0.65 },
   /** Touch: how far, in pixels, a finger may move and still count as a tap. */
   touchSlopPx: 10,
   /** Touch: how long a finger must rest before dragging it draws a selection box instead of moving the camera, in milliseconds. */
