@@ -47,9 +47,10 @@ describe('the data', () => {
     expect(TOWER.sight).toBeGreaterThan(ATTACK.range);
   });
 
-  it('is the only building that shoots, with the Bambutorn of the tigers, which takes 9 a shot and is the same in all else', () => {
+  it('is the only building that shoots, with the Bambutorn of the tigers and the Liantorn of the apes, which take 9 a shot and are the same in all else', () => {
     const shooters = Object.entries(BUILDING_DEFS).filter(([, def]) => def.attack !== undefined);
-    expect(shooters.map(([type]) => type)).toEqual(['vakttorn', 'bambutorn']);
+    expect(shooters.map(([type]) => type)).toEqual(['vakttorn', 'bambutorn', 'liantorn']);
+    expect(BUILDING_DEFS.liantorn.attack).toEqual({ ...ATTACK, damage: 9 });
     // The bears are the race that is best at defence: 10 since phase S1, 9 before.
     expect(ATTACK.damage).toBe(10);
     expect(BUILDING_DEFS.bambutorn.attack).toEqual({ ...ATTACK, damage: 9 });

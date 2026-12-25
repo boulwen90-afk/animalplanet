@@ -70,3 +70,24 @@ game_unit = "gnistkastare"
 
 [race.tiger.movement]
 speed = 2.6
+
+# What differs for the apes: "slungare" in the game. It slings stones: a
+# sling in the hand, which it keeps when the stone flies, and a bag of
+# stones at the belt in place of the quiver.
+[race.ape]
+game_unit = "slungare"
+
+[race.ape.movement]
+speed = 2.2
+
+[race.ape.armor]
+quiver = false
+pouch = true            # leather, at the left hip, with stones in it
+
+[race.ape.weapon]
+type = "sling"          # two cords and a leather cradle with a stone in it
+length = 0.75
+direction = [0.08, -0.12, -1.0]   # it hangs from the hand
+
+[race.ape.weapon.hidden_frames]
+throw = []

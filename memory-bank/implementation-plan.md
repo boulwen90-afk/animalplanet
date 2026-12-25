@@ -773,7 +773,8 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | S1 (genomförd 2026-12-25) | Björnarnas försvar, första delen av "Rasernas styrkor" nedan: Vakttornet gör 10 i skada (9) och 14 som Stentorn (12); Örtstugan läker 3 liv/s (2). Tigrarnas torn och hydda behåller de gamla värdena. Balansen mäts om | Ja | Ett arbetspass |
 | R2 (genomförd 2026-12-25) | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
-| R4 | Aporna, billiga och många, med slungor | Ja | Som R3 |
+| R4a (genomförd 2026-12-25) | Aporna går att spela: enheter och byggnader som data med de godkända namnen och värdena, en ny rasfigur i tre versioner (Plockare, Stavbroder, Slungare), tretton byggnader i apornas färger, slungans sten, tre klaner på startskärmen | Ja | Ett arbetspass |
+| R4b | Balansen mellan apor och björnar och mellan apor och tigrar: 40–60 % på varje bana, 48 matcher per bana och par | Ja | Ett arbetspass |
 | B2 | Vid behov: en bana med bergsrygg och pass, större och mindre kartor, egna bilder per bana | Ja | Ett till två arbetspass |
 
 Varje fas är en egen pull request. Faserna B1 och R0 är oberoende av
@@ -925,6 +926,79 @@ Dimsjöarna, 48 % på Granheden och 42 % på Vindstäppen, 47 % av alla (45
 % före fasen). Inom målet på alla fyra banor över 48 matcher; på frö
 1–12 ligger Vindstäppen på 38 %. Datorspelaren utnyttjar inte bakhållet
 med flit. Hela avstämningen står i `progress.md`.
+
+### Förslag: aporna, fas R4 (godkänt 2026-12-25 med "Ja")
+
+Lagt fram för användaren 2026-12-25 efter fas R2 och godkänt samma dag
+("Ja"). Fas R4a är genomförd, se "Utfall i fas R4a" nedan. Klanen, ledaren och
+hemvisten står sedan förut i speldesigndokumentet (Lianbrödraskapet,
+Mäster Okobo Silverhand, Trädstaden Tusengren), och styrkorna är
+godkända i tabellen ovan. Det nya här är namnen och de exakta värdena.
+
+**Enheter** (björnarnas värden inom parentes)
+
+| | Namn | Pris | Liv | Fart | Strid | Övrigt |
+|---|---|---|---|---|---|---|
+| Arbetare | Plockare | 40 mat (50) | 30 (40) | 2,5 (2,5) | 3 i skada (3) | Samlar 1,25/s (1,0), bär 12 (10) |
+| Närstridare | Stavbroder | 48 mat, 20 trä (60, 25) | 75 (100) | 2,4 (2,2) | 8 i skada (10), ett slag per 1,2 s (1,2) | Ingen rustning (1) |
+| Slungare | Slungare | 36 mat, 20 trä (45, 25) | 45 (60) | 2,2 (2,0) | 7 per sten (8), en sten per 1,1 s (1,4), räckvidd 7 (7) | Slår 3 i närstrid (3) |
+
+Träningstider, synfält och befolkning är björnarnas.
+
+**Byggnader:** en för var och en av björnarnas, med samma pris, storlek
+och funktion. Byggtiden är 75 % av björnarnas (godkänt), avrundad till
+hela sekunder. Livet föreslås till 85 % av björnarnas (nytt värde:
+björnarna har 100 %, tigrarna 75 % och vargarna ska ha 60 %).
+
+| Björnarnas | Apornas | Byggtid, s | Liv |
+|---|---|---|---|
+| Storide | Kronträd | – | 1275 (1500) |
+| Visthus | Korgloft | 15 (20) | 340 (400) |
+| Krigshall | Stavgård | 26 (35) | 595 (700) |
+| Ide | Trädkoja | 11 (15) | 255 (300) |
+| Odling | Nötlund | 15 (20) | 170 (200) |
+| Fiskehytta | Näthydda | 19 (25) | 298 (350) |
+| Vakttorn | Liantorn | 23 (30) | 425 (500) |
+| Smedja | Silversmedja | 26 (35) | 510 (600) |
+| Kastbana | Slungplan | 23 (30) | 425 (500) |
+| Palissad | Flätverk | 3 (4) | 213 (250) |
+| Port | Flätport | 11 (15) | 340 (400) |
+| Örtstuga | Salvkoja | 19 (25) | 298 (350) |
+| Bytesbod | Byteskoja | 19 (25) | 298 (350) |
+
+- **Odling och fiske:** arbetarens 1,25/s gäller bär och ved. Åker och
+  fiske styrs av byggnadens takt, så för att apornas försprång ska
+  gälla all insamling föreslås Nötlunden ge en mat per 2,0 s (2,5) och
+  Näthyddan en per 1,3 s (1,6).
+- **Torn och läkning** som tigrarnas: Liantornet gör 9 i skada (12 i
+  sten), Salvkojan läker 2 liv/s. Bara björnarna har de starkare.
+- **Samma fem uppgraderingar** med samma namn och värden, i
+  Silversmedjan.
+- **Ingen ny regel.** Tigrarna har bakhållet och vargarna får
+  flockbonusen; apornas särdrag är ekonomin och ligger helt i värden.
+- **Bilder:** en ny rasfigur (apa) i tre utföranden med samma rigg och
+  animationer som de andra, tretton byggnader i björnarnas former med
+  apornas färger (mörkt trä, lövgröna tak) och apornas sigill, som
+  redan finns, och en liten rund sten som slungans projektil.
+- **Startskärmen:** klanknapparna bläddrar mellan tre klaner.
+  Adressparametrar `?race=ape` och `?enemy=ape`.
+- **Datorspelaren** spelar aporna utan ändring, med samma blandning av
+  närstridare och kastare som i dag.
+
+**Uppdelning** som för tigrarna: **R4a** (aporna går att spela) och
+**R4b** (balansen: 40–60 % mellan apor och björnar och mellan apor och
+tigrar på varje bana, 48 matcher per bana och par).
+
+**Utfall i fas R4a (2026-12-25).** Aporna går att spela med de
+godkända namnen och värdena: tre enheter, tretton byggnader, samma fem
+uppgraderingar, tre klaner på startskärmen, `?race=ape` och
+`?enemy=ape`, och datorspelaren spelar dem utan ändring. Ingen logik i
+`src/sim/` är ändrad. Det som inte stod i förslaget och som jag har
+bestämt själv: hur figurerna ser ut, byggnadernas exakta färger,
+avrundningen av halva liv och sekunder uppåt, att takten i
+markeringspanelen skrivs med två decimaler ("Samlar 1,25/s"), och
+pluralen "Stavbröder". **Balansen är inte mätt** (fas R4b). Hela
+avstämningen står i `progress.md`.
 
 ### Hur det hänger ihop med multiplayer
 

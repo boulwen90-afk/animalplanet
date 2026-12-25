@@ -82,9 +82,15 @@ describe('the data', () => {
     expect(THROWER.attackCooldown).toBe(1.8);
   });
 
-  it('is the only unit that fights from a distance, with the Gnistkastare of the tigers', () => {
+  it('is the only unit that fights from a distance, with the Gnistkastare of the tigers and the Slungare of the apes', () => {
     const ranged = Object.entries(UNIT_DEFS).filter(([, def]) => def.ranged !== undefined);
-    expect(ranged.map(([type]) => type)).toEqual(['ramkastare', 'gnistkastare']);
+    expect(ranged.map(([type]) => type)).toEqual(['ramkastare', 'gnistkastare', 'slungare']);
+    // A javelin from the bears and the tigers, a stone from the apes.
+    expect(ranged.map(([, def]) => def.ranged!.projectile)).toEqual([
+      'javelin',
+      'javelin',
+      'stone',
+    ]);
   });
 });
 

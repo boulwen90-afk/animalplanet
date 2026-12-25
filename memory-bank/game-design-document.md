@@ -99,7 +99,8 @@ En match ska ta ungefär 10–20 minuter.
 
 I MVP:n spelade både spelaren och AI:n Järnramarna. Sedan fas R1a väljer
 spelaren klan för sig själv och för motståndaren på startskärmen
-(Järnramarna eller Glödklorna, se "Val av klan" nedan). Lagen skiljs åt
+(Järnramarna, Glödklorna eller, sedan fas R4a, Lianbrödraskapet; se
+"Val av klan" nedan). Lagen skiljs åt
 med färg (spelare blå, fiende röd), också när båda spelar samma klan.
 
 ### Vad en ras är i spelet (fas R0, 2026-12-24)
@@ -117,6 +118,7 @@ Varje sida i en match har en ras.
 
 Sedan fas R1a (2026-12-24) finns två raser, björnarna och tigrarna, och
 spelaren väljer på startskärmen både sin egen klan och motståndarens.
+Sedan fas R4a (2026-12-25) finns en tredje, aporna.
 
 ### Tigrarna – Glödklorna (fas R1a, 2026-12-24)
 
@@ -135,6 +137,27 @@ Enheternas värden står i avsnitt 7 och byggnadernas i avsnitt 8.
 Balansen mot björnarna är inställd i fas R1b och mätt om i fas S1 och
 R2, se avsnitt 7. Tigrarnas byggnader har björnarnas former i tigrarnas
 färger och med tigrarnas sigill; egna former kan komma senare.
+
+### Aporna – Lianbrödraskapet (fas R4a, 2026-12-25)
+
+- **Hemvist:** Trädstaden Tusengren. **Ledare:** Mäster Okobo Silverhand.
+- **Karaktär:** små och krumma med långa armar, silvergrå päls, ljust
+  ansikte och lång svans. Tunika och pannband i lagfärgen. Byggnader av
+  mörkt trä på mossig stengrund under djupgröna lövtak.
+- **Spelidentitet:** bäst på förnödenheter, sämst på närstrid.
+  Arbetaren samlar en fjärdedel fortare och bär en femtedel mer, åker
+  och fiske ger mat en fjärdedel fortare, byggnader byggs på tre
+  fjärdedelar av tiden, och enheterna kostar en femtedel mindre.
+  Soldaten slår svagast av de tre rasernas och saknar rustning.
+  Kastaren slungar sten: lättare kast än ett spjut, men oftare.
+- **Ingen egen regel.** Tigrarna har bakhållet; apornas särdrag ligger
+  helt i värdena.
+
+Namnen och värdena godkändes av användaren 2026-12-25 ("Ja" på
+förslaget). Enheternas värden står i avsnitt 7 och byggnadernas i
+avsnitt 8. **Balansen mot björnar och tigrar är inte inställd än** (fas
+R4b): värdena är startvärden. Apornas byggnader har björnarnas former i
+apornas färger och med apornas sigill.
 
 ### Tigrarnas bakhåll (fas R2, 2026-12-25)
 
@@ -178,7 +201,7 @@ På startskärmen står två knappar bredvid varandra under texten, var och
 en under en rubrik som säger vems klanen är och vilket djur den är:
 "Din klan: björnar" över "Järnramarna ›" och "Motståndare: björnar" över
 "Järnramarna ›". Ett tryck på en knapp byter till nästa klan
-(Järnramarna, Glödklorna och runt igen). Texten överst
+(Järnramarna, Glödklorna, Lianbrödraskapet och runt igen). Texten överst
 följer valet: den nämner den egna klanens kasern och soldat och
 motståndarens huvudbyggnad ("bygg en Klohall och träna Glödklor. Förstör
 fiendens Storide"). Valet ligger kvar i fliken till nästa match, som
@@ -204,7 +227,7 @@ på en sak och sämst på en annan, och skillnaderna ligger i värden i
 |---|---|---|---|---|
 | Björnar | Försvar | Fart | Mest liv, rustning, byggnader med fullt liv. Vakttornet gör 10 i skada och Stentornet 14; Örtstugan läker 3 liv/s | Ja (fas S1) |
 | Tigrar | Anfall | Försvar | Snabbast och hårdast slag. Byggnader med 75 % liv; Bambutornet gör 9 i skada och 12 i sten; Balsamhyddan läker 2 liv/s. Bakhåll: intill skog syns de först på 3 rutors håll | Ja (bakhållet i fas R2) |
-| Apor | Förnödenheter | Närstrid | Arbetaren samlar 1,25 per sekund (1,0) och bär 12 (10); byggnader byggs 25 % fortare; enheter 20 % billigare med mindre liv; slungor | Nej (fas R4) |
+| Apor | Förnödenheter | Närstrid | Arbetaren samlar 1,25 per sekund (1,0) och bär 12 (10); åker och fiske ger mat 25 % fortare; byggnader byggs på 75 % av tiden och har 85 % av livet; enheter 20 % billigare med mindre liv; slungor | Ja (fas R4a); balansen inte inställd (R4b) |
 | Vargar | Räder och rörlighet | Byggnader | Flockbonus nära varandra; snabbaste soldaterna; byggnader med 60 % liv | Nej (fas R3) |
 
 Apornas och vargarnas värden är startvärden och mäts mot samma mål som
@@ -216,7 +239,7 @@ byggs. Godkänd ordning: björnarnas försvar (fas S1), tigrarnas bakhåll
 | Ras | Klan | Ledare | Hemvist | Spelidentitet |
 |---|---|---|---|---|
 | Tigrar (i spelet sedan fas R1a) | Glödklorna | Kejsarinnan Zharra Glödöga | Bärnstensdjungeln | Snabba, hög skada, sköra. Bakhåll: svårupptäckta intill skog (i spelet sedan fas R2). |
-| Apor | Lianbrödraskapet | Mäster Okobo Silverhand | Trädstaden Tusengren | Billiga och många, distansvapen (slungor), bygger snabbt. |
+| Apor (i spelet sedan fas R4a) | Lianbrödraskapet | Mäster Okobo Silverhand | Trädstaden Tusengren | Billiga och många, distansvapen (slungor), bygger snabbt. |
 | Vargar | Månflocken | Flockmoder Ylva Frostnos | Vindstäppen | Flockbonus: starkare nära varandra. Rörliga räder, svaga byggnader. |
 
 ## 6. Resurser
@@ -308,6 +331,31 @@ synfält, vad enheten kan och befolkningskostnad. Värdena ligger i
 
 Uppgraderingarna Vapen, Rustning och Verktyg gäller tigrarnas enheter
 på samma sätt som björnarnas.
+
+**Apornas enheter** (fas R4a, 2026-12-25; namn och värden godkända med
+"Ja" på förslaget). Det som inte står i tabellen är som hos björnarnas
+motsvarighet: träningstid, synfält, vad enheten kan och
+befolkningskostnad. Värdena ligger i `APE_UNITS` i `src/data/units.ts`.
+
+| | Plockare (arbetare) | Stavbroder (soldat) | Slungare (slungkastare) |
+|---|---|---|---|
+| Motsvarar | Samlare | Ramkrigare | Ramkastare |
+| Tränas i | Kronträd | Stavgård | Slungplan |
+| Pris | 40 mat (björnens 50) | 48 mat, 20 trä (60, 25) | 36 mat, 20 trä (45, 25) |
+| Liv | 30 (40) | 75 (100) | 45 (60) |
+| Skada / träff | 3 (3) | 8 (10) | Sten 7 (spjut 8), slag på nära håll 3 (3) |
+| Rustning | 0 (0) | 0 (1) | 0 (0) |
+| Tid mellan slag | 1,5 s (1,5) | 1,2 s (1,2) | 1,1 s mellan kast (1,4) |
+| Räckvidd | Närstrid | Närstrid | 7 rutor (7) |
+| Fart | 2,5 rutor/s (2,5) | 2,4 rutor/s (2,2) | 2,2 rutor/s (2,0) |
+| Samlar | 1,25/s vid bär och träd (1,0), bär 12 (10) | – | – |
+
+En Plockare får en vara var 0,8:e sekund (16 steg) där en Samlare får
+en varje sekund, och fyller korgen med 12 på 9,6 s. Markeringspanelen
+visar "Samlar 1,25/s" (takten skrivs med två decimaler sedan fas R4a;
+förut hade 1,25 visats som 1,3). Slungarens sten är en egen bild: en
+rund ljusgrå sten, utan lagfärg. Uppgraderingarna Vapen, Rustning och
+Verktyg gäller apornas enheter som de andras.
 
 **Balansen mot björnarna (fas R1b, 2026-12-24).** Ett värde är ändrat
 från startvärdena: Gnistkastaren har 50 liv i stället för 45, och tål
@@ -564,6 +612,33 @@ storlek, synfält, flik i byggmenyn och funktion, och med 75 % av livet
 | Port | **Bambuport** | 300 | Släpper igenom egna enheter |
 | Örtstuga | **Balsamhydda** | 263 | Läker egna enheter |
 | Bytesbod | **Bytestält** | 263 | Byter trä och mat |
+
+**Apornas byggnader** (fas R4a, 2026-12-25). Varje byggnad hos
+björnarna har en motsvarighet hos aporna med samma pris, storlek,
+synfält, flik i byggmenyn och funktion. Byggtiden är 75 % av
+björnarnas, avrundad till hela sekunder, och livet 85 %, avrundat till
+heltal (halvor uppåt). Värdena ligger i `APE_BUILDINGS` i
+`src/data/buildings.ts`.
+
+| Björnarnas | Apornas | Liv | Byggtid | Funktion |
+|---|---|---|---|---|
+| Storide | **Kronträd** | 1275 | – | Huvudbyggnad, tränar Plockare |
+| Visthus | **Korgloft** | 340 | 15 s (20) | Avlämningsplats |
+| Krigshall | **Stavgård** | 595 | 26 s (35) | Tränar Stavbröder |
+| Ide | **Trädkoja** | 255 | 11 s (15) | +5 befolkning |
+| Odling | **Nötlund** | 170 | 15 s (20) | Mat utan slut, 1 Plockare; en mat per 2,0 s (2,5) |
+| Fiskehytta | **Näthydda** | 298 | 19 s (25) | Fiske vid vatten, 3 Plockare; en mat per 1,3 s (1,6) |
+| Vakttorn | **Liantorn** | 425 | 23 s (30) | Skjuter på fiender: 9 i skada |
+| Smedja | **Silversmedja** | 510 | 26 s (35) | Uppgraderingar |
+| Kastbana | **Slungplan** | 425 | 23 s (30) | Tränar Slungare |
+| Palissad | **Flätverk** | 213 | 3 s (4) | Stänger vägen |
+| Port | **Flätport** | 340 | 11 s (15) | Släpper igenom egna enheter |
+| Örtstuga | **Salvkoja** | 298 | 19 s (25) | Läker egna enheter: 2 liv/s |
+| Bytesbod | **Byteskoja** | 298 | 19 s (25) | Byter trä och mat |
+
+Stenmur och Stentorn gäller apornas Flätverk (426 liv), Flätport (680)
+och Liantorn (680 liv, 12 i skada, 7 i räckvidd). När det är fullt
+säger spelet "Ingen plats – bygg en Trädkoja".
 
 Stenmur och Stentorn gäller tigrarnas Bambuvall, Bambuport och Bambutorn
 med samma faktorer för livet: Bambuvall 376 liv, Bambuport 600,

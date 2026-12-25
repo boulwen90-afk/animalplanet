@@ -77,6 +77,45 @@ import tigerHerbhutMaskUrl from '../../../assets/buildings/tiger_herbhut/tiger_h
 import tigerTradeAtlasUrl from '../../../assets/buildings/tiger_trade/tiger_trade.json?url';
 import tigerTradeBaseUrl from '../../../assets/buildings/tiger_trade/tiger_trade.png';
 import tigerTradeMaskUrl from '../../../assets/buildings/tiger_trade/tiger_trade_mask.png';
+import apeMainAtlasUrl from '../../../assets/buildings/ape_main/ape_main.json?url';
+import apeMainBaseUrl from '../../../assets/buildings/ape_main/ape_main.png';
+import apeMainMaskUrl from '../../../assets/buildings/ape_main/ape_main_mask.png';
+import apeStorageAtlasUrl from '../../../assets/buildings/ape_storage/ape_storage.json?url';
+import apeStorageBaseUrl from '../../../assets/buildings/ape_storage/ape_storage.png';
+import apeStorageMaskUrl from '../../../assets/buildings/ape_storage/ape_storage_mask.png';
+import apeBarracksAtlasUrl from '../../../assets/buildings/ape_barracks/ape_barracks.json?url';
+import apeBarracksBaseUrl from '../../../assets/buildings/ape_barracks/ape_barracks.png';
+import apeBarracksMaskUrl from '../../../assets/buildings/ape_barracks/ape_barracks_mask.png';
+import apeDenAtlasUrl from '../../../assets/buildings/ape_den/ape_den.json?url';
+import apeDenBaseUrl from '../../../assets/buildings/ape_den/ape_den.png';
+import apeDenMaskUrl from '../../../assets/buildings/ape_den/ape_den_mask.png';
+import apeFieldAtlasUrl from '../../../assets/buildings/ape_field/ape_field.json?url';
+import apeFieldBaseUrl from '../../../assets/buildings/ape_field/ape_field.png';
+import apeFieldMaskUrl from '../../../assets/buildings/ape_field/ape_field_mask.png';
+import apeFisheryAtlasUrl from '../../../assets/buildings/ape_fishery/ape_fishery.json?url';
+import apeFisheryBaseUrl from '../../../assets/buildings/ape_fishery/ape_fishery.png';
+import apeFisheryMaskUrl from '../../../assets/buildings/ape_fishery/ape_fishery_mask.png';
+import apeTowerAtlasUrl from '../../../assets/buildings/ape_tower/ape_tower.json?url';
+import apeTowerBaseUrl from '../../../assets/buildings/ape_tower/ape_tower.png';
+import apeTowerMaskUrl from '../../../assets/buildings/ape_tower/ape_tower_mask.png';
+import apeForgeAtlasUrl from '../../../assets/buildings/ape_forge/ape_forge.json?url';
+import apeForgeBaseUrl from '../../../assets/buildings/ape_forge/ape_forge.png';
+import apeForgeMaskUrl from '../../../assets/buildings/ape_forge/ape_forge_mask.png';
+import apeRangeAtlasUrl from '../../../assets/buildings/ape_range/ape_range.json?url';
+import apeRangeBaseUrl from '../../../assets/buildings/ape_range/ape_range.png';
+import apeRangeMaskUrl from '../../../assets/buildings/ape_range/ape_range_mask.png';
+import apeWallAtlasUrl from '../../../assets/buildings/ape_wall/ape_wall.json?url';
+import apeWallBaseUrl from '../../../assets/buildings/ape_wall/ape_wall.png';
+import apeWallMaskUrl from '../../../assets/buildings/ape_wall/ape_wall_mask.png';
+import apeGateAtlasUrl from '../../../assets/buildings/ape_gate/ape_gate.json?url';
+import apeGateBaseUrl from '../../../assets/buildings/ape_gate/ape_gate.png';
+import apeGateMaskUrl from '../../../assets/buildings/ape_gate/ape_gate_mask.png';
+import apeHerbhutAtlasUrl from '../../../assets/buildings/ape_herbhut/ape_herbhut.json?url';
+import apeHerbhutBaseUrl from '../../../assets/buildings/ape_herbhut/ape_herbhut.png';
+import apeHerbhutMaskUrl from '../../../assets/buildings/ape_herbhut/ape_herbhut_mask.png';
+import apeTradeAtlasUrl from '../../../assets/buildings/ape_trade/ape_trade.json?url';
+import apeTradeBaseUrl from '../../../assets/buildings/ape_trade/ape_trade.png';
+import apeTradeMaskUrl from '../../../assets/buildings/ape_trade/ape_trade_mask.png';
 
 /** The files of one building, as built by tools/blender (npm run build:characters). */
 export interface BuildingSource {
@@ -248,5 +287,83 @@ export const BUILDING_ART: Partial<Record<BuildingType, BuildingSource>> = {
     atlasUrl: tigerTradeAtlasUrl,
     baseUrl: tigerTradeBaseUrl,
     maskUrl: tigerTradeMaskUrl,
+  }, // The apes' buildings: the bears' shapes in the apes' colours.
+  krontrad: {
+    name: 'ape_main',
+    atlasUrl: apeMainAtlasUrl,
+    baseUrl: apeMainBaseUrl,
+    maskUrl: apeMainMaskUrl,
+  },
+  korgloft: {
+    name: 'ape_storage',
+    atlasUrl: apeStorageAtlasUrl,
+    baseUrl: apeStorageBaseUrl,
+    maskUrl: apeStorageMaskUrl,
+  },
+  stavgard: {
+    name: 'ape_barracks',
+    atlasUrl: apeBarracksAtlasUrl,
+    baseUrl: apeBarracksBaseUrl,
+    maskUrl: apeBarracksMaskUrl,
+  },
+  tradkoja: {
+    name: 'ape_den',
+    atlasUrl: apeDenAtlasUrl,
+    baseUrl: apeDenBaseUrl,
+    maskUrl: apeDenMaskUrl,
+  },
+  notlund: {
+    name: 'ape_field',
+    atlasUrl: apeFieldAtlasUrl,
+    baseUrl: apeFieldBaseUrl,
+    maskUrl: apeFieldMaskUrl,
+  },
+  nathydda: {
+    name: 'ape_fishery',
+    atlasUrl: apeFisheryAtlasUrl,
+    baseUrl: apeFisheryBaseUrl,
+    maskUrl: apeFisheryMaskUrl,
+  },
+  liantorn: {
+    name: 'ape_tower',
+    atlasUrl: apeTowerAtlasUrl,
+    baseUrl: apeTowerBaseUrl,
+    maskUrl: apeTowerMaskUrl,
+  },
+  silversmedja: {
+    name: 'ape_forge',
+    atlasUrl: apeForgeAtlasUrl,
+    baseUrl: apeForgeBaseUrl,
+    maskUrl: apeForgeMaskUrl,
+  },
+  slungplan: {
+    name: 'ape_range',
+    atlasUrl: apeRangeAtlasUrl,
+    baseUrl: apeRangeBaseUrl,
+    maskUrl: apeRangeMaskUrl,
+  },
+  flatverk: {
+    name: 'ape_wall',
+    atlasUrl: apeWallAtlasUrl,
+    baseUrl: apeWallBaseUrl,
+    maskUrl: apeWallMaskUrl,
+  },
+  flatport: {
+    name: 'ape_gate',
+    atlasUrl: apeGateAtlasUrl,
+    baseUrl: apeGateBaseUrl,
+    maskUrl: apeGateMaskUrl,
+  },
+  salvkoja: {
+    name: 'ape_herbhut',
+    atlasUrl: apeHerbhutAtlasUrl,
+    baseUrl: apeHerbhutBaseUrl,
+    maskUrl: apeHerbhutMaskUrl,
+  },
+  byteskoja: {
+    name: 'ape_trade',
+    atlasUrl: apeTradeAtlasUrl,
+    baseUrl: apeTradeBaseUrl,
+    maskUrl: apeTradeMaskUrl,
   },
 };

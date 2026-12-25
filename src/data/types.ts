@@ -8,7 +8,10 @@ export type BearUnitType = 'samlare' | 'ramkrigare' | 'ramkastare';
 /** The tigers' units: their worker, their soldier and their thrower. */
 export type TigerUnitType = 'strovare' | 'glodklo' | 'gnistkastare';
 
-export type UnitType = BearUnitType | TigerUnitType;
+/** The apes' units: their worker, their soldier and their slinger. */
+export type ApeUnitType = 'plockare' | 'stavbroder' | 'slungare';
+
+export type UnitType = BearUnitType | TigerUnitType | ApeUnitType;
 
 export type BearBuildingType =
   | 'storide'
@@ -41,7 +44,23 @@ export type TigerBuildingType =
   | 'balsamhydda'
   | 'bytestalt';
 
-export type BuildingType = BearBuildingType | TigerBuildingType;
+/** The apes' buildings, in the order of the bears' that they answer to. */
+export type ApeBuildingType =
+  | 'krontrad'
+  | 'korgloft'
+  | 'stavgard'
+  | 'tradkoja'
+  | 'notlund'
+  | 'nathydda'
+  | 'liantorn'
+  | 'silversmedja'
+  | 'slungplan'
+  | 'flatverk'
+  | 'flatport'
+  | 'salvkoja'
+  | 'byteskoja';
 
-/** What flies through the air: what a tower shoots, and what a unit throws. */
-export type ProjectileKind = 'arrow' | 'javelin';
+export type BuildingType = BearBuildingType | TigerBuildingType | ApeBuildingType;
+
+/** What flies through the air: what a tower shoots, and what a unit throws or slings. */
+export type ProjectileKind = 'arrow' | 'javelin' | 'stone';

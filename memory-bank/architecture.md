@@ -140,6 +140,8 @@ som är valda) är gränssnittstillstånd och ligger i `render/`, inte i
 | `tests/e2e/races.spec.ts` | Webbläsartester för rasbegreppet: båda sidor är björnar med rasens start, allt ritas från rasens bilder, och byggmenyn har rasens byggnader | R0 |
 | `tests/e2e/maps.spec.ts` | Webbläsartester för banorna: valet på startskärmen, `?map=`, slutskärmens rad och "Samma karta", telefon stående och liggande | B1 |
 | `tests/e2e/tigers.spec.ts` | Webbläsartester för tigrarna: valet av klan och motståndare på startskärmen, `?race=` och `?enemy=`, byggmenyn, Klohall och Glödklo med tigrarnas bilder, "bygg en Lya", och att startskärmen får plats på fem skärmstorlekar | R1a |
+| `tests/e2e/apes.spec.ts` | Webbläsartester för aporna: valet på startskärmen, `?race=ape` och `?enemy=ape`, byggmenyn, Stavgård och Stavbroder med apornas bilder, Plockarens pris och takt, "bygg en Trädkoja", och Slungarens sten i luften | R4a |
+| `src/sim/apes.test.ts` | Apornas värden mot de godkända, byggnadernas liv och byggtid, åkerns och fiskets takt, uppgraderingarna, start, vinstregel, insamling och bygge i tid, dueller, stenen, datorspelaren och skriptade spelare som apor | R4a |
 | `src/sim/tigers.test.ts` | Tigrarnas värden mot de godkända, byggnadernas 75 % av livet, uppgraderingarna, start, vinstregel, dueller, datorspelaren som tigrar och skriptade spelare som tigrar | R1a |
 | `src/sim/balance.test.ts` | Balansmålen som enhetstester: matchlängd AI mot AI, försvar mot första vågen | 10 |
 | `src/data/population.ts` | Det hårda befolkningstaket | Efter MVP |
@@ -748,7 +750,8 @@ En ras är data: `RACES[namn] = { units, buildings, start }` i
 `src/data/races.ts`. `units` och `buildings` räknar upp vilka typer ur
 `UNIT_DEFS` och `BUILDING_DEFS` som är rasens; `start` är en `StartDef`
 (huvudbyggnad, enheter, resurser). Björnarnas start är `START_CONFIG`,
-samma objekt som förut. Sedan fas R1a finns `bear` och `tiger`.
+samma objekt som förut. Sedan fas R1a finns `bear` och `tiger`, och
+sedan fas R4a `ape`.
 
 - **Varje sida har en ras.** `PlayerState.race` sätts när spelet skapas:
   `createGame` tar `options.races`, en ras per sida i sidornas ordning,
@@ -823,8 +826,8 @@ björnar laddar inga tigerbilder.
 **Val av klan.** Det följer banans väg:
 
 - `main.ts` väljer en ras per sida med `chooseRace` (`matchSetup.ts`):
-  `?race=` för spelarens egen och `?enemy=` för motståndarens (`bear`
-  eller `tiger`; fungerar utan `?test=1`), annars det spelaren valde
+  `?race=` för spelarens egen och `?enemy=` för motståndarens (`bear`,
+  `tiger` eller `ape`; fungerar utan `?test=1`), annars det spelaren valde
   senast i fliken (`rememberedRaces`), annars björnar. Efter en omstart
   går spelarens val före adressen, som för banan.
 - Startskärmen (`UiScene`) har två knappar, `startRace` och
@@ -841,6 +844,36 @@ björnar laddar inga tigerbilder.
   `options.races`, inte ur tillståndet. Startskärmen frågar innan
   matchen är skapad, och med tillståndet som källa visade den björnar
   fast matchen bakom var mellan tigrar (ett webbläsartest fångade det).
+
+### Aporna (fas R4a)
+
+Aporna är byggda som tigrarna: egna typer (`ApeUnitType`,
+`ApeBuildingType`), en tabell per ras (`APE_UNITS`, `APE_BUILDINGS`)
+där varje typ är björnarnas motsvarighet med skillnaderna utskrivna, en
+rad i `RACES`, och apornas typer i de fem uppgraderingarnas listor.
+**Ingen logik i `src/sim/` är ändrad**, och aporna har ingen egen regel
+som tigrarnas bakhåll. Det som är apornas ligger i fält som redan
+fanns:
+
+- `gatherRate: 1.25` och `carryCapacity: 12` hos Plockaren
+  (`ticksPerUnit` ger 16 steg per vara mot Samlarens 20).
+- `work.secondsPerUnit` hos Nötlunden (2,0) och Näthyddan (1,3): åker
+  och fiske styrs av byggnaden, inte av arbetarens takt.
+- `buildTime` och `hp` hos var och en av byggnaderna, utskrivna som tal
+  (75 % och 85 % av björnarnas).
+- `cost` hos enheterna (80 % av björnarnas).
+- `ranged.projectile: 'stone'` hos Slungaren. `ProjectileKind` har fått
+  `stone`, och `PROJECTILE_FRAMES` pekar på bilden `stone` i
+  landskapsatlasen.
+
+**Ritning.** Tabellerna per typ har fått apornas rader
+(`UNIT_VISUALS`, `CHARACTER_VISUALS` med aporna 0,92 av björnarnas
+höjd, `BUILDING_VISUALS`, `MUZZLE_HEIGHT`, `THROW_HEIGHT`,
+`SITE_ACTIVITY`, `CHARACTERS`, `BUILDING_ART`). Startskärmens knappar
+bläddrar genom `RACE_NAMES` och behövde ingen ändring. Markeringspanelens
+`decimal` skriver nu två decimaler i stället för en, så att Plockarens
+takt visas som 1,25 och inte 1,3; björnarnas och tigrarnas värden (1,
+1,2 och 1,4) skrivs som förut.
 
 **Startskärmens layout** (`startScreenLayout`): klanernas rad ligger
 mellan texten och banan, två knappar om 216×44 px (minst 140 px breda)
@@ -2402,6 +2435,23 @@ byggda för att skilja sig från björnarna i siluett, inte bara i färg:
 | Svans | stubbe | lång och ringlad |
 | Päls | enfärgad, puckel | randig |
 
+**Aporna** (`races/ape.toml`, fas R4a) är den tredje rasen: `stature`
+0,92, korta ben (lår + smalben 0,62), långa armar (överarm + underarm
+1,08 mot björnens 0,94) med stora händer, framåtlutad bål, runda öron
+vid huvudets sidor, brett ljust ansikte utan huggtänder, silvergrå päls
+och en lång svans med mörka ringar (samma `[tail]` som tigerns).
+**Stavbrodern** (`units/brother.toml`) har tunika, skärp och pannband i
+lagfärg, läderlindor och en lång stav med mässingsbeslag (vapentypen
+`staff` i `lib/weapons.py`), utan sköld. **Plockaren** är arbetarens
+beskrivning på en apa. **Slungaren** är kastarens beskrivning med det
+som skiljer under `[race.ape]`: en slunga i handen (vapentypen `sling`:
+två remmar och en läderficka med en sten), som den behåller när stenen
+flyger (`hidden_frames.throw = []`), och en stenpåse vid höften
+(`pouch` i `lib/armor.py`) i stället för kogret. Apornas byggnader
+byggs ur björnarnas beskrivningar i stilen `buildings/ape/style.toml`.
+Stenen i luften är en egen del i landskapet (`sling_stone` i
+`lib/nature.py`, bilden `stone`).
+
 **Tigerkrigaren** (`units/raider.toml`, storleksklass `warrior`) har lätt
 rustning: korsade läderremmar med en mässingsbricka, läderlindor, ett
 axelskydd av läder, midjeskärp, höftskynke och pannband i lagfärg. Den
@@ -2563,7 +2613,7 @@ URL-parametrar:
   – banan, och den bana startskärmen visar som vald. Fungerar utan
   `?test=1`. Ett okänt namn ger den bana som är sparad i fliken, annars
   Granheden.
-- `?race=bear` eller `tiger`, och `?enemy=` på samma sätt – spelarens
+- `?race=bear`, `tiger` eller `ape`, och `?enemy=` på samma sätt – spelarens
   klan och motståndarens, och de klaner startskärmen visar som valda.
   Fungerar utan `?test=1`. Ett okänt namn ger det som är sparat i
   fliken, annars björnarna.
@@ -2842,6 +2892,10 @@ Vitest i Node. Playwright kör mot produktionsbygget via `vite preview`.
 | R2 | "Intill skog" är en av de åtta rutorna runt enheten, prövat varje steg | Enkelt att förklara och att se på kartan. Enheter kan inte stå på en trädruta, så "i skogen" finns inte |
 | R2 | Vad som är gömt lagras på enheten (`hiddenFrom`), räknat en gång per steg | `isEntityVisibleTo` frågas för varje enhet av strid, torn och rendering; att leta betraktare vid varje fråga hade kostat för mycket med 400 enheter. Fältet ingår i kontrollsumman, så två spelare är överens |
 | R2 | Bakhållet är en egenskap hos rasen (`RaceDef.ambush`), inte hos varje enhetstyp | Det är tigrarnas särdrag och gäller alla deras enheter. Vargarnas flockbonus kan läggas bredvid på samma sätt |
+| R4a | Aporna har ingen egen regel; allt som är deras ligger i värden | Godkänt med förslaget. Ekonomin är deras särdrag, och den går att uttrycka helt i fält som fanns: takt, last, byggtid, pris |
+| R4a | Åkerns och fiskets takt är byggnadens (`work.secondsPerUnit`), satt per ras | Arbetarens `gatherRate` gäller bara bär och träd. Utan egna värden på Nötlund och Näthydda hade apornas försprång försvunnit så fort bären tog slut |
+| R4a | Slungans sten är en egen sorts projektil med egen bild, utan lagfärg | Ett spjut ur en slunga hade sett fel ut. En sten har inget att färga; vems den är syns på vem som kastar |
+| R4a | Takten i panelen skrivs med två decimaler | 1,25 avrundat till en decimal blir 1,3, som inte är värdet. De gamla värdena har högst en decimal och ändras inte |
 | R1b | Balansen mäts med skript utanför repot, inte med ett test i sviten | 192 hela matcher tar tio minuter på fyra kärnor. Värdet och trösklarna det vilar på hålls av enhetstester i `tigers.test.ts`; själva mätningen står i `progress.md` |
 | R1a | Ett långt namn på en kommandoknapp ritas mindre (som sämst 75 %), som beskrivningsraden redan gjorde | "Bygg Djungelgömma" är 151 px brett och knappen har rum för 135 på en dator och 120 på den minsta telefonen. Björnarnas namn fick plats, så raden hade ingen sådan regel |
 | R1a | Djuret står i en rubrik över knappen ("Din klan: tigrar"), klanens namn på knappen | "Glödklorna" säger inte att det är tigrar. Båda på knappen fick inte plats på en telefon; rubriken är samma mönster som banans ("Bana: skog och sjöar") |

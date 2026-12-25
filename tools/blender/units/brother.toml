@@ -1,0 +1,52 @@
+# The staff fighter: a cloth tunic with a sash, leather wraps and a headband,
+# and a long staff capped with brass. No shield and no armour.
+# Built for the apes. In the game: "stavbroder".
+name = "brother"
+game_unit = "stavbroder"
+size_class = "warrior"   # which height the size standard gives it; see game.toml
+
+# How fast it moves in the game, in tiles a second: the same number as in
+# src/data/units.ts (a test compares them). The gait is fitted to it.
+[movement]
+speed = 2.4
+
+# The animations this unit is drawn with, from the shared library in animations/.
+[animations]
+list = ["idle", "walk", "attack", "defeat"]
+
+[armor]
+tunic = true            # team colour: over the body, with a skirt and short sleeves
+skirt_length = 0.24
+sleeve_length = 0.35    # how far down the upper arm the sleeves reach, 0..1
+wraps = true            # leather around the forearms and the shins
+sash = true             # team colour, around the waist
+headband = true         # team colour, with tails behind
+belt = true
+
+[weapon]
+type = "staff"          # a long pole with a brass cap at each end
+hand = "right"
+length = 2.1            # from end to end; it is held a little below the middle
+direction = [-0.22, -0.2, 1.0]    # where its upper end points
+flat_axis = [1.0, 0.0, 0.0]
+
+[colors]
+steel = "#8a94a0"
+steel_dark = "#49515c"
+blade = "#c6ced8"
+brass = "#c2933a"
+leather = "#4a2e1a"
+wood = "#7a5a34"
+
+# The static pose: which way each part of a limb points from its joint.
+# The figure faces -Y; its right side is -X. A ready stance, the staff upright.
+[pose]
+head_pitch_deg = 8.0
+upper_arm_r = [-0.55, -0.15, -0.8]
+forearm_r = [-0.15, -0.7, 0.55]
+upper_arm_l = [0.5, -0.2, -0.85]
+forearm_l = [0.05, -0.6, -0.75]
+thigh_l = [0.26, -0.36, -1.0]     # the left foot leads
+shin_l = [0.02, 0.24, -1.0]
+thigh_r = [-0.28, 0.2, -1.0]
+shin_r = [-0.04, 0.16, -1.0]

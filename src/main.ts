@@ -78,7 +78,7 @@ const delayTurns = testMode
   : 0;
 
 // The clans: the player's own and the opponent's, as chosen on the start
-// screen last, or as ?race= and ?enemy= say (bear or tiger).
+// screen last, or as ?race= and ?enemy= say (bear, tiger or ape).
 const chosen = rememberedRaces();
 const ownRace = chooseRace({ restarted, inAddress: params.get('race'), remembered: chosen.own });
 const enemyRace = chooseRace({

@@ -14,6 +14,7 @@ import { BUILDING_VISUALS, MUZZLE_HEIGHT, THROW_HEIGHT } from './visuals';
 export const PROJECTILE_FRAMES: Record<ProjectileKind, string> = {
   arrow: 'arrow',
   javelin: 'javelin',
+  stone: 'stone',
 };
 export const HIT_FRAME = 'hit';
 

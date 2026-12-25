@@ -120,9 +120,19 @@ describe('the data', () => {
     ]);
   });
 
-  it('only the palisade and the gate are pieces of wall, and what the tigers have for them', () => {
+  it('only the palisade and the gate are pieces of wall, and what the tigers and the apes have for them', () => {
     const walls = Object.entries(BUILDING_DEFS).filter(([, def]) => def.wall !== undefined);
-    expect(walls.map(([type]) => type)).toEqual(['palissad', 'port', 'bambuvall', 'bambuport']);
+    expect(walls.map(([type]) => type)).toEqual([
+      'palissad',
+      'port',
+      'bambuvall',
+      'bambuport',
+      'flatverk',
+      'flatport',
+    ]);
+    expect(BUILDING_DEFS.flatverk.wall).toBe('segment');
+    expect(BUILDING_DEFS.flatport.wall).toBe('gate');
+    expect(BUILDING_DEFS.flatport.replaces).toEqual(['flatverk']);
     expect(BUILDING_DEFS.bambuvall.wall).toBe('segment');
     expect(BUILDING_DEFS.bambuport.wall).toBe('gate');
     expect(BUILDING_DEFS.bambuport.replaces).toEqual(['bambuvall']);
