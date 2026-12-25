@@ -129,8 +129,8 @@ spelaren väljer på startskärmen både sin egen klan och motståndarens.
 Namnen godkändes av användaren 2026-12-24 ("Kör som rekommenderas").
 Enheternas värden står i avsnitt 7 och byggnadernas i avsnitt 8.
 
-**Det som inte finns än:** tigrarnas särdrag bakhåll (fas R2), och
-balansen mot björnarna är inte inställd (fas R1b). Tigrarnas byggnader
+**Det som inte finns än:** tigrarnas särdrag bakhåll (fas R2).
+Balansen mot björnarna är inställd i fas R1b, se avsnitt 7. Tigrarnas byggnader
 har björnarnas former i tigrarnas färger och med tigrarnas sigill; egna
 former kan komma senare.
 
@@ -241,7 +241,7 @@ synfält, vad enheten kan och befolkningskostnad. Värdena ligger i
 |---|---|---|---|
 | Motsvarar | Samlare | Ramkrigare | Ramkastare |
 | Tränas i | Glödhov | Klohall | Kastgård |
-| Liv | 30 (björnens 40) | 70 (100) | 45 (60) |
+| Liv | 30 (björnens 40) | 70 (100) | 50 (60); 45 före fas R1b |
 | Skada / träff | 3 (3) | 13 (10) | Kast 9 (8), slag på nära håll 3 (3) |
 | Rustning | 0 (0) | 0 (1) | 0 (0) |
 | Tid mellan slag | 1,5 s (1,5) | 1,0 s (1,2) | 1,4 s mellan kast (1,4) |
@@ -250,6 +250,17 @@ synfält, vad enheten kan och befolkningskostnad. Värdena ligger i
 
 Uppgraderingarna Vapen, Rustning och Verktyg gäller tigrarnas enheter
 på samma sätt som björnarnas.
+
+**Balansen mot björnarna (fas R1b, 2026-12-24).** Ett värde är ändrat
+från startvärdena: Gnistkastaren har 50 liv i stället för 45, och tål
+då sju kast av en Ramkastare i stället för sex (fortfarande fem slag av
+en Ramkrigare). Med det vinner tigrarna, när två datorspelare på Medel
+möts, 50 % på Granheden, Bärnstensdjungeln och Dimsjöarna och 42 % på
+Vindstäppen (48 matcher per bana: 24 frön, vart och ett med sidorna
+bytta). Utfallet är mycket känsligt för värdena: med 75 liv för Glödklon
+vinner tigrarna 78 %, eftersom den då tål åtta slag av en Ramkrigare i
+stället för sju. Ändra därför inget av rasernas stridsvärden utan att
+mäta om.
 
 Stridsregler:
 - Skada = anfallarens skada − målets rustning, minst 1.

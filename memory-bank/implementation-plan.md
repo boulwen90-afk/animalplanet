@@ -751,7 +751,7 @@ med tigrarna, eftersom deras krigarfigur redan finns.
 |---|---|---|---|---|
 | Arbetare | 30 (40) | 3,0 (2,5) | 3 (3) | Samma pris |
 | Närstridare | 70 (100) | 2,9 (2,2) | 13 (10) | Ingen rustning (1); ett slag per 1,0 s (1,2) |
-| Kastare | 45 (60) | 2,6 (2,0) | 9 (8) per kast | Räckvidd 6 (7) |
+| Kastare | 45 (60); 50 sedan fas R1b | 2,6 (2,0) | 9 (8) per kast | Räckvidd 6 (7) |
 | Byggnader | 75 % av björnarnas | | | Samma priser |
 
 Namn på tigrarnas enheter och byggnader föreslås i fas R1, innan något
@@ -769,7 +769,7 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | F1 (genomförd 2026-12-24) | Försvarsfasen, del 1: uppgraderingarna Stenmur (palissad och port: dubbelt liv, 2 i rustning) och Stentorn (vakttorn: 800 liv, 12 i skada, 7 i räckvidd) i Smedjan, med bilder i sten | Ja | Ett arbetspass |
 | F2 (genomförd 2026-12-24) | Försvarsfasen, del 2: byggnaderna Örtstuga (110 trä, 350 liv, 2×2, 25 s, fliken Försvar; läker egna enheter inom 4 rutor med 2 liv per sekund) och Bytesbod (100 trä, 350 liv, 2×2, 25 s, fliken Ekonomi; byter 100 trä mot 50 mat och 100 mat mot 50 trä) | Ja | Ett arbetspass |
 | R1a (genomförd 2026-12-24) | Tigrarna går att spela: enheter och byggnader som data med de godkända namnen, två nya figurer (Strövare, Gnistkastare), tretton byggnader i tigrarnas färger, val av klan och motståndare på startskärmen | Ja | Ett arbetspass |
-| R1b | Balansen mellan tigrar och björnar: två datorspelare på Medel, en av varje ras, ska vinna mellan 40 och 60 % var över tolv frön på varje bana | Ja | Ett arbetspass |
+| R1b (genomförd 2026-12-24) | Balansen mellan tigrar och björnar: två datorspelare på Medel, en av varje ras, ska vinna mellan 40 och 60 % var över tolv frön på varje bana. Ett värde ändrat: Gnistkastaren 50 liv (45) | Ja | Ett arbetspass |
 | R2 | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
 | R4 | Aporna, billiga och många, med slungor | Ja | Som R3 |
@@ -857,6 +857,44 @@ klanraden ska få plats. Matcher mellan björnar är oförändrade, steg för
 steg. Balansen mellan raserna är mätt men inte inställd; det är fas
 R1b. Hela avstämningen står i `progress.md`.
 
+**Utfall i fas R1b (2026-12-24).** Mätt med två datorspelare på Medel,
+en av varje ras, tolv frön per bana och varje frö spelat två gånger med
+sidorna bytta (24 matcher per bana). Med startvärdena vann tigrarna 54
+% på Bärnstensdjungeln, 42 % på Dimsjöarna, 46 % på Granheden och 42 %
+på Vindstäppen: inom målet på alla fyra. Med tolv frön till (13–24)
+föll Granheden till 29 %, och över alla 192 matcher vann tigrarna 44 %.
+Ett värde är därför ändrat: Gnistkastaren har 50 liv i stället för 45.
+Med det vinner tigrarna 50 %, 50 %, 50 % och 42 % (Bärnstensdjungeln,
+Dimsjöarna, Granheden, Vindstäppen) över 48 matcher per bana, och
+ligger inom målet på alla fyra banor i båda halvorna av fröna var för
+sig. Fyra andra ändringar prövades och förkastades, se `progress.md`.
+Det viktigaste fyndet är hur känslig balansen är: 5 liv till för
+Glödklon ger 78 % i stället för 44.
+
+### Rasernas styrkor (förslag, inte godkänt)
+
+Användaren skrev 2026-12-24, under fas R1b: "Olika raser bör ha olika
+styrkor. En ras kan vara bättre på att skaffa förnödenheter, en är
+bättre på försvar etc". I dag skiljer sig björnar och tigrar bara i
+strid och i byggnadernas liv. Förslaget är att varje ras är bäst på en
+sak och sämst på en annan, uttryckt i värden i `src/data/`:
+
+| Ras | Bäst på | Sämst på | Finns redan | Läggs till |
+|---|---|---|---|---|
+| Björnar (Järnramarna) | Försvar | Fart | Mest liv, rustning, byggnader med fullt liv | Vakttornet gör 10 i skada (8) och Stentornet 14 (12); Örtstugan läker 3 liv/s (2) |
+| Tigrar (Glödklorna) | Anfall | Försvar | Snabbast, hårdast slag; byggnader med 75 % liv | Bakhåll (fas R2). Bambutornet behåller 8 i skada och Balsamhyddan 2 liv/s |
+| Apor (Lianbrödraskapet) | Förnödenheter | Närstrid | Inte byggd | Arbetaren samlar 1,25 per sekund (1,0) och bär 12 (10); byggnader byggs 25 % fortare; enheter 20 % billigare med mindre liv; slungor |
+| Vargar (Månflocken) | Räder och rörlighet | Byggnader | Inte byggd | Flockbonus nära varandra; snabbaste soldaterna; byggnader med 60 % liv |
+
+Värdena är startvärden. Målet för balansen är detsamma (40–60 % mellan
+varje par av raser på varje bana), och fas R1b visade att varje sådan
+ändring måste mätas om.
+
+**Föreslagen ordning:** en liten fas för björnarnas försvar (tornens
+skada och Örtstugans läkning, med ny mätning), därefter R2 (tigrarnas
+bakhåll), sedan aporna före vargarna, eftersom aporna är rasen som är
+bäst på förnödenheter.
+
 ### Hur det hänger ihop med multiplayer
 
 Bana och ras blir en del av det två spelare måste vara överens om innan
@@ -865,6 +903,8 @@ förslaget är B1, R0 och R1 före M3.
 
 ### Öppet
 
+- Om förslaget "Rasernas styrkor" ovan godkänns, med vilka värden och i
+  vilken ordning. *Väntar på användarens svar.*
 - Om tigrarnas byggnader ska vara björnarnas former i tigrarnas färger
   och med tigrarnas sigill (litet arbete), eller egna former (stort).
   *Tolkat 2026-12-24 som det första, se överst. Bekräftat samma dag
