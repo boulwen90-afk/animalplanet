@@ -254,6 +254,15 @@ shadow = false
 type = "javelin"
 length = 0.8
 
+# What a slinger slings: a round stone. It has nothing in its side's colour.
+[[item]]
+name = "stone"
+kind = "projectile"
+shadow = false
+[[item.part]]
+type = "sling_stone"
+radius = 0.07
+
 [[item]]
 name = "hit"
 kind = "spark"

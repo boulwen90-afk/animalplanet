@@ -1,5 +1,14 @@
 import type { LoadKind } from '../../data/resources';
 import type { UnitType } from '../../data/types';
+import apeBrotherAtlasUrl from '../../../assets/characters/ape_brother/ape_brother.json?url';
+import apeBrotherBaseUrl from '../../../assets/characters/ape_brother/ape_brother.png';
+import apeBrotherMaskUrl from '../../../assets/characters/ape_brother/ape_brother_mask.png';
+import apeThrowerAtlasUrl from '../../../assets/characters/ape_thrower/ape_thrower.json?url';
+import apeThrowerBaseUrl from '../../../assets/characters/ape_thrower/ape_thrower.png';
+import apeThrowerMaskUrl from '../../../assets/characters/ape_thrower/ape_thrower_mask.png';
+import apeWorkerAtlasUrl from '../../../assets/characters/ape_worker/ape_worker.json?url';
+import apeWorkerBaseUrl from '../../../assets/characters/ape_worker/ape_worker.png';
+import apeWorkerMaskUrl from '../../../assets/characters/ape_worker/ape_worker_mask.png';
 import bearThrowerAtlasUrl from '../../../assets/characters/bear_thrower/bear_thrower.json?url';
 import bearThrowerBaseUrl from '../../../assets/characters/bear_thrower/bear_thrower.png';
 import bearThrowerMaskUrl from '../../../assets/characters/bear_thrower/bear_thrower_mask.png';
@@ -82,5 +91,29 @@ export const CHARACTERS: Partial<Record<UnitType, CharacterSource>> = {
     atlasUrl: tigerThrowerAtlasUrl,
     baseUrl: tigerThrowerBaseUrl,
     maskUrl: tigerThrowerMaskUrl,
+  },
+  plockare: {
+    name: 'ape_worker',
+    atlasUrl: apeWorkerAtlasUrl,
+    baseUrl: apeWorkerBaseUrl,
+    maskUrl: apeWorkerMaskUrl,
+    loads: {
+      wood: 'load_wood',
+      berries: 'load_berries',
+      fish: 'load_fish',
+      grain: 'load_grain',
+    },
+  },
+  stavbroder: {
+    name: 'ape_brother',
+    atlasUrl: apeBrotherAtlasUrl,
+    baseUrl: apeBrotherBaseUrl,
+    maskUrl: apeBrotherMaskUrl,
+  },
+  slungare: {
+    name: 'ape_thrower',
+    atlasUrl: apeThrowerAtlasUrl,
+    baseUrl: apeThrowerBaseUrl,
+    maskUrl: apeThrowerMaskUrl,
   },
 };

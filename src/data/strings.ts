@@ -14,13 +14,19 @@ export const STRINGS = {
     strovare: 'Strövare',
     glodklo: 'Glödklo',
     gnistkastare: 'Gnistkastare',
+    plockare: 'Plockare',
+    stavbroder: 'Stavbroder',
+    slungare: 'Slungare',
   } satisfies Record<UnitType, string>,
   /** The units whose names are not the same when there are several of them. */
-  unitsPlural: { glodklo: 'Glödklor' } as Partial<Record<UnitType, string>>,
+  unitsPlural: { glodklo: 'Glödklor', stavbroder: 'Stavbröder' } as Partial<
+    Record<UnitType, string>
+  >,
   /** The races: the name of the clan the player picks, and of the kind of animal. */
   races: {
     bear: { clan: 'Järnramarna', animal: 'Björnar' },
     tiger: { clan: 'Glödklorna', animal: 'Tigrar' },
+    ape: { clan: 'Lianbrödraskapet', animal: 'Apor' },
   } satisfies Record<RaceName, { clan: string; animal: string }>,
   buildings: {
     storide: 'Storide',
@@ -49,12 +55,25 @@ export const STRINGS = {
     bambuport: 'Bambuport',
     balsamhydda: 'Balsamhydda',
     bytestalt: 'Bytestält',
+    krontrad: 'Kronträd',
+    korgloft: 'Korgloft',
+    stavgard: 'Stavgård',
+    tradkoja: 'Trädkoja',
+    notlund: 'Nötlund',
+    nathydda: 'Näthydda',
+    liantorn: 'Liantorn',
+    silversmedja: 'Silversmedja',
+    slungplan: 'Slungplan',
+    flatverk: 'Flätverk',
+    flatport: 'Flätport',
+    salvkoja: 'Salvkoja',
+    byteskoja: 'Byteskoja',
   } satisfies Record<BuildingType, string>,
   /**
    * The buildings whose names take "en" where a sentence names one: the
    * others take "ett".
    */
-  commonGender: ['lya'] as readonly BuildingType[],
+  commonGender: ['lya', 'tradkoja'] as readonly BuildingType[],
   /** The maps: their names, and a few words on what each is like. */
   maps: {
     granheden: { name: 'Granheden', description: 'skog och sjöar' },
@@ -96,6 +115,19 @@ export const STRINGS = {
     bambuport: 'Bara egna går igenom',
     balsamhydda: 'Läker egna enheter',
     bytestalt: 'Byter trä och mat',
+    krontrad: 'Huvudbyggnad',
+    korgloft: 'Lämna mat och trä',
+    stavgard: 'Tränar Stavbröder',
+    tradkoja: '+5 befolkning',
+    notlund: 'Oändlig mat, 1 Plockare',
+    nathydda: 'Vid vatten, 3 Plockare',
+    liantorn: 'Skjuter på fiender',
+    silversmedja: 'Uppgraderar enheter',
+    slungplan: 'Tränar Slungare',
+    flatverk: 'Dras ut i en linje',
+    flatport: 'Bara egna går igenom',
+    salvkoja: 'Läker egna enheter',
+    byteskoja: 'Byter trä och mat',
   } satisfies Record<BuildingType, string>,
   /** The upgrades worked out at a Smedja: their names, and what a level of each gives. */
   upgrades: {
@@ -140,6 +172,9 @@ export const STRINGS = {
     strovare: 'Samlar och bygger',
     glodklo: 'Slåss i närstrid',
     gnistkastare: 'Kastar spjut på avstånd',
+    plockare: 'Samlar och bygger',
+    stavbroder: 'Slåss i närstrid',
+    slungare: 'Slungar sten på avstånd',
   } satisfies Record<UnitType, string>,
   resources: {
     food: 'Mat',

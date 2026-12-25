@@ -1,5 +1,12 @@
 import type { Cost } from './resources';
-import type { BearUnitType, BuildingType, ProjectileKind, TigerUnitType, UnitType } from './types';
+import type {
+  ApeUnitType,
+  BearUnitType,
+  BuildingType,
+  ProjectileKind,
+  TigerUnitType,
+  UnitType,
+} from './types';
 
 export type { UnitType } from './types';
 
@@ -195,8 +202,66 @@ const TIGER_UNITS: Record<TigerUnitType, UnitDef> = {
   },
 };
 
+/**
+ * The apes' units: each is the bears' unit of the same kind with what
+ * differs written out. The apes are the race that is best at supplies and
+ * worst hand to hand: their worker gathers faster and carries more, their
+ * units cost a fifth less and have less life, and their thrower slings
+ * stones faster than anyone throws. See GDD section 5.
+ */
+const APE_UNITS: Record<ApeUnitType, UnitDef> = {
+  /** Worker: gathers a quarter faster than the others' and carries a fifth more. */
+  plockare: {
+    ...BEAR_UNITS.samlare,
+    cost: { food: 40 },
+    hp: 30,
+    carryCapacity: 12,
+    gatherRate: 1.25,
+    builds: [
+      'korgloft',
+      'stavgard',
+      'tradkoja',
+      'notlund',
+      'nathydda',
+      'liantorn',
+      'silversmedja',
+      'slungplan',
+      'flatverk',
+      'flatport',
+      'salvkoja',
+      'byteskoja',
+    ],
+  },
+  /** Soldier: a staff and no armour. It strikes less hard than the others' and stands less. */
+  stavbroder: {
+    ...BEAR_UNITS.ramkrigare,
+    cost: { food: 48, wood: 20 },
+    hp: 75,
+    speed: 2.4,
+    damage: 8,
+    armor: 0,
+  },
+  /** Slinger: a lighter stone than a javelin, thrown as far and more often. */
+  slungare: {
+    ...BEAR_UNITS.ramkastare,
+    cost: { food: 36, wood: 20 },
+    hp: 45,
+    speed: 2.2,
+    ranged: {
+      ...BEAR_UNITS.ramkastare.ranged!,
+      damage: 7,
+      cooldown: 1.1,
+      projectile: 'stone',
+    },
+  },
+};
+
 /** Unit types. */
-export const UNIT_DEFS: Record<UnitType, UnitDef> = { ...BEAR_UNITS, ...TIGER_UNITS };
+export const UNIT_DEFS: Record<UnitType, UnitDef> = {
+  ...BEAR_UNITS,
+  ...TIGER_UNITS,
+  ...APE_UNITS,
+};
 
 export const COMBAT_CONFIG = {
   /** A unit chasing a moving target looks for a new path this often, in seconds. */

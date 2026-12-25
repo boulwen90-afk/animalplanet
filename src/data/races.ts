@@ -9,7 +9,7 @@ import type { BuildingType, UnitType } from './types';
  * buildings.ts; a race only says which of them are its own. See GDD
  * section 5.
  */
-export const RACE_NAMES = ['bear', 'tiger'] as const;
+export const RACE_NAMES = ['bear', 'tiger', 'ape'] as const;
 
 export type RaceName = (typeof RACE_NAMES)[number];
 
@@ -103,6 +103,34 @@ export const RACES: Record<RaceName, RaceDef> = {
     // The tigers' own: beside forest they are seen only from 3 tiles, and
     // one that has struck or thrown is in plain sight for 3 seconds.
     ambush: { cover: 'tree', seenWithin: 3, exposedSeconds: 3 },
+  },
+  /**
+   * The apes of Trädstaden Tusengren: Lianbrödraskapet. What is their own
+   * lies in the values of their units and buildings: they are the race
+   * that is best at supplies.
+   */
+  ape: {
+    units: ['plockare', 'stavbroder', 'slungare'],
+    buildings: [
+      'krontrad',
+      'korgloft',
+      'stavgard',
+      'tradkoja',
+      'notlund',
+      'nathydda',
+      'liantorn',
+      'silversmedja',
+      'slungplan',
+      'flatverk',
+      'flatport',
+      'salvkoja',
+      'byteskoja',
+    ],
+    start: {
+      building: 'krontrad',
+      units: [{ type: 'plockare', count: 3 }],
+      resources: { ...START_CONFIG.resources },
+    },
   },
 };
 

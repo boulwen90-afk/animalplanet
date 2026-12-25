@@ -1,5 +1,6 @@
 import type { Cost, LoadKind, ResourceType } from './resources';
 import type {
+  ApeBuildingType,
   BearBuildingType,
   BuildingType,
   ProjectileKind,
@@ -418,10 +419,68 @@ const TIGER_BUILDINGS: Record<TigerBuildingType, BuildingDef> = {
   bytestalt: { ...BEAR_BUILDINGS.bytesbod, hp: 263 },
 };
 
+/**
+ * The apes' buildings: each is the bears' building of the same kind with
+ * what differs written out. They cost the same and do the same, and train
+ * the apes' units. The apes build fast: a building takes three quarters of
+ * the bears' time (rounded to a whole second), and has 85 % of the life
+ * (rounded to a whole point). Their field and their fishing give food a
+ * quarter faster, as their worker gathers. See GDD section 5.
+ */
+const APE_BUILDINGS: Record<ApeBuildingType, BuildingDef> = {
+  /** Main building. */
+  krontrad: { ...BEAR_BUILDINGS.storide, trains: ['plockare'], hp: 1275 },
+  /** Storehouse. */
+  korgloft: { ...BEAR_BUILDINGS.visthus, hp: 340, buildTime: 15 },
+  /** Barracks. */
+  stavgard: { ...BEAR_BUILDINGS.krigshall, trains: ['stavbroder'], hp: 595, buildTime: 26 },
+  /** Housing. */
+  tradkoja: { ...BEAR_BUILDINGS.ide, hp: 255, buildTime: 11 },
+  /** Field: a grove of nut trees. */
+  notlund: {
+    ...BEAR_BUILDINGS.odling,
+    hp: 170,
+    buildTime: 15,
+    work: { ...BEAR_BUILDINGS.odling.work!, secondsPerUnit: 2 },
+  },
+  /** Fishing hut. */
+  nathydda: {
+    ...BEAR_BUILDINGS.fiskehytta,
+    hp: 298,
+    buildTime: 19,
+    work: { ...BEAR_BUILDINGS.fiskehytta.work!, secondsPerUnit: 1.3 },
+  },
+  /** Watchtower. It shoots as the tigers' does: only the bears have the stronger one. */
+  liantorn: {
+    ...BEAR_BUILDINGS.vakttorn,
+    hp: 425,
+    buildTime: 23,
+    attack: { ...BEAR_BUILDINGS.vakttorn.attack!, damage: 9 },
+  },
+  /** Where upgrades are worked out. */
+  silversmedja: { ...BEAR_BUILDINGS.smedja, hp: 510, buildTime: 26 },
+  /** Slinging ground. */
+  slungplan: { ...BEAR_BUILDINGS.kastbana, trains: ['slungare'], hp: 425, buildTime: 23 },
+  /** A piece of wall. */
+  flatverk: { ...BEAR_BUILDINGS.palissad, hp: 213, buildTime: 3 },
+  /** A gate, put into a wall of the apes' own. */
+  flatport: { ...BEAR_BUILDINGS.port, hp: 340, buildTime: 11, replaces: ['flatverk'] },
+  /** Heals, at the pace the tigers' hut does. */
+  salvkoja: {
+    ...BEAR_BUILDINGS.ortstuga,
+    hp: 298,
+    buildTime: 19,
+    heals: { ...BEAR_BUILDINGS.ortstuga.heals!, hpPerSecond: 2 },
+  },
+  /** Trades. */
+  byteskoja: { ...BEAR_BUILDINGS.bytesbod, hp: 298, buildTime: 19 },
+};
+
 /** Building types. */
 export const BUILDING_DEFS: Record<BuildingType, BuildingDef> = {
   ...BEAR_BUILDINGS,
   ...TIGER_BUILDINGS,
+  ...APE_BUILDINGS,
 };
 
 export const CONSTRUCTION_CONFIG = {

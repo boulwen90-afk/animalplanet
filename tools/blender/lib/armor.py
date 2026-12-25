@@ -420,6 +420,16 @@ def build_armor(
         )
         b.box("armor.buckle", middle + Vector((0, -by * 1.15, 0)), (0.16, 0.06, 0.16), pal["brass"])
 
+    if armor.get("pouch"):
+        # A leather bag at the left hip, hanging from the belt, open at the
+        # top with stones in it: what a slinger throws.
+        b.attach("hips")
+        at = hips + Vector((bx * 1.02, -by * 0.25, 0.02))
+        b.ellipsoid("armor.pouch", at, (0.13, 0.15, 0.16), pal["leather"], detail=1)
+        b.limb("armor.pouch_strap", at + Vector((0, 0, 0.12)), at + Vector((-0.04, 0, 0.2)), 0.035, 0.035, pal["leather"], 6)
+        for i, (x, y) in enumerate(((0.0, -0.05), (0.03, 0.05), (-0.04, 0.03))):
+            b.ellipsoid(f"armor.pouch_stone_{i}", at + Vector((x, y, 0.14)), (0.06,) * 3, pal["steel"], detail=1)
+
     if armor.get("tabard"):
         # A strip of cloth in the team colour, hanging from the belt and ending in a point.
         y, w = -by * 1.17, 0.19

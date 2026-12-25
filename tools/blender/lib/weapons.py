@@ -119,6 +119,32 @@ def build_weapon(b: Builder, weapon: dict, hand: Vector, pal: Palette, group: st
         belly = neck + d * (head * 0.38)
         b.limb(f"{group}.head", neck + d * 0.03, belly, width * 0.45, width, pal["blade"], 4, 0.3, wide)
         b.limb(f"{group}.head_tip", belly, tip, width, 0.0, pal["blade"], 4, 0.3, wide)
+    elif kind == "staff":
+        # A long pole held a little below its middle, with a brass cap at
+        # each end and a binding in the team colour under the upper one.
+        butt = hand - d * (length * 0.42)
+        top = hand + d * (length * 0.58)
+        b.limb(f"{group}.haft", butt, top, 0.045, 0.042, pal["wood"], 6)
+        b.limb(f"{group}.grip", hand - d * 0.14, hand + d * 0.14, 0.052, 0.052, pal["leather"], 6)
+        b.limb(f"{group}.cap_top", top - d * 0.02, top + d * 0.12, 0.062, 0.05, pal["brass"], 6)
+        b.limb(f"{group}.cap_butt", butt - d * 0.12, butt + d * 0.02, 0.05, 0.062, pal["brass"], 6)
+        b.limb(f"{group}.binding", top - d * 0.3, top - d * 0.14, 0.055, 0.055, pal["team"], 6)
+    elif kind == "sling":
+        # A sling: two cords from the hand to a leather cradle with a stone
+        # in it. `direction` is the way it hangs, or flies, from the hand.
+        end = hand + d * length
+        for sign in (1.0, -1.0):
+            b.limb(
+                f"{group}.cord_{'a' if sign > 0 else 'b'}",
+                hand + across * sign * 0.02,
+                end + across * sign * 0.07,
+                0.016,
+                0.016,
+                pal["leather"],
+                4,
+            )
+        b.ellipsoid(f"{group}.cradle", end + d * 0.03, (0.11, 0.09, 0.07), pal["leather"], detail=1, rotation=turn)
+        b.ellipsoid(f"{group}.stone", end - d * 0.02, (0.085,) * 3, pal["steel"], detail=1)
     else:
         raise ValueError(f"Unknown weapon type {kind!r}")
 

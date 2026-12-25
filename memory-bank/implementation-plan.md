@@ -773,7 +773,8 @@ ras, vinner vardera mellan 40 och 60 % över tolv frön på varje bana.
 | S1 (genomförd 2026-12-25) | Björnarnas försvar, första delen av "Rasernas styrkor" nedan: Vakttornet gör 10 i skada (9) och 14 som Stentorn (12); Örtstugan läker 3 liv/s (2). Tigrarnas torn och hydda behåller de gamla värdena. Balansen mäts om | Ja | Ett arbetspass |
 | R2 (genomförd 2026-12-25) | Tigrarnas särdrag: bakhåll. En tiger intill skog syns för fienden först på 3 rutors håll | Ja | Ett arbetspass |
 | R3 | Vargarna, med flockbonus | Ja | Som R1 och R2, plus en ny rasfigur |
-| R4 | Aporna, billiga och många, med slungor | Ja | Som R3 |
+| R4a (genomförd 2026-12-25) | Aporna går att spela: enheter och byggnader som data med de godkända namnen och värdena, en ny rasfigur i tre versioner (Plockare, Stavbroder, Slungare), tretton byggnader i apornas färger, slungans sten, tre klaner på startskärmen | Ja | Ett arbetspass |
+| R4b | Balansen mellan apor och björnar och mellan apor och tigrar: 40–60 % på varje bana, 48 matcher per bana och par | Ja | Ett arbetspass |
 | B2 | Vid behov: en bana med bergsrygg och pass, större och mindre kartor, egna bilder per bana | Ja | Ett till två arbetspass |
 
 Varje fas är en egen pull request. Faserna B1 och R0 är oberoende av
@@ -926,10 +927,10 @@ Dimsjöarna, 48 % på Granheden och 42 % på Vindstäppen, 47 % av alla (45
 1–12 ligger Vindstäppen på 38 %. Datorspelaren utnyttjar inte bakhållet
 med flit. Hela avstämningen står i `progress.md`.
 
-### Förslag: aporna, fas R4 (2026-12-25, inte godkänt än)
+### Förslag: aporna, fas R4 (godkänt 2026-12-25 med "Ja")
 
-Lagt fram för användaren 2026-12-25 efter fas R2. **Ingenting av det
-här byggs förrän användaren har godkänt det.** Klanen, ledaren och
+Lagt fram för användaren 2026-12-25 efter fas R2 och godkänt samma dag
+("Ja"). Fas R4a är genomförd, se "Utfall i fas R4a" nedan. Klanen, ledaren och
 hemvisten står sedan förut i speldesigndokumentet (Lianbrödraskapet,
 Mäster Okobo Silverhand, Trädstaden Tusengren), och styrkorna är
 godkända i tabellen ovan. Det nya här är namnen och de exakta värdena.
@@ -987,6 +988,17 @@ björnarna har 100 %, tigrarna 75 % och vargarna ska ha 60 %).
 **Uppdelning** som för tigrarna: **R4a** (aporna går att spela) och
 **R4b** (balansen: 40–60 % mellan apor och björnar och mellan apor och
 tigrar på varje bana, 48 matcher per bana och par).
+
+**Utfall i fas R4a (2026-12-25).** Aporna går att spela med de
+godkända namnen och värdena: tre enheter, tretton byggnader, samma fem
+uppgraderingar, tre klaner på startskärmen, `?race=ape` och
+`?enemy=ape`, och datorspelaren spelar dem utan ändring. Ingen logik i
+`src/sim/` är ändrad. Det som inte stod i förslaget och som jag har
+bestämt själv: hur figurerna ser ut, byggnadernas exakta färger,
+avrundningen av halva liv och sekunder uppåt, att takten i
+markeringspanelen skrivs med två decimaler ("Samlar 1,25/s"), och
+pluralen "Stavbröder". **Balansen är inte mätt** (fas R4b). Hela
+avstämningen står i `progress.md`.
 
 ### Hur det hänger ihop med multiplayer
 

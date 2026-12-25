@@ -332,6 +332,21 @@ describe('describeStats', () => {
     expect(stats(state, worker.id)).toBe('Samlar 1/s · Rustning 0');
   });
 
+  it('shows the apes` worker`s pace with both its decimals: 1,25 a second, not 1,3', () => {
+    const state = openState(8, 8);
+    const worker = createUnit(state, 'plockare', 0, 2, 2);
+    expect(stats(state, worker.id)).toBe('Samlar 1,25/s · Rustning 0');
+    state.players[0]!.upgrades = { ...noUpgrades(), gathering: 1 };
+    expect(stats(state, worker.id)).toBe('Samlar 1,5/s (+20 %) · Rustning 0');
+    state.players[0]!.upgrades.gathering = 2;
+    expect(stats(state, worker.id)).toBe('Samlar 1,75/s (+40 %) · Rustning 0');
+    // The apes' slinger and soldier, as the others'.
+    const slinger = createUnit(state, 'slungare', 0, 3, 2);
+    const brother = createUnit(state, 'stavbroder', 0, 4, 2);
+    expect(stats(state, slinger.id)).toBe('Kast 7 · Räckvidd 7 · Slag 3 · Rustning 0');
+    expect(stats(state, brother.id)).toBe('Skada 8 · Rustning 0');
+  });
+
   it('counts the upgrades in, and says how much each has added', () => {
     const state = openState(8, 8);
     const soldier = createUnit(state, 'ramkrigare', 0, 2, 2);

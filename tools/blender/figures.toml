@@ -26,6 +26,20 @@ unit = "worker"
 race = "tiger"
 unit = "thrower"
 
+# The apes: their soldier has a figure of its own, and their worker and
+# thrower are the bears' units built on an ape (see [race.ape] in the unit files).
+[[figure]]
+race = "ape"
+unit = "brother"
+
+[[figure]]
+race = "ape"
+unit = "worker"
+
+[[figure]]
+race = "ape"
+unit = "thrower"
+
 # Buildings: `build.py --all` builds them too. Their configs are in buildings/<race>/.
 [[building]]
 race = "bear"
@@ -130,4 +144,57 @@ building = "herbhut"
 
 [[building]]
 race = "tiger"
+building = "trade"
+
+# The apes' buildings: the bears' descriptions in the apes' style (buildings/ape/style.toml).
+[[building]]
+race = "ape"
+building = "field"
+
+[[building]]
+race = "ape"
+building = "den"
+
+[[building]]
+race = "ape"
+building = "fishery"
+
+[[building]]
+race = "ape"
+building = "storage"
+
+[[building]]
+race = "ape"
+building = "barracks"
+
+[[building]]
+race = "ape"
+building = "main"
+
+[[building]]
+race = "ape"
+building = "tower"
+
+[[building]]
+race = "ape"
+building = "forge"
+
+[[building]]
+race = "ape"
+building = "range"
+
+[[building]]
+race = "ape"
+building = "wall"
+
+[[building]]
+race = "ape"
+building = "gate"
+
+[[building]]
+race = "ape"
+building = "herbhut"
+
+[[building]]
+race = "ape"
 building = "trade"

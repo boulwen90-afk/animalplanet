@@ -44,10 +44,11 @@ describe('the data', () => {
     expect(RACES.bear.buildings).toContain('ortstuga');
   });
 
-  it('no other building heals, but the Balsamhydda of the tigers, which heals 2 a second as far', () => {
+  it('no other building heals, but the Balsamhydda of the tigers and the Salvkoja of the apes, which heal 2 a second as far', () => {
     const healing = Object.entries(BUILDING_DEFS).filter(([, def]) => def.heals);
-    expect(healing.map(([type]) => type)).toEqual(['ortstuga', 'balsamhydda']);
+    expect(healing.map(([type]) => type)).toEqual(['ortstuga', 'balsamhydda', 'salvkoja']);
     expect(BUILDING_DEFS.balsamhydda.heals).toEqual({ hpPerSecond: 2, range: 4 });
+    expect(BUILDING_DEFS.salvkoja.heals).toEqual({ hpPerSecond: 2, range: 4 });
   });
 });
 

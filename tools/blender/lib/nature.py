@@ -232,6 +232,21 @@ def javelin(b: Builder, pal: Palette, p: dict, name: str) -> None:
     b.limb(f"{name}.tip", neck + right * head * 0.4, tip, r * 2.8, 0.0, pal["iron_light"], 4)
 
 
+def sling_stone(b: Builder, pal: Palette, p: dict, name: str) -> None:
+    """
+    A stone from a sling: a round, pale stone on the middle of the tile, a
+    little longer the way it flies (to the right on the screen), with a
+    darker one behind it as its wake. The game turns the picture the way
+    the stone flies.
+    """
+    foot = _at(p) + UP * 0.03
+    right = Vector((1.0, 1.0, 0.0)).normalized()
+    r = p.get("radius", 0.07)
+    turn = Matrix.Rotation(math.pi / 4, 4, "Z")
+    b.ellipsoid(f"{name}.wake", foot - right * r * 1.5, (r * 1.2, r * 0.55, r * 0.55), pal["rock_dark"], detail=1, rotation=turn)
+    b.ellipsoid(f"{name}.stone", foot, (r * 1.25, r, r), pal["rock_light"], detail=1, rotation=turn)
+
+
 def burst(b: Builder, pal: Palette, p: dict, name: str) -> None:
     """Where something lands: pale splinters flying out from a point, each (across, up, length)."""
     centre = _at(p) + UP * p.get("height", 0.2)
@@ -245,6 +260,7 @@ def burst(b: Builder, pal: Palette, p: dict, name: str) -> None:
 PARTS = {
     "arrow": arrow,
     "javelin": javelin,
+    "sling_stone": sling_stone,
     "burst": burst,
     "smoke": smoke,
     "flame": flame,

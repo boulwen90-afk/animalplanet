@@ -45,7 +45,7 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   läker 3 liv per sekund (2). Tigrarnas torn och hydda har kvar de gamla
   värdena. Tigrarna vann 42–50 % på de fyra banorna över 48 matcher
   var (45 % av alla; 48 % före fasen). Mergad (pull request 36)
-- **Senaste ändring (2026-12-25):** fas R2, tigrarnas bakhåll: en tiger
+- **Ändring 2026-12-25:** fas R2, tigrarnas bakhåll: en tiger
   intill skog syns för fienden först på 3 rutors håll och kan inte
   angripas till dess; den som slår eller kastar syns i 3 sekunder.
   Gäller också mot datorspelaren. Tigrarna vinner 42–54 % på de fyra
@@ -53,10 +53,17 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   är mergad står i GitHub
 - **Mergat 2026-12-25:** fas R2 (pull request 37), på användarens "Ja
   hör det"
-- **Nästa fas enligt den godkända ordningen:** aporna (fas R4), rasen
-  som är bäst på förnödenheter; därefter vargarna (R3). Inte påbörjad.
-  **Förslag med namn och värden lagt fram 2026-12-25** (sist under
-  "Rasernas styrkor" i `implementation-plan.md`), inte godkänt än
+- **Godkänt av användaren 2026-12-25** ("Ja"): förslaget för aporna
+  med namn och värden (sist under "Rasernas styrkor" i
+  `implementation-plan.md`)
+- **Senaste ändring (2026-12-25):** fas R4a, aporna går att spela:
+  klanen Lianbrödraskapet med tre enheter (Plockare, Stavbroder,
+  Slungare) och tretton byggnader, och tre klaner på startskärmen.
+  **Balansen är inte mätt.** Se "Efter MVP:n". Om den är mergad står i
+  GitHub
+- **Nästa fas enligt den godkända ordningen:** R4b, balansen mellan
+  apor och björnar och mellan apor och tigrar (40–60 % på varje bana);
+  därefter vargarna (R3). Inte påbörjad
 - **Godkänt av användaren 2026-12-24** ("Kör som rekommenderas"):
   tigrarnas namn; motsvarigheter till Örtstuga och Bytesbod med samma
   värden; samma fem uppgraderingar; björnarnas former i tigrarnas
@@ -946,6 +953,133 @@ vänsterknappen inte flyttar kameran, drag med ett finger, och att
   på verklig tid.
 
 ## Efter MVP:n
+
+### Fas R4a: aporna går att spela (2026-12-25)
+
+Användaren godkände förslaget för aporna med **"Ja"** på frågan
+"Godkänner du förslaget för aporna, så att jag börjar med fas R4a?".
+Förslaget står sist under "Rasernas styrkor" i
+`implementation-plan.md`. Pull request 37 (fas R2) mergades före det på
+användarens "Ja hör det".
+
+**Skärmdumpar** (frö 3): `docs/screenshots/apor-r4a-startskarm.png`
+(1280×720: "Din klan: apor", knappen "Lianbrödraskapet ›", texten "bygg
+en Stavgård och träna Stavbröder"), `apor-r4a-liten-startskarm.png`
+(320×568) och `apor-r4a-liggande-startskarm.png` (667×375), båda med
+apor på båda sidor, som är de längsta namnen;
+`apor-r4a-bas.png` (en apbas med nio byggnader, flätverk och port,
+Stavbröder och Slungare), `apor-r4a-stavgard.png` (Stavgården markerad:
+"Liv 595/595", "Träna Stavbroder, 48 mat, 20 trä"),
+`apor-r4a-byggmeny.png` (en Plockare markerad: "Samlar 1,25/s ·
+Rustning 0" och byggmenyns flik Ekonomi) och `apor-r4a-slungare.png`
+(fyra Slungare mot fyra Ramkrigare, med stenar i luften). Figurernas
+och byggnadernas förhandsbilder ligger i `assets/previews/ape_*/`.
+
+**Vad som är gjort**
+
+- **Tre enheter** med de godkända värdena (`APE_UNITS`): Plockare,
+  Stavbroder och Slungare. Var och en är björnarnas motsvarighet med
+  skillnaderna utskrivna.
+- **Tretton byggnader** (`APE_BUILDINGS`) med björnarnas pris och
+  funktion, 85 % av livet och 75 % av byggtiden. Nötlunden ger en mat
+  per 2,0 s och Näthyddan en per 1,3 s. Liantornet gör 9 i skada och
+  Salvkojan läker 2 liv per sekund, som tigrarnas.
+- **Samma fem uppgraderingar**; apornas typer står i listorna.
+- **Slungans sten** är en ny sorts projektil (`stone`) med egen bild.
+- **Startskärmen** bläddrar mellan tre klaner. `?race=ape` och
+  `?enemy=ape` fungerar.
+- **Datorspelaren** spelar aporna utan ändring i sin kod.
+- **Figurerna:** en ny rasfigur (`races/ape.toml`) i tre versioner, med
+  två nya vapen i pipelinen (stav, slunga) och en stenpåse.
+- **Byggnadernas bilder:** björnarnas former i apornas färger, tretton
+  atlaser.
+
+**Avstämning mot förslaget, punkt för punkt**
+
+| Punkt i förslaget | Utfall |
+|---|---|
+| Plockare: 40 mat, 30 liv, fart 2,5, skada 3, samlar 1,25/s, bär 12 | Gjort. Mätt: 12 trä hemburna på 176 steg mot Samlarens 10 på 180 |
+| Stavbroder: 48 mat 20 trä, 75 liv, fart 2,4, skada 8, 1,2 s, rustning 0 | Gjort. Vinner över en Samlare, förlorar mot en Ramkrigare och mot en Glödklo |
+| Slungare: 36 mat 20 trä, 45 liv, fart 2,2, sten 7, 1,1 s, räckvidd 7, slag 3 | Gjort |
+| Tretton byggnader, samma pris och funktion, byggtid 75 %, liv 85 % | Gjort. En Plockare reser en Trädkoja på 11 s där en Samlare tar 15 s för ett Ide |
+| Nötlund 1 mat per 2,0 s, Näthydda 1 per 1,3 s | Gjort |
+| Liantorn 9 i skada (12 i sten), Salvkoja 2 liv/s | Gjort |
+| Samma fem uppgraderingar, ingen ny regel | Gjort. Ingen fil i `src/sim/` är ändrad utom testerna |
+| En ny apfigur i tre versioner | Gjort |
+| Tretton byggnader i björnarnas former med apornas färger och sigill | Gjort, med en avvikelse i färgen, se nedan |
+| En rund sten som slungans projektil | Gjort: 15×9 px, ljusgrå, utan lagfärg |
+| Startskärmen bläddrar mellan tre klaner; `?race=ape`, `?enemy=ape` | Gjort. Får plats på 320×568 och 667×375 med "Lianbrödraskapet" på båda knapparna |
+| Datorspelaren spelar aporna utan ändring | Gjort. Bygger bara apornas saker och anfaller |
+| Uppdelning R4a och R4b | R4a är den här fasen. **R4b (balansen) är inte gjord** |
+
+**Avvikelser och sådant jag har bestämt själv**
+
+1. **Takens färg.** Förslaget sa "lövgröna tak". Det första försöket
+   (`#4f8f3c`) var samma gröna som gräset och träden, och taken
+   försvann mot marken. Taken är nu djupare och kallare gröna
+   (`#2a7048`). Säg till om de ska ha en annan färg.
+2. **Trädkojan har halmtak**, inte grönt: bostaden har ett eget tak i
+   björnarnas beskrivning, som gäller före rasens färger. Det är
+   likadant för tigrarnas Lya.
+3. **Nötlunden ser ut som en åker** med säd, och Näthyddan som en
+   fiskehytta: formerna är björnarnas. Egna former ingick inte.
+4. **Figurernas utseende:** silvergrå päls, ljust ansikte, lång svans,
+   0,92 av björnens höjd. Stavbrodern har tunika, skärp och pannband i
+   lagfärgen och en lång stav; Slungaren en slunga, en mössa och en
+   stenpåse. På spelets avstånd liknar aporna björnarna mer än
+   tigrarna gör: de är korta och breda båda två. Det som skiljer är
+   pälsens färg, det ljusa ansiktet, de långa armarna och vapnen.
+5. **Avrundning:** halva liv och sekunder är avrundade uppåt (Näthydda
+   297,5 → 298, Flätverk 212,5 → 213, Liantorn 22,5 → 23 s, Slungplan
+   22,5 → 23 s, Stavgård 26,25 → 26 s, Silversmedja 26,25 → 26 s).
+6. **Takten i markeringspanelen skrivs med två decimaler.** Annars hade
+   Plockarens 1,25 visats som "1,3/s". Björnarnas och tigrarnas rader
+   är oförändrade ("1/s", "1,2/s", "1,4/s").
+7. **Språket:** pluralen "Stavbröder", "en Trädkoja" (de andra
+   byggnaderna "ett" eller "en" efter namnet), "Slungar sten på
+   avstånd".
+8. **Stenen har ingen lagfärg.** En sten har inget att färga. Vems den
+   är syns på vem som kastar.
+9. **Slungaren kastar med kastarens animation**, alltså en rörelse
+   över axeln med slungan i handen, inte en snurrande slunga. En egen
+   animation ingick inte.
+
+**Inte gjort**
+
+- **Balansen är inte mätt.** Apornas värden är förslagets, oprövade mot
+  björnar och tigrar. Det är fas R4b. Mätskriptet mäter i dag bara
+  tigrar mot björnar och behöver kunna ta vilka två raser som helst.
+- Inga egna byggnadsformer för aporna.
+- Datorspelaren utnyttjar inte apornas ekonomi med flit (den bygger
+  som den bygger för de andra raserna).
+
+**Kontroller**
+
+- `npm run lint`: utan anmärkning.
+- `npx vitest run`: 1394 av 1394 (1284 före fasen). Nya: 39 i
+  `src/sim/apes.test.ts`, raderna för apornas tre figurer och tretton
+  byggnader i atlas-testerna, stenens bild och Plockarens rad i
+  markeringspanelen.
+- **Nio äldre tester i sju filer är ändrade.** De räknar upp vilka
+  typer som har en viss egenskap ("ingen annan byggnad läker än
+  tigrarnas Balsamhydda") och föll när aporna fick sina
+  motsvarigheter: `fortify`, `healing`, `research`, `shooting`,
+  `throwing`, `trading` och `walls`. Uppräkningarna har fått apornas
+  typer och en kontroll av apornas värde. Inget annat äldre
+  enhetstest är ändrat utom `races.test.ts`, som räknar upp raserna.
+- `npm run build`: utan fel.
+- Webbläsartester (Chromium): 243 av 243 (232 före fasen). Nya: åtta i
+  `tests/e2e/apes.spec.ts` och byggmenyns knappar för aporna på tre
+  skärmstorlekar. Testet för klanknapparna i `tigers.spec.ts` går nu
+  tre varv (björnar, tigrar, apor, björnar), och testerna för små
+  telefoner har apor på båda sidor.
+- Med strypt processor (`E2E_CPU_THROTTLE=8`): 243 av 243 (24,0
+  min).
+- Mutationskontroll: arton fel införda ett i taget i en kopia av
+  arbetsträdet (apornas värden för enheter och byggnader, start,
+  uppgraderingslistor, stenens sort och bild, kasthöjden, panelens
+  decimaler, klanens namn). Vart och ett fälldes av minst ett test.
+- Skärmdumparna är tagna och granskade; inga konsolfel.
 
 ### Fas R2: tigrarnas bakhåll (2026-12-25)
 

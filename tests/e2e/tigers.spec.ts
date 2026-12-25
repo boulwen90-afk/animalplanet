@@ -57,7 +57,7 @@ async function select(page: Page, building: Building): Promise<void> {
 }
 
 test.describe('the choice of clan on the start screen', () => {
-  test('shows the bears on both sides, and a press goes on to the tigers and round again', async ({
+  test('shows the bears on both sides, and a press goes on to the tigers, the apes and round again', async ({
     page,
   }) => {
     const errors = trackConsoleErrors(page);
@@ -105,6 +105,23 @@ test.describe('the choice of clan on the start screen', () => {
       label: 'Glödklorna ›',
     });
     expect(now.help).toContain('Förstör fiendens Glödhov');
+
+    // On to the apes, the third clan.
+    await page.mouse.click(screen.clans.own.x, screen.clans.own.y);
+    await page.mouse.click(screen.clans.enemy.x, screen.clans.enemy.y);
+    now = await startScreen(page);
+    expect(now.clans.own).toMatchObject({
+      id: 'ape',
+      title: 'Din klan: apor',
+      label: 'Lianbrödraskapet ›',
+    });
+    expect(now.clans.enemy).toMatchObject({
+      id: 'ape',
+      title: 'Motståndare: apor',
+      label: 'Lianbrödraskapet ›',
+    });
+    expect(now.help).toContain('bygg en Stavgård och träna Stavbröder');
+    expect(now.help).toContain('Förstör fiendens Kronträd');
 
     // Round to the bears again. Nothing has started meanwhile.
     await page.mouse.click(screen.clans.own.x, screen.clans.own.y);
@@ -417,7 +434,7 @@ for (const [width, height] of [
   test.describe(`the build menu on a ${width}×${height} screen`, () => {
     test.use({ viewport: { width, height } });
 
-    for (const race of ['bear', 'tiger'] as const) {
+    for (const race of ['bear', 'tiger', 'ape'] as const) {
       test(`every button's texts stay on the button, for the ${race}s`, async ({ page }) => {
         const errors = trackConsoleErrors(page);
         await openGame(page, `&ai=0&race=${race}`);
@@ -496,10 +513,14 @@ for (const [name, width, height] of [
       const errors = trackConsoleErrors(page);
       await openGame(page, '', { startScreen: true });
       const touch = await finger(page);
-      // With the longest names: tigers against bears.
+      // With the longest names: apes against apes.
       const first = await startScreen(page);
-      await touch.tap(first.clans.own.x, first.clans.own.y);
+      for (const clan of [first.clans.own, first.clans.enemy]) {
+        await touch.tap(clan.x, clan.y);
+        await touch.tap(clan.x, clan.y);
+      }
       const screen = await startScreen(page);
+      expect([screen.clans.own.id, screen.clans.enemy.id]).toEqual(['ape', 'ape']);
       const { own, enemy } = screen.clans;
       expect(own.x - own.width / 2).toBeGreaterThanOrEqual(16);
       expect(enemy.x + enemy.width / 2).toBeLessThanOrEqual(width - 16);

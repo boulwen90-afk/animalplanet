@@ -1,0 +1,40 @@
+# How the apes build: the same shapes as the bears, for now, in the colours
+# of Trädstaden Tusengren: walls of dark, weathered wood on mossy stone
+# footings under roofs of deep green leaves. The team colour sits where it does
+# on the bears'.
+shapes = "bear"   # the race whose building descriptions these are built from
+
+# The building in the game that each of those descriptions is, for the apes.
+[game_buildings]
+main = "krontrad"
+storage = "korgloft"
+barracks = "stavgard"
+den = "tradkoja"
+field = "notlund"
+fishery = "nathydda"
+tower = "liantorn"
+forge = "silversmedja"
+range = "slungplan"
+wall = "flatverk"
+gate = "flatport"
+herbhut = "salvkoja"
+trade = "byteskoja"
+
+# These take the place of the same colours in the bears' style; a colour not
+# named here is the bears'. A building's own colours still come last.
+[colors]
+stone = "#7f8a76"
+stone_light = "#9ba691"
+stone_dark = "#5e6958"
+timber = "#5c3d28"
+timber_mid = "#4c3120"
+timber_dark = "#332016"
+timber_new = "#c79a5e"
+# Deep, cool leaf green: the grass and the trees are yellower and lighter, and
+# a roof in their green was lost against them.
+roof = "#2a7048"
+roof_dark = "#1b4d33"
+iron = "#3a3f3a"
+door = "#3d2717"
+log = "#5c3d28"
+log_end = "#d2a66a"

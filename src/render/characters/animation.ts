@@ -65,6 +65,8 @@ export const SITE_ACTIVITY: Partial<Record<BuildingType, Activity>> = {
   fiskehytta: 'fish',
   fruktlund: 'till',
   fiskebrygga: 'fish',
+  notlund: 'till',
+  nathydda: 'fish',
 };
 
 /** How a unit raises a building, and how it mends one. */

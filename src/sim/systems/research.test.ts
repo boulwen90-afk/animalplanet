@@ -75,12 +75,13 @@ describe('the data', () => {
     for (const type of BUILDING_UPGRADES) expect(UPGRADE_DEFS[type].levels, type).toHaveLength(1);
     expect([...UNIT_UPGRADES, ...BUILDING_UPGRADES]).toEqual(UPGRADE_TYPES);
     expect(BUILDING_DEFS.smedja.researches).toEqual(UPGRADE_TYPES);
-    // The tigers work out the same upgrades, at their Glödhärd.
+    // The tigers work out the same upgrades, at their Glödhärd, and the apes at their Silversmedja.
     const others = Object.entries(BUILDING_DEFS).filter(
       ([type, def]) => type !== 'smedja' && def.researches !== undefined,
     );
-    expect(others.map(([type]) => type)).toEqual(['glodhard']);
+    expect(others.map(([type]) => type)).toEqual(['glodhard', 'silversmedja']);
     expect(BUILDING_DEFS.glodhard.researches).toEqual(UPGRADE_TYPES);
+    expect(BUILDING_DEFS.silversmedja.researches).toEqual(UPGRADE_TYPES);
   });
 
   it('makes the second level of each cost more and take longer than the first', () => {

@@ -106,7 +106,7 @@ export const UPGRADE_DEFS: Record<UnitUpgradeType, UnitUpgradeDef> &
   /** Sharper blades and points: soldiers strike and throw harder. */
   weapons: {
     stat: 'damage',
-    units: ['ramkrigare', 'ramkastare', 'glodklo', 'gnistkastare'],
+    units: ['ramkrigare', 'ramkastare', 'glodklo', 'gnistkastare', 'stavbroder', 'slungare'],
     levels: [
       { cost: { food: 100, wood: 50 }, time: 40, bonus: 2 },
       { cost: { food: 175, wood: 100 }, time: 60, bonus: 2 },
@@ -115,7 +115,17 @@ export const UPGRADE_DEFS: Record<UnitUpgradeType, UnitUpgradeDef> &
   /** Better armour: every unit takes less from each strike. */
   armor: {
     stat: 'armor',
-    units: ['samlare', 'ramkrigare', 'ramkastare', 'strovare', 'glodklo', 'gnistkastare'],
+    units: [
+      'samlare',
+      'ramkrigare',
+      'ramkastare',
+      'strovare',
+      'glodklo',
+      'gnistkastare',
+      'plockare',
+      'stavbroder',
+      'slungare',
+    ],
     levels: [
       { cost: { food: 75, wood: 75 }, time: 40, bonus: 1 },
       { cost: { food: 150, wood: 150 }, time: 60, bonus: 1 },
@@ -124,7 +134,7 @@ export const UPGRADE_DEFS: Record<UnitUpgradeType, UnitUpgradeDef> &
   /** Better tools: workers gather, till and fish faster. */
   gathering: {
     stat: 'gatherSpeed',
-    units: ['samlare', 'strovare'],
+    units: ['samlare', 'strovare', 'plockare'],
     levels: [
       { cost: { food: 100, wood: 50 }, time: 40, bonus: 0.2 },
       { cost: { food: 175, wood: 100 }, time: 60, bonus: 0.2 },
@@ -135,7 +145,7 @@ export const UPGRADE_DEFS: Record<UnitUpgradeType, UnitUpgradeDef> &
    * with twice the life, and strikes glance off them.
    */
   stoneWalls: {
-    buildings: ['palissad', 'port', 'bambuvall', 'bambuport'],
+    buildings: ['palissad', 'port', 'bambuvall', 'bambuport', 'flatverk', 'flatport'],
     look: 'stone',
     levels: [
       { cost: { food: 150, wood: 200 }, time: 60, hpFactor: 2, armor: 2, damage: 0, range: 0 },
@@ -146,7 +156,7 @@ export const UPGRADE_DEFS: Record<UnitUpgradeType, UnitUpgradeDef> &
    * sturdier, and they shoot harder and further.
    */
   stoneTowers: {
-    buildings: ['vakttorn', 'bambutorn'],
+    buildings: ['vakttorn', 'bambutorn', 'liantorn'],
     look: 'stone',
     levels: [
       {

@@ -77,9 +77,9 @@ export function describeSelection(
   };
 }
 
-/** A number as it is written in Swedish, with one decimal at most: 1,2. */
+/** A number as it is written in Swedish, with two decimals at most: 1,2 and 1,25. */
 function decimal(value: number): string {
-  return String(Math.round(value * 10) / 10).replace('.', ',');
+  return String(Math.round(value * 100) / 100).replace('.', ',');
 }
 
 /**

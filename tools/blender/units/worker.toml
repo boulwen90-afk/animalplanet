@@ -122,3 +122,10 @@ game_unit = "strovare"
 
 [race.tiger.movement]
 speed = 3.0
+
+# What differs for the apes, who have this unit too: "plockare" in the game.
+[race.ape]
+game_unit = "plockare"
+
+[race.ape.movement]
+speed = 2.5

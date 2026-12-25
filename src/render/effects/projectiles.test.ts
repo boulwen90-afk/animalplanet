@@ -147,9 +147,13 @@ describe('the pictures', () => {
   });
 
   it('has a picture for each kind of projectile, and the javelin is longer and thicker than the arrow', () => {
-    expect(PROJECTILE_FRAMES).toEqual({ arrow: 'arrow', javelin: 'javelin' });
+    expect(PROJECTILE_FRAMES).toEqual({ arrow: 'arrow', javelin: 'javelin', stone: 'stone' });
     for (const frame of Object.values(PROJECTILE_FRAMES))
       expect(frames[frame], frame).toBeDefined();
+    // A sling's stone is short and round beside them: no longer than half a javelin.
+    expect(frames.stone!.frame.w).toBeLessThan(frames.javelin!.frame.w / 2);
+    expect(frames.stone!.frame.w).toBeLessThan(frames.stone!.frame.h * 2.5);
+    expect(frames.stone!.frame.h).toBeGreaterThanOrEqual(6);
     expect(frames.javelin!.frame.w).toBeGreaterThan(frames.arrow!.frame.w);
     expect(frames.javelin!.frame.h).toBeGreaterThanOrEqual(frames.arrow!.frame.h);
     expect(frames.javelin!.frame.w).toBeGreaterThan(frames.javelin!.frame.h * 2);
@@ -160,6 +164,12 @@ describe('the pictures', () => {
     expect(THROW_HEIGHT.ramkastare).toBeDefined();
     expect(THROW_HEIGHT.ramkastare!).toBeGreaterThan(height * 0.6);
     expect(THROW_HEIGHT.ramkastare!).toBeLessThanOrEqual(height);
+  });
+
+  it('lets a stone go from the hand of the slinger: about the height of its head', () => {
+    const height = CHARACTER_VISUALS.slungare!.height;
+    expect(THROW_HEIGHT.slungare!).toBeGreaterThan(height * 0.6);
+    expect(THROW_HEIGHT.slungare!).toBeLessThanOrEqual(height);
   });
 
   it('lets the arrow go from the platform of the tower, below its roof', () => {

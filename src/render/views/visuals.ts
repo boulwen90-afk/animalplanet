@@ -44,6 +44,9 @@ export const UNIT_VISUALS: Record<UnitType, { shape: 'circle' | 'square'; radius
   strovare: { shape: 'circle', radius: 9 },
   glodklo: { shape: 'square', radius: 11 },
   gnistkastare: { shape: 'square', radius: 10 },
+  plockare: { shape: 'circle', radius: 9 },
+  stavbroder: { shape: 'square', radius: 11 },
+  slungare: { shape: 'square', radius: 10 },
 };
 
 /**
@@ -72,6 +75,10 @@ export const CHARACTER_VISUALS: Partial<
   strovare: { height: 37, halfWidth: 10, selectionWidth: 34, shadowScale: 0.84 },
   glodklo: { height: 45, halfWidth: 12, selectionWidth: 40, shadowScale: 1 },
   gnistkastare: { height: 44, halfWidth: 11, selectionWidth: 38, shadowScale: 0.95 },
+  // The apes stand a little shorter than the bears.
+  plockare: { height: 31, halfWidth: 11, selectionWidth: 34, shadowScale: 0.84 },
+  stavbroder: { height: 38, halfWidth: 12, selectionWidth: 40, shadowScale: 1 },
+  slungare: { height: 37, halfWidth: 12, selectionWidth: 38, shadowScale: 0.95 },
 };
 
 /**
@@ -121,6 +128,20 @@ export const BUILDING_VISUALS: Record<BuildingType, { wallHeight: number; label:
   bambuport: { wallHeight: 34, label: 'G' },
   balsamhydda: { wallHeight: 46, label: 'Ö' },
   bytestalt: { wallHeight: 44, label: 'H' },
+  // The apes' buildings have the shapes of the bears' too.
+  krontrad: { wallHeight: 84, label: 'S' },
+  korgloft: { wallHeight: 48, label: 'V' },
+  stavgard: { wallHeight: 62, label: 'K' },
+  tradkoja: { wallHeight: 46, label: 'I' },
+  notlund: { wallHeight: 6, label: 'O' },
+  nathydda: { wallHeight: 44, label: 'F' },
+  liantorn: { wallHeight: 96, label: 'T' },
+  silversmedja: { wallHeight: 48, label: 'M' },
+  slungplan: { wallHeight: 46, label: 'B' },
+  flatverk: { wallHeight: 26, label: 'P' },
+  flatport: { wallHeight: 34, label: 'G' },
+  salvkoja: { wallHeight: 46, label: 'Ö' },
+  byteskoja: { wallHeight: 44, label: 'H' },
 };
 
 /**
@@ -130,6 +151,7 @@ export const BUILDING_VISUALS: Record<BuildingType, { wallHeight: number; label:
 export const MUZZLE_HEIGHT: Partial<Record<BuildingType, number>> = {
   vakttorn: 72,
   bambutorn: 72,
+  liantorn: 72,
 };
 
 /**
@@ -139,6 +161,7 @@ export const MUZZLE_HEIGHT: Partial<Record<BuildingType, number>> = {
 export const THROW_HEIGHT: Partial<Record<UnitType, number>> = {
   ramkastare: 34,
   gnistkastare: 37,
+  slungare: 31,
 };
 
 /**
