@@ -51,9 +51,12 @@ Uppdateras efter varje avslutad fas. Senaste fasen överst.
   Gäller också mot datorspelaren. Tigrarna vinner 42–54 % på de fyra
   banorna över 48 matcher var (47 % av alla). Se "Efter MVP:n". Om den
   är mergad står i GitHub
+- **Mergat 2026-12-25:** fas R2 (pull request 37), på användarens "Ja
+  hör det"
 - **Nästa fas enligt den godkända ordningen:** aporna (fas R4), rasen
-  som är bäst på förnödenheter; därefter vargarna (R3). Inte påbörjad,
-  och behöver ett förslag med namn och värden som användaren godkänner
+  som är bäst på förnödenheter; därefter vargarna (R3). Inte påbörjad.
+  **Förslag med namn och värden lagt fram 2026-12-25** (sist under
+  "Rasernas styrkor" i `implementation-plan.md`), inte godkänt än
 - **Godkänt av användaren 2026-12-24** ("Kör som rekommenderas"):
   tigrarnas namn; motsvarigheter till Örtstuga och Bytesbod med samma
   värden; samma fem uppgraderingar; björnarnas former i tigrarnas
